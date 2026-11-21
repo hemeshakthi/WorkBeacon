@@ -378,7 +378,24 @@ class OutreachRecord(Base):
     reply_intent = Column(String(100), nullable=True)
     validation_passed = Column(Boolean, default=True)
     status = Column(String(50), default="drafted")
+
+    # Phase 8 additions
+    strategy = Column(JSON, default=dict)
+    quality_checks = Column(JSON, default=list)
+    evidence_claims = Column(JSON, default=list)
+    pinned_project_ids = Column(JSON, default=list)
+    prompt_version = Column(String(50), default="v1.0")
+    policy_version = Column(String(100), default="ark_outreach_policy_v1")
+    model_identity = Column(String(100), default="Ark FastAPI Grounded Engine")
+    repair_attempted = Column(Boolean, default=False)
+    repair_successful = Column(Boolean, default=False)
+    previous_draft_text = Column(Text, nullable=True)
+    channel = Column(String(50), default="LinkedIn")
+    word_count = Column(Integer, nullable=True)
+    question_count = Column(Integer, nullable=True)
+
     created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
 class Reminder(Base):
     __tablename__ = "reminders"

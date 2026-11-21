@@ -527,6 +527,65 @@ const ApiClient = (() => {
     });
   }
 
+  // Phase 8: Outreach Strategy, Copilot & Quality Gate
+  async function getOutreachStrategy(draftPayload) {
+    return request('/outreach/strategy', {
+      method: 'POST',
+      body: JSON.stringify(draftPayload)
+    });
+  }
+
+  async function shortenOutreachDraft(text, targetWords = 80) {
+    return request('/outreach/shorten', {
+      method: 'POST',
+      body: JSON.stringify({ text, target_words: targetWords })
+    });
+  }
+
+  async function makeOutreachMoreDirect(text) {
+    return request('/outreach/more-direct', {
+      method: 'POST',
+      body: JSON.stringify({ text })
+    });
+  }
+
+  async function changeOutreachTone(text, tone) {
+    return request('/outreach/change-tone', {
+      method: 'POST',
+      body: JSON.stringify({ text, tone })
+    });
+  }
+
+  async function rewriteOutreachSelection(fullText, selectedSentence, instructions = 'Make it punchy and concise') {
+    return request('/outreach/rewrite-selection', {
+      method: 'POST',
+      body: JSON.stringify({
+        full_text: fullText,
+        selected_sentence: selectedSentence,
+        instructions
+      })
+    });
+  }
+
+  async function updateOutreachStatus(recordId, status) {
+    return request(`/outreach/${recordId}/status`, {
+      method: 'POST',
+      body: JSON.stringify({ status })
+    });
+  }
+
+  async function validateOutreachDraft(draftPayload, text = '') {
+    const query = text ? `?text=${encodeURIComponent(text)}` : '';
+    return request(`/outreach/validate${query}`, {
+      method: 'POST',
+      body: JSON.stringify(draftPayload)
+    });
+  }
+
+  async function getOutreachHistory() {
+    return request('/outreach/history');
+  }
+
   async function analyseReply(payload) {
     return request('/replies/analyse', {
       method: 'POST',
@@ -614,6 +673,14 @@ const ApiClient = (() => {
     deleteContact,
     exportContacts,
     draftOutreach,
+    getOutreachStrategy,
+    shortenOutreachDraft,
+    makeOutreachMoreDirect,
+    changeOutreachTone,
+    rewriteOutreachSelection,
+    updateOutreachStatus,
+    validateOutreachDraft,
+    getOutreachHistory,
     analyseReply,
     getTodayActions
   };

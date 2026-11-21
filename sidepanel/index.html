@@ -1113,89 +1113,160 @@
         </div>
       </section>
 
-      <!-- ==================== 6. COMMUNICATION COPILOT VIEW ==================== -->
+      <!-- ==================== 6. COMMUNICATION COPILOT VIEW (PHASE 8) ==================== -->
       <section class="view-panel" id="view-messages" aria-labelledby="copilot-heading">
         <div class="view-header">
           <h2 class="view-title" id="copilot-heading">Communication Copilot</h2>
-          <p class="view-desc">Craft authentic, policy-grounded messages aligned with Ark Abroad outreach methodology.</p>
+          <p class="view-desc">Grounded message pipeline aligned strictly with official Ark Abroad outreach methodology.</p>
+        </div>
+
+        <!-- Policy Attribution Banner -->
+        <div class="alert alert-info text-xs mb-3 flex items-center justify-between">
+          <div>
+            <strong>Ark Methodology:</strong> First-contact outreach under 100 words, exactly one question, no stranger job asks.
+          </div>
+          <a href="https://www.arkabroad.com/how-hiring-works-australia" target="_blank" class="text-blue-600 underline font-bold">Official Guide ↗</a>
         </div>
 
         <!-- Recipient & Strategy Config -->
         <div class="card mb-3">
           <div class="field-row mb-2">
             <div class="field-group flex-1">
-              <label class="field-label" for="outreach-recipient">Recipient Name</label>
-              <input type="text" id="outreach-recipient" class="field-input" placeholder="e.g. Sarah Chen" value="Sarah Chen" />
+              <label class="field-label" for="outreach-recipient">Recipient Name *</label>
+              <input type="text" id="outreach-recipient" class="field-input text-xs" placeholder="e.g. Sarah Chen" value="David Miller" />
             </div>
             <div class="field-group flex-1">
               <label class="field-label" for="outreach-company">Company</label>
-              <input type="text" id="outreach-company" class="field-input" placeholder="e.g. Atlassian" value="Atlassian" />
+              <input type="text" id="outreach-company" class="field-input text-xs" placeholder="e.g. Atlassian" value="Atlassian" />
             </div>
           </div>
 
           <div class="field-row mb-2">
             <div class="field-group flex-1">
-              <label class="field-label" for="outreach-msg-type">Outreach Strategy Type</label>
-              <select id="outreach-msg-type" class="field-select">
-                <option value="Informational first contact" selected>Informational First Contact (Default Ark)</option>
-                <option value="Alumni first contact">Alumni First Contact</option>
-                <option value="Technical conversation">Technical Discussion</option>
-                <option value="Post-conversation follow-up">Post-Conversation Follow-Up</option>
-                <option value="Referral request">Referral Request (After Established Fit)</option>
+              <label class="field-label" for="outreach-msg-type">Outreach Strategy Type (Taxonomy)</label>
+              <select id="outreach-msg-type" class="field-select text-xs">
+                <option value="Informational Chat" selected>Informational Chat (Default Ark)</option>
+                <option value="Alumni First Contact">Alumni First Contact</option>
+                <option value="Technical Conversation">Technical Conversation</option>
+                <option value="Post-Conversation Follow-Up">Post-Conversation Follow-Up</option>
+                <option value="Referral Request">Referral Request (Requires Established Rapport)</option>
+                <option value="Recruiter/Specific Job Enquiry">Recruiter/Specific Job Enquiry</option>
+                <option value="Positive Reply">Positive Reply</option>
+                <option value="Polite Decline/Close">Polite Decline/Close</option>
               </select>
+              <div class="text-xs text-muted mt-1" id="outreach-msg-type-helper">
+                When to use: Reaching out to learn about their engineering practices and architecture. Strictly NO job asks.
+              </div>
+              <div class="alert alert-warning text-xs mt-1 hidden" id="outreach-cold-referral-warning">
+                Ark methodology requires established rapport before requesting an internal referral. Disabled for cold contacts.
+              </div>
             </div>
             <div class="field-group flex-1">
               <label class="field-label" for="outreach-tone">Tone</label>
-              <select id="outreach-tone" class="field-select">
+              <select id="outreach-tone" class="field-select text-xs">
                 <option value="Neutral" selected>Neutral</option>
                 <option value="Formal">Formal</option>
                 <option value="Casual">Casual</option>
+                <option value="Direct">Direct</option>
+                <option value="Technical">Technical</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="outreach-target-job">Linked Opportunity (Optional)</label>
+              <select id="outreach-target-job" class="field-select text-xs">
+                <option value="" selected>None / General Professional</option>
+              </select>
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="outreach-pinned-project">Pinned Candidate Evidence</label>
+              <select id="outreach-pinned-project" class="field-select text-xs">
+                <option value="" selected>Auto-Select Based on Role Fit</option>
               </select>
             </div>
           </div>
 
           <div class="form-group mb-2">
-            <label class="field-label" for="outreach-context">Observed Public Work / Shared Topic</label>
-            <input type="text" id="outreach-context" class="field-input" placeholder="e.g. Published talk on Kafka idempotency and consensus" value="Recently open-sourced distributed consensus coordinator for Kubernetes" />
+            <label class="field-label" for="outreach-context">Observed Public Work / Shared Topic [Untrusted Text]</label>
+            <input type="text" id="outreach-context" class="field-input text-xs" placeholder="e.g. Published talk on Kafka idempotency" value="Recently open-sourced distributed event streaming coordinator" />
           </div>
 
-          <!-- Quality Gate Chips -->
-          <div class="quality-gate-strip" id="quality-gate-strip">
-            <span class="gate-chip pass" id="chip-word-count">✓ 72 words (Target: 60–100)</span>
-            <span class="gate-chip pass" id="chip-question-count">✓ Exactly 1 question</span>
-            <span class="gate-chip pass" id="chip-first-contact">✓ No early job/referral ask</span>
-            <span class="gate-chip pass" id="chip-quote">✓ Clean quote boundaries</span>
+          <div class="mb-2">
+            <label class="flex items-center gap-2 text-xs">
+              <input type="checkbox" id="outreach-mention-work-rights" />
+              <span>Mention Australian work rights (e.g. Subclass 500 / 485 verified status)</span>
+            </label>
+          </div>
+
+          <!-- Quality Gate Chips (Computed Only) -->
+          <div class="quality-gate-strip mb-2" id="quality-gate-strip">
+            <button class="gate-chip unrun" id="chip-word-count" data-chip="word_count">Word Count: --</button>
+            <button class="gate-chip unrun" id="chip-question-count" data-chip="question_count">Question Count: --</button>
+            <button class="gate-chip unrun" id="chip-evidence-count" data-chip="evidence_count">Evidence: --</button>
+            <button class="gate-chip unrun" id="chip-source-count" data-chip="source_count">Source: --</button>
+            <button class="gate-chip unrun" id="chip-ask-check" data-chip="ask_check">First-Contact Ask: --</button>
+            <button class="gate-chip unrun" id="chip-quote-check" data-chip="quote_check">Quote: --</button>
+            <button class="gate-chip unrun" id="chip-attachment-check" data-chip="attachment_check">Attachments: --</button>
           </div>
 
           <!-- Action Generator -->
-          <div class="action-row mt-3">
-            <button class="btn btn-primary" id="btn-generate-outreach">Generate Grounded Draft</button>
-            <button class="btn btn-outline" id="btn-restore-draft">Restore Saved Draft</button>
+          <div class="action-row mt-2">
+            <button class="btn btn-sm btn-primary" id="btn-generate-outreach">Generate Grounded Draft</button>
+            <button class="btn btn-sm btn-outline" id="btn-restore-draft">Restore Saved Draft</button>
           </div>
+        </div>
+
+        <!-- Quality Chip Detail Modal -->
+        <div class="card mb-3 hidden border-blue-300" id="quality-chip-detail-modal">
+          <div class="card-header-flex mb-1">
+            <strong class="text-xs" id="quality-chip-detail-title">Quality Gate Detail</strong>
+            <button class="btn btn-xs btn-outline" id="btn-close-quality-modal">Close</button>
+          </div>
+          <div class="text-xs space-y-1" id="quality-chip-detail-content"></div>
         </div>
 
         <!-- Draft Editor Area -->
         <div class="card mb-3" id="draft-editor-card">
-          <div class="editor-header">
-            <span class="editor-label">Outreach Message Draft</span>
-            <span class="char-count" id="outreach-char-count">0 chars</span>
+          <div class="editor-header flex items-center justify-between mb-1">
+            <span class="editor-label text-xs font-bold">Outreach Message Draft</span>
+            <span class="char-count text-xs text-muted" id="outreach-char-count">0 chars • 0 words</span>
           </div>
-          <textarea id="outreach-draft-textarea" class="message-textarea" rows="8" spellcheck="true" placeholder="Draft will appear here..."></textarea>
+
+          <!-- Refinement Toolbar -->
+          <div class="action-row mb-2 flex-wrap gap-1">
+            <button class="btn btn-xs btn-outline" id="btn-regenerate-draft">Regenerate</button>
+            <button class="btn btn-xs btn-outline" id="btn-shorten-draft">Shorten (<=80w)</button>
+            <button class="btn btn-xs btn-outline" id="btn-more-direct">More Direct</button>
+            <button class="btn btn-xs btn-outline" id="btn-change-tone">Change Tone</button>
+            <button class="btn btn-xs btn-outline" id="btn-rewrite-selection">Rewrite Selection</button>
+            <button class="btn btn-xs btn-ghost" id="btn-restore-previous">Restore Previous</button>
+            <button class="btn btn-xs btn-ghost" id="btn-view-evidence">View Evidence</button>
+            <button class="btn btn-xs btn-ghost" id="btn-preview-data-sent">Preview Data Sent</button>
+          </div>
+
+          <textarea id="outreach-draft-textarea" class="message-textarea field-textarea" rows="8" spellcheck="true" placeholder="Grounded draft will appear here..."></textarea>
           
-          <div class="editor-actions">
+          <div class="editor-actions action-row mt-2">
             <button class="btn btn-sm btn-secondary" id="btn-save-draft">Save Draft</button>
             <button class="btn btn-sm btn-primary" id="btn-copy-outreach">Copy Message</button>
             <button class="btn btn-sm btn-outline" id="btn-mark-sent">Mark as Sent</button>
             <button class="btn btn-sm btn-ghost" id="btn-clear-draft">Clear</button>
           </div>
-        </div>
 
-        <!-- Deep Mode Migration Notice -->
-        <div class="notice-banner">
-          <span class="notice-badge">Architecture Note</span>
-          <p>
-            <strong>Phase 1 Notice:</strong> The simulated "3-Layer OpenAI" panel has been retired. Real multi-agent company research and hybrid retrieval pipelines will activate in Phase 7–8 via the Ark backend.
-          </p>
+          <!-- Honest Diagnostics Card -->
+          <div class="card p-2 mt-3 bg-slate-50 border text-xs" id="outreach-diagnostics-box">
+            <div class="card-header-flex mb-1">
+              <strong>Honest Diagnostics &amp; Audit Trail</strong>
+              <span class="badge" style="background:#f1f5f9;color:#475569;">No Auto-Send</span>
+            </div>
+            <div class="text-xs space-y-1 text-muted" id="outreach-diagnostics-content">
+              <div><strong>Gateway:</strong> FastAPI Backend / LLM Gateway (No Direct Anthropic/OpenAI)</div>
+              <div><strong>Policy:</strong> ark_outreach_policy_v1 • Prompt Version: v1.0</div>
+              <div><strong>Status:</strong> Manual copy-and-paste delivery required.</div>
+            </div>
+          </div>
         </div>
       </section>
 

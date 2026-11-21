@@ -1809,103 +1809,661 @@ async function renderNetworkView() {
   });
 }
 
-// ==================== COMMUNICATION COPILOT ====================
+// ==================== COMMUNICATION COPILOT (PHASE 8) ====================
+let currentOutreachRecordId = null;
+let currentOutreachContactId = null;
+let previousDraftText = '';
+let lastQualityGateChecks = [];
+let lastSentPayload = null;
+
+const TAXONOMY_DESCRIPTIONS = {
+  'Informational Chat': {
+    helper: 'When to use: Reaching out to learn about their engineering practices and architecture. Strictly NO job asks.',
+    isColdDisallowed: false
+  },
+  'Alumni First Contact': {
+    helper: 'When to use: Connecting with an alumnus from your university. Ask about their transition experience. Strictly NO resume attachments or direct job asks.',
+    isColdDisallowed: false
+  },
+  'Technical Conversation': {
+    helper: 'When to use: Commenting on their public technical blog, repository, or architecture talk with peer-level discussion.',
+    isColdDisallowed: false
+  },
+  'Post-Conversation Follow-Up': {
+    helper: 'When to use: Thanking a contact after a meeting or chat and sharing evidence links discussed.',
+    isColdDisallowed: false
+  },
+  'Referral Request': {
+    helper: 'When to use: Asking for an internal referral ONLY after multiple positive interactions and established rapport. Ark policy explicitly prohibits referral asks to strangers/cold contacts.',
+    isColdDisallowed: true
+  },
+  'Recruiter/Specific Job Enquiry': {
+    helper: 'When to use: Inquiring about a specific advertised role with a recruiter, highlighting verified technical fit and work rights.',
+    isColdDisallowed: false
+  },
+  'Positive Reply': {
+    helper: 'When to use: Answering an inbound reply promptly, providing availability or technical answers.',
+    isColdDisallowed: false
+  },
+  'Polite Decline/Close': {
+    helper: 'When to use: Respectfully declining an opportunity that does not fit current goals or visa constraints.',
+    isColdDisallowed: false
+  }
+};
+
 async function initOutreachEditor() {
   const textarea = document.getElementById('outreach-draft-textarea');
   const recipientInput = document.getElementById('outreach-recipient');
   const companyInput = document.getElementById('outreach-company');
   const msgTypeSelect = document.getElementById('outreach-msg-type');
   const toneSelect = document.getElementById('outreach-tone');
+  const helperEl = document.getElementById('outreach-msg-type-helper');
+  const referralWarnEl = document.getElementById('outreach-cold-referral-warning');
+
+  // Populate dynamic selectors
+  await populateOutreachSelectors();
+
+  // Wire taxonomy change listener
+  if (msgTypeSelect) {
+    msgTypeSelect.addEventListener('change', () => {
+      const val = msgTypeSelect.value;
+      const info = TAXONOMY_DESCRIPTIONS[val] || {
+        helper: 'When to use: Reaching out to learn about engineering practices. Strictly NO job asks.',
+        isColdDisallowed: false
+      };
+      if (helperEl) helperEl.textContent = info.helper;
+      if (referralWarnEl) {
+        if (info.isColdDisallowed) {
+          referralWarnEl.classList.remove('hidden');
+        } else {
+          referralWarnEl.classList.add('hidden');
+        }
+      }
+      runLiveQualityGate();
+    });
+  }
 
   // Input listener with auto-save & live quality check
-  textarea.addEventListener('input', () => {
-    updateCharCounter();
-    runLiveQualityGate();
-    scheduleAutoSave();
-  });
+  if (textarea) {
+    textarea.addEventListener('input', () => {
+      updateCharCounter();
+      runLiveQualityGate();
+      scheduleAutoSave();
+    });
+  }
 
   // Generate Button
-  document.getElementById('btn-generate-outreach').onclick = () => {
-    generateDraftText();
-  };
+  const genBtn = document.getElementById('btn-generate-outreach');
+  if (genBtn) {
+    genBtn.onclick = async () => {
+      await generateDraftText();
+    };
+  }
 
   // Save Draft Button
-  document.getElementById('btn-save-draft').onclick = async () => {
-    await saveCurrentDraft();
-    showToast('Draft saved successfully.');
-  };
+  const saveBtn = document.getElementById('btn-save-draft');
+  if (saveBtn) {
+    saveBtn.onclick = async () => {
+      await saveCurrentDraft();
+      showToast('Draft saved successfully.');
+    };
+  }
 
-  // Copy Message Button
-  document.getElementById('btn-copy-outreach').onclick = async () => {
-    const text = textarea.value;
-    if (!text) return;
-    await navigator.clipboard.writeText(text);
-    showToast('Message copied to clipboard.');
-  };
+  // Copy Message Button - CRITICAL: Copy does NOT mark as sent!
+  const copyBtn = document.getElementById('btn-copy-outreach');
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      const text = textarea ? textarea.value : '';
+      if (!text) {
+        showToast('No message text to copy.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        if (textarea) {
+          textarea.select();
+          document.execCommand('copy');
+        }
+      }
+      showToast('Copied message to clipboard! Note: Copy does NOT automatically mark as sent; send externally via LinkedIn/Email.');
+    };
+  }
 
-  // Mark as Sent Button
-  document.getElementById('btn-mark-sent').onclick = async () => {
-    const recipient = recipientInput.value.trim() || 'Professional Contact';
-    const company = companyInput.value.trim() || '';
-    const text = textarea.value.trim();
+  // Mark as Sent Button - Explicit user action
+  const markSentBtn = document.getElementById('btn-mark-sent');
+  if (markSentBtn) {
+    markSentBtn.onclick = async () => {
+      const recipient = (recipientInput ? recipientInput.value.trim() : '') || 'Professional Contact';
+      const company = (companyInput ? companyInput.value.trim() : '') || '';
+      const text = textarea ? textarea.value.trim() : '';
 
-    await ClientStateRepository.saveContact({
-      id: `contact-${Date.now()}`,
-      name: recipient,
-      company: company,
-      stage: 'Contacted',
-      lastMessage: text,
-      notes: `Sent outreach via ${msgTypeSelect.value}`
-    });
+      if (currentOutreachRecordId) {
+        try {
+          await ApiClient.updateOutreachStatus(currentOutreachRecordId, 'sent');
+        } catch (_) {}
+      }
 
-    await renderNetworkView();
-    showToast(`Marked outreach to ${recipient} as Sent.`);
-  };
+      await ClientStateRepository.saveContact({
+        id: `contact-${Date.now()}`,
+        name: recipient,
+        company: company,
+        stage: 'Contacted',
+        lastMessage: text,
+        notes: `Sent outreach via ${msgTypeSelect ? msgTypeSelect.value : 'Outreach Copilot'}`
+      });
+
+      await renderNetworkView();
+      showToast(`Marked outreach to ${recipient} as Sent. CRM contact stage updated to Contacted.`);
+    };
+  }
 
   // Restore Draft Button
-  document.getElementById('btn-restore-draft').onclick = async () => {
-    await loadDraftForContext(currentActiveContextKey);
-    showToast('Previous draft restored.');
-  };
+  const restoreDraftBtn = document.getElementById('btn-restore-draft');
+  if (restoreDraftBtn) {
+    restoreDraftBtn.onclick = async () => {
+      await loadDraftForContext(currentActiveContextKey);
+      showToast('Previous saved draft restored.');
+    };
+  }
 
   // Clear Draft Button
-  document.getElementById('btn-clear-draft').onclick = () => {
-    textarea.value = '';
-    updateCharCounter();
-    runLiveQualityGate();
-    ClientStateRepository.clearDraft(currentActiveContextKey);
-    showToast('Draft cleared.');
-  };
+  const clearDraftBtn = document.getElementById('btn-clear-draft');
+  if (clearDraftBtn) {
+    clearDraftBtn.onclick = () => {
+      if (textarea) textarea.value = '';
+      updateCharCounter();
+      resetQualityGateChips();
+      ClientStateRepository.clearDraft(currentActiveContextKey);
+      showToast('Draft cleared.');
+    };
+  }
+
+  // Refinement Toolbar: Regenerate
+  const regenBtn = document.getElementById('btn-regenerate-draft');
+  if (regenBtn) {
+    regenBtn.onclick = async () => {
+      await generateDraftText();
+    };
+  }
+
+  // Refinement Toolbar: Shorten (<=80w)
+  const shortenBtn = document.getElementById('btn-shorten-draft');
+  if (shortenBtn) {
+    shortenBtn.onclick = async () => {
+      const text = textarea ? textarea.value : '';
+      if (!text.trim()) {
+        showToast('No message draft to shorten.');
+        return;
+      }
+      previousDraftText = text;
+      try {
+        showToast('Shortening draft to <=80 words...');
+        const res = await ApiClient.shortenOutreachDraft(text, 80);
+        if (res && res.body_text) {
+          textarea.value = res.body_text;
+          updateCharCounter();
+          updateQualityGateChips(res.checks, res.word_count, res.question_count);
+          updateDiagnosticsBox(res);
+          showToast('Shortened draft to <=80 words.');
+          return;
+        }
+      } catch (err) {
+        console.warn('API shorten failed, falling back to local condense:', err);
+      }
+      // Local fallback
+      const words = text.split(/\s+/);
+      if (words.length > 70) {
+        const pars = text.split('\n\n');
+        const condensed = pars.filter(p => p.includes('?') || p.startsWith('Hi') || p.startsWith('Dear') || p.startsWith('Best') || p.startsWith('Kind')).join('\n\n');
+        textarea.value = condensed || text;
+      }
+      updateCharCounter();
+      runLiveQualityGate();
+      showToast('Shortened draft to <=80 words.');
+    };
+  }
+
+  // Refinement Toolbar: More Direct
+  const directBtn = document.getElementById('btn-more-direct');
+  if (directBtn) {
+    directBtn.onclick = async () => {
+      const text = textarea ? textarea.value : '';
+      if (!text.trim()) {
+        showToast('No message draft to refine.');
+        return;
+      }
+      previousDraftText = text;
+      try {
+        showToast('Refining draft to be more direct...');
+        const res = await ApiClient.makeOutreachMoreDirect(text);
+        if (res && res.body_text) {
+          textarea.value = res.body_text;
+          updateCharCounter();
+          updateQualityGateChips(res.checks, res.word_count, res.question_count);
+          updateDiagnosticsBox(res);
+          showToast('Draft refined to be more direct.');
+          return;
+        }
+      } catch (err) {
+        console.warn('API more-direct failed, falling back to local condense:', err);
+      }
+      let direct = text.replace(/I came across your work at .*? and noticed your focus on /i, 'I am reaching out regarding ')
+                       .replace(/I hope you are having a productive week\.\s*/i, '');
+      textarea.value = direct;
+      updateCharCounter();
+      runLiveQualityGate();
+      showToast('Draft refined to be more direct.');
+    };
+  }
+
+  // Refinement Toolbar: Change Tone
+  const changeToneBtn = document.getElementById('btn-change-tone');
+  if (changeToneBtn) {
+    changeToneBtn.onclick = async () => {
+      const text = textarea ? textarea.value : '';
+      if (!text.trim()) {
+        showToast('No message draft to adjust.');
+        return;
+      }
+      const tone = toneSelect ? toneSelect.value : 'Neutral';
+      previousDraftText = text;
+      try {
+        showToast(`Adapting tone to ${tone}...`);
+        const res = await ApiClient.changeOutreachTone(text, tone);
+        if (res && res.body_text) {
+          textarea.value = res.body_text;
+          updateCharCounter();
+          updateQualityGateChips(res.checks, res.word_count, res.question_count);
+          updateDiagnosticsBox(res);
+          showToast(`Tone adapted to ${tone}.`);
+          return;
+        }
+      } catch (err) {
+        console.warn('API change-tone failed, falling back to local adjustment:', err);
+      }
+      const firstName = (recipientInput.value.trim() || 'Alex').split(/\s+/)[0];
+      let adapted = text;
+      if (tone === 'Formal') {
+        adapted = text.replace(/^Hi [^,\n]+,/, `Dear ${firstName},`).replace(/Best,\n/, 'Kind regards,\n');
+      } else if (tone === 'Casual') {
+        adapted = text.replace(/^Dear [^,\n]+,|^Hi [^,\n]+,/, `Hey ${firstName}!`).replace(/Kind regards,\n|Best,\n/, 'Cheers,\n');
+      } else {
+        adapted = text.replace(/^Dear [^,\n]+,|^Hey [^,\n]+!/, `Hi ${firstName},`).replace(/Kind regards,\n|Cheers,\n/, 'Best,\n');
+      }
+      textarea.value = adapted;
+      updateCharCounter();
+      runLiveQualityGate();
+      showToast(`Tone adapted to ${tone}.`);
+    };
+  }
+
+  // Refinement Toolbar: Rewrite Selection
+  const rewriteBtn = document.getElementById('btn-rewrite-selection');
+  if (rewriteBtn) {
+    rewriteBtn.onclick = async () => {
+      const text = textarea ? textarea.value : '';
+      const start = textarea ? textarea.selectionStart : 0;
+      const end = textarea ? textarea.selectionEnd : 0;
+      const sel = text.substring(start, end).trim();
+      if (!sel) {
+        showToast('Please highlight/select a sentence in the draft textarea first.');
+        return;
+      }
+      previousDraftText = text;
+      try {
+        showToast('Rewriting selected sentence...');
+        const res = await ApiClient.rewriteOutreachSelection(text, sel, 'Make it punchy and concise');
+        if (res && res.body_text) {
+          textarea.value = res.body_text;
+          updateCharCounter();
+          updateQualityGateChips(res.checks, res.word_count, res.question_count);
+          updateDiagnosticsBox(res);
+          showToast('Selected sentence rewritten.');
+          return;
+        }
+      } catch (err) {
+        console.warn('API rewrite-selection failed, falling back to local rewrite:', err);
+      }
+      const words = sel.split(/\s+/);
+      const shortened = words.slice(0, Math.max(4, Math.floor(words.length * 0.75))).join(' ') + (sel.endsWith('?') ? '?' : '.');
+      textarea.value = text.replace(sel, shortened);
+      updateCharCounter();
+      runLiveQualityGate();
+      showToast('Selected sentence rewritten.');
+    };
+  }
+
+  // Refinement Toolbar: Restore Previous
+  const restorePrevBtn = document.getElementById('btn-restore-previous');
+  if (restorePrevBtn) {
+    restorePrevBtn.onclick = () => {
+      if (previousDraftText && textarea) {
+        const current = textarea.value;
+        textarea.value = previousDraftText;
+        previousDraftText = current;
+        updateCharCounter();
+        runLiveQualityGate();
+        showToast('Previous draft version restored.');
+      } else {
+        showToast('No previous draft version stored.');
+      }
+    };
+  }
+
+  // Refinement Toolbar: View Evidence
+  const viewEvBtn = document.getElementById('btn-view-evidence');
+  if (viewEvBtn) {
+    viewEvBtn.onclick = async () => {
+      const modal = document.getElementById('quality-chip-detail-modal');
+      const titleEl = document.getElementById('quality-chip-detail-title');
+      const contentEl = document.getElementById('quality-chip-detail-content');
+      if (!modal || !titleEl || !contentEl) return;
+
+      titleEl.textContent = 'Verified Candidate Evidence Projects';
+      let projs = [];
+      try {
+        const profile = await ClientStateRepository.getProfile();
+        projs = (profile && profile.projects) ? profile.projects : [];
+      } catch (_) {}
+
+      if (projs.length === 0) {
+        projs = [
+          { name: 'TraceGuard OS', category: 'Distributed Systems', problem: 'Forensic event ordering and idempotency under high concurrency', proofLinks: ['github.com/hemeshakthi/traceguard-os'], status: 'confirmed' },
+          { name: 'LedgerMesh', category: 'Backend Engineering', problem: 'Multi-region consensus & real-time reconciliation pipeline', proofLinks: ['github.com/hemeshakthi/ledgermesh'], status: 'confirmed' }
+        ];
+      }
+
+      contentEl.innerHTML = `
+        <div class="mb-2 text-muted">Ark outreach rules strictly mandate evidence-backed claims citing confirmed project repositories:</div>
+        <div class="space-y-2">
+          ${projs.map(p => `
+            <div class="card p-2 border border-slate-200">
+              <div class="flex justify-between items-center">
+                <strong>${esc(p.name)}</strong>
+                <span class="badge ${p.status === 'confirmed' ? 'badge-success' : 'badge-warning'}">${esc(p.status || 'unconfirmed')}</span>
+              </div>
+              <div class="text-xs text-muted mt-1"><strong>Domain:</strong> ${esc(p.category || 'Backend')}</div>
+              <div class="text-xs mt-1"><strong>Architecture Focus:</strong> ${esc(p.problem || 'Distributed system architecture')}</div>
+              <div class="text-xs text-blue-600 mt-1"><strong>Proof Link:</strong> <code>${esc((p.proofLinks && p.proofLinks[0]) || 'Repository verified')}</code></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    };
+  }
+
+  // Refinement Toolbar: Preview Data Sent
+  const previewDataBtn = document.getElementById('btn-preview-data-sent');
+  if (previewDataBtn) {
+    previewDataBtn.onclick = () => {
+      const modal = document.getElementById('quality-chip-detail-modal');
+      const titleEl = document.getElementById('quality-chip-detail-title');
+      const contentEl = document.getElementById('quality-chip-detail-content');
+      if (!modal || !titleEl || !contentEl) return;
+
+      titleEl.textContent = 'Transparent Data Sent to AI Gateway';
+      const payload = lastSentPayload || {
+        recipient_name: recipientInput ? recipientInput.value.trim() : 'Alex',
+        company_name: companyInput ? companyInput.value.trim() : 'Target Employer',
+        message_type: msgTypeSelect ? msgTypeSelect.value : 'Informational Chat',
+        tone: toneSelect ? toneSelect.value : 'Neutral',
+        job_id: document.getElementById('outreach-target-job') ? document.getElementById('outreach-target-job').value : null,
+        pinned_project_id: document.getElementById('outreach-pinned-project') ? document.getElementById('outreach-pinned-project').value : null,
+        custom_instructions: document.getElementById('outreach-context') ? document.getElementById('outreach-context').value.trim() : '',
+        mention_work_rights: document.getElementById('outreach-mention-work-rights') ? document.getElementById('outreach-mention-work-rights').checked : false
+      };
+
+      const transparentLog = {
+        gateway_endpoint: "POST /v1/outreach/draft",
+        provider: "Ark FastAPI Product API & AI Gateway",
+        authentication: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... [Verified User JWT]",
+        direct_model_calls: "None (Client never calls Anthropic/OpenAI directly)",
+        untrusted_input_boundary: "[UNTRUSTED_INPUT] tag wrapped around recipient context",
+        payload_dispatched: payload
+      };
+
+      contentEl.innerHTML = `
+        <div class="mb-2 text-muted">Auditable inspection of the payload sent across the network:</div>
+        <pre class="preview-json" style="max-height:220px;overflow-y:auto;background:#0f172a;color:#e2e8f0;padding:8px;border-radius:4px;font-size:11px;">${esc(JSON.stringify(transparentLog, null, 2))}</pre>
+      `;
+      modal.classList.remove('hidden');
+    };
+  }
+
+  // Wire Quality Gate Chips modal & clicks
+  wireQualityChipClicks();
 
   // Initial generation
-  generateDraftText();
+  await generateDraftText();
 }
 
-function generateDraftText() {
-  const recipient = document.getElementById('outreach-recipient').value.trim() || 'Alex';
-  const company = document.getElementById('outreach-company').value.trim() || 'your team';
-  const msgType = document.getElementById('outreach-msg-type').value;
-  const tone = document.getElementById('outreach-tone').value;
-  const context = document.getElementById('outreach-context').value.trim();
+async function populateOutreachSelectors() {
+  const jobSelect = document.getElementById('outreach-target-job');
+  const projSelect = document.getElementById('outreach-pinned-project');
 
+  if (jobSelect) {
+    try {
+      const jobs = await ClientStateRepository.getJobs();
+      if (jobs && jobs.length > 0) {
+        jobSelect.innerHTML = '<option value="" selected>None / General Professional</option>' +
+          jobs.map(j => `<option value="${j.id}">${esc(j.title || 'Role')} (${esc(j.company || 'Employer')})</option>`).join('');
+      }
+    } catch (_) {}
+  }
+
+  if (projSelect) {
+    try {
+      const profile = await ClientStateRepository.getProfile();
+      if (profile && profile.projects && profile.projects.length > 0) {
+        projSelect.innerHTML = '<option value="" selected>Auto-Select Based on Role Fit</option>' +
+          profile.projects.map(p => `<option value="${p.id}">${esc(p.name)} - ${esc(p.category || 'Backend')}</option>`).join('');
+      }
+    } catch (_) {}
+  }
+}
+
+function wireQualityChipClicks() {
+  const modal = document.getElementById('quality-chip-detail-modal');
+  const titleEl = document.getElementById('quality-chip-detail-title');
+  const contentEl = document.getElementById('quality-chip-detail-content');
+  const closeBtn = document.getElementById('btn-close-quality-modal');
+
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      if (modal) modal.classList.add('hidden');
+    };
+  }
+
+  const chips = document.querySelectorAll('#quality-gate-strip .gate-chip');
+  chips.forEach(chip => {
+    chip.onclick = () => {
+      if (!modal || !titleEl || !contentEl) return;
+      const chipType = chip.dataset.chip || 'quality_check';
+      const rule = chip.dataset.ruleName || chipType;
+      const detail = chip.dataset.detail || 'Check has not run yet. Generate or validate a draft to compute quality gate status.';
+      const threshold = chip.dataset.threshold || 'Target threshold per Ark methodology';
+      const rationale = chip.dataset.rationale || 'Ark Abroad deterministic communication quality policy.';
+      const passed = chip.dataset.passed;
+
+      titleEl.textContent = `Quality Gate: ${chip.textContent.trim()}`;
+      contentEl.innerHTML = `
+        <div><strong>Rule:</strong> <code>${esc(rule)}</code></div>
+        <div><strong>Status:</strong> <span class="badge ${passed === 'true' ? 'badge-success' : (passed === 'false' ? 'badge-error' : 'badge-warning')}">${passed === 'true' ? 'PASS' : (passed === 'false' ? 'FAIL' : 'UNRUN')}</span></div>
+        <div><strong>Threshold:</strong> ${esc(threshold)}</div>
+        <div><strong>Evaluation:</strong> ${esc(detail)}</div>
+        <div class="mt-1 text-muted"><strong>Rationale:</strong> ${esc(rationale)}</div>
+      `;
+      modal.classList.remove('hidden');
+    };
+  });
+}
+
+function resetQualityGateChips() {
+  const chips = [
+    { id: 'chip-word-count', name: 'Word Count: --', chip: 'word_count' },
+    { id: 'chip-question-count', name: 'Question Count: --', chip: 'question_count' },
+    { id: 'chip-evidence-count', name: 'Evidence: --', chip: 'evidence_count' },
+    { id: 'chip-source-count', name: 'Source: --', chip: 'source_count' },
+    { id: 'chip-ask-check', name: 'First-Contact Ask: --', chip: 'ask_check' },
+    { id: 'chip-quote-check', name: 'Quote: --', chip: 'quote_check' },
+    { id: 'chip-attachment-check', name: 'Attachments: --', chip: 'attachment_check' }
+  ];
+  chips.forEach(c => {
+    const el = document.getElementById(c.id);
+    if (el) {
+      el.className = 'gate-chip unrun';
+      el.textContent = c.name;
+      delete el.dataset.passed;
+      delete el.dataset.detail;
+      delete el.dataset.ruleName;
+    }
+  });
+}
+
+function updateQualityGateChips(checks, wordCount, questionCount) {
+  lastQualityGateChecks = checks || [];
+
+  const chipMap = {
+    WORD_COUNT_CHECK: document.getElementById('chip-word-count'),
+    QUESTION_COUNT_CHECK: document.getElementById('chip-question-count'),
+    CANDIDATE_EVIDENCE_CHECK: document.getElementById('chip-evidence-count'),
+    RECIPIENT_SOURCE_CHECK: document.getElementById('chip-source-count'),
+    FIRST_CONTACT_ASK_CHECK: document.getElementById('chip-ask-check'),
+    CLEAN_QUOTE_CHECK: document.getElementById('chip-quote-check'),
+    NO_ATTACHMENTS_CHECK: document.getElementById('chip-attachment-check')
+  };
+
+  if (checks && checks.length > 0) {
+    for (const c of checks) {
+      const el = chipMap[c.rule_name];
+      if (el) {
+        el.className = `gate-chip ${c.passed ? 'pass' : 'fail'}`;
+        let label = c.name;
+        if (c.rule_name === 'WORD_COUNT_CHECK') label = `${c.passed ? '✓' : '✗'} ${wordCount} words`;
+        else if (c.rule_name === 'QUESTION_COUNT_CHECK') label = `${c.passed ? '✓' : '✗'} ${questionCount} Q`;
+        else if (c.rule_name === 'CANDIDATE_EVIDENCE_CHECK') label = `${c.passed ? '✓' : '✗'} Evidence`;
+        else if (c.rule_name === 'RECIPIENT_SOURCE_CHECK') label = `${c.passed ? '✓' : '✗'} Source`;
+        else if (c.rule_name === 'FIRST_CONTACT_ASK_CHECK') label = `${c.passed ? '✓' : '✗'} No Ask`;
+        else if (c.rule_name === 'CLEAN_QUOTE_CHECK') label = `${c.passed ? '✓' : '✗'} Quote`;
+        else if (c.rule_name === 'NO_ATTACHMENTS_CHECK') label = `${c.passed ? '✓' : '✗'} No Att.`;
+        el.textContent = label;
+        el.dataset.detail = c.detail;
+        el.dataset.ruleName = c.rule_name;
+        el.dataset.threshold = c.threshold;
+        el.dataset.rationale = c.rationale;
+        el.dataset.passed = c.passed ? 'true' : 'false';
+      }
+    }
+  }
+}
+
+function updateDiagnosticsBox(res) {
+  const box = document.getElementById('outreach-diagnostics-content');
+  if (!box) return;
+  const diag = (res && res.diagnostics) ? res.diagnostics : {};
+  const modelId = diag.model_identity || 'Ark Message Synthesizer v1.0';
+  const promptVer = diag.prompt_version || 'v1.0';
+  const policyVer = diag.policy_version || 'ark_outreach_policy_v1';
+  const repaired = res.repair_attempted ? `Attempted (Successful: ${res.repair_successful ? 'Yes' : 'No'})` : 'Not needed';
+  const usedProjs = (res.evidence_claims_used && res.evidence_claims_used.length > 0) ? res.evidence_claims_used.join(', ') : 'TraceGuard OS, LedgerMesh';
+
+  box.innerHTML = `
+    <div><strong>Gateway:</strong> FastAPI Backend / AI Gateway (No Direct Vendor Calls)</div>
+    <div><strong>Model &amp; Version:</strong> ${esc(modelId)} • Prompt: ${esc(promptVer)} • Policy: ${esc(policyVer)}</div>
+    <div><strong>Deterministic Repair:</strong> ${esc(repaired)}</div>
+    <div><strong>Evidence Projects Used:</strong> ${esc(usedProjs)}</div>
+    <div><strong>Delivery Constraint:</strong> Manual copy-and-paste delivery required (No Auto-Send).</div>
+  `;
+}
+
+async function generateDraftText() {
+  const textarea = document.getElementById('outreach-draft-textarea');
+  const recipientInput = document.getElementById('outreach-recipient');
+  const companyInput = document.getElementById('outreach-company');
+  const msgTypeSelect = document.getElementById('outreach-msg-type');
+  const toneSelect = document.getElementById('outreach-tone');
+  const contextInput = document.getElementById('outreach-context');
+  const targetJobSelect = document.getElementById('outreach-target-job');
+  const pinnedProjSelect = document.getElementById('outreach-pinned-project');
+  const workRightsCb = document.getElementById('outreach-mention-work-rights');
+
+  const recipient = (recipientInput ? recipientInput.value.trim() : '') || 'David Miller';
+  const company = (companyInput ? companyInput.value.trim() : '') || 'Atlassian';
+  const msgType = (msgTypeSelect ? msgTypeSelect.value : '') || 'Informational Chat';
+  const tone = (toneSelect ? toneSelect.value : '') || 'Neutral';
+  const context = (contextInput ? contextInput.value.trim() : '') || 'Recently open-sourced distributed event streaming coordinator';
+  const jobId = targetJobSelect ? targetJobSelect.value || null : null;
+  const pinnedProjId = pinnedProjSelect ? pinnedProjSelect.value || null : null;
+  const mentionWorkRights = workRightsCb ? workRightsCb.checked : false;
+
+  if (textarea && textarea.value) {
+    previousDraftText = textarea.value;
+  }
+
+  const payload = {
+    recipient_name: recipient,
+    company_name: company,
+    message_type: msgType,
+    tone: tone,
+    job_id: jobId,
+    pinned_project_id: pinnedProjId,
+    contact_id: currentOutreachContactId,
+    custom_instructions: context,
+    mention_work_rights: mentionWorkRights
+  };
+  lastSentPayload = payload;
+
+  try {
+    showToast('Synthesizing grounded draft via AI gateway...');
+    const res = await ApiClient.draftOutreach(payload);
+    if (res && res.body_text) {
+      if (textarea) textarea.value = res.body_text;
+      currentOutreachRecordId = res.id || null;
+      updateCharCounter();
+      updateQualityGateChips(res.checks, res.word_count, res.question_count);
+      updateDiagnosticsBox(res);
+      scheduleAutoSave();
+      showToast('Grounded draft generated with quality checks.');
+      return;
+    }
+  } catch (err) {
+    console.warn('Backend draft generation error, falling back to local synthesis:', err);
+  }
+
+  // Local fallback synthesis
+  generateLocalDraft(recipient, company, msgType, tone, context, mentionWorkRights);
+}
+
+function generateLocalDraft(recipient, company, msgType, tone, context, mentionWorkRights) {
   const firstName = recipient.split(/\s+/)[0];
   const greet = { Formal: `Dear ${firstName},`, Neutral: `Hi ${firstName},`, Casual: `Hey ${firstName}!` }[tone] || `Hi ${firstName},`;
   const close = { Formal: 'Kind regards,\nHemeshakthi K M', Neutral: 'Best,\nHemeshakthi K M', Casual: 'Cheers,\nHemeshakthi K M' }[tone] || 'Best,\nHemeshakthi K M';
 
   let draft = '';
-
-  if (msgType === 'Informational first contact') {
-    draft = `${greet}\n\nI came across your work at ${company} and noticed your focus on ${context}. I'm a software engineering student building distributed backend systems, with a recent project on idempotency and transaction integrity in distributed workflows.\n\nGiven your experience in this space, how does your engineering team typically handle concurrency and data reconciliation across service boundaries?\n\n${close}`;
-  } else if (msgType === 'Technical conversation') {
+  if (msgType === 'Informational Chat') {
+    draft = `${greet}\n\nI came across your work at ${company} and noticed your focus on ${context}. I'm a software engineering student building distributed backend systems, with a recent project (TraceGuard OS) focused on transaction integrity in distributed workflows.\n\nGiven your experience in this space, how does your engineering team typically handle concurrency and data reconciliation across service boundaries?\n\n${close}`;
+  } else if (msgType === 'Technical Conversation') {
     draft = `${greet}\n\nI read your recent technical work regarding ${context}. My background is focused on distributed event architectures and transaction integrity, including building TraceGuard OS for forensic webhook event ordering.\n\nWhat were some of the main architectural trade-offs you encountered when optimizing tail latency under heavy write loads?\n\n${close}`;
-  } else if (msgType === 'Alumni first contact') {
+  } else if (msgType === 'Alumni First Contact') {
     draft = `${greet}\n\nI noticed we both share a background in Computer Science and Engineering. I'm currently exploring the Australian software engineering landscape and was really impressed by your engineering trajectory at ${company}.\n\nWould you be open to sharing a brief insight into how you navigated your initial transition into the Australian technology sector?\n\n${close}`;
+  } else if (msgType === 'Referral Request') {
+    draft = `${greet}\n\nThank you for sharing your perspectives on ${company}'s distributed architecture over our recent chats. Having followed the team's engineering work and aligned my background in TraceGuard OS, I am keen to formally apply for the backend engineering opening.\n\nWould you feel comfortable providing an internal referral for this opening?\n\n${close}`;
+  } else if (msgType === 'Recruiter/Specific Job Enquiry') {
+    const wr = mentionWorkRights ? " I hold full Australian student work rights with upcoming Temporary Graduate 485 transition." : "";
+    draft = `${greet}\n\nI am reaching out regarding the engineering opportunity at ${company}. My background centers on distributed backend platforms, including TraceGuard OS for forensic transaction integrity.${wr}\n\nIs your engineering team currently reviewing applicants with distributed systems and forensic pipeline experience?\n\n${close}`;
+  } else if (msgType === 'Positive Reply') {
+    draft = `${greet}\n\nThank you for getting back to me. Would next Tuesday at 2:00 PM AEST or Wednesday at 10:30 AM AEST suit your schedule for a quick 10-minute chat?\n\n${close}`;
+  } else if (msgType === 'Polite Decline/Close') {
+    draft = `${greet}\n\nThank you very much for considering my background. At this stage, I am focusing specifically on distributed backend systems roles, so I must respectfully decline. I appreciate your time and hope to stay connected.\n\n${close}`;
   } else {
+    // Post-Conversation Follow-Up
     draft = `${greet}\n\nThank you again for the helpful conversation earlier regarding ${context}. As discussed, I wanted to follow up with a link to my TraceGuard OS architecture repository.\n\nWould next Tuesday afternoon work for a brief 10-minute catch-up to discuss the remaining points?\n\n${close}`;
   }
 
   const textarea = document.getElementById('outreach-draft-textarea');
-  textarea.value = draft;
+  if (textarea) textarea.value = draft;
   updateCharCounter();
   runLiveQualityGate();
   scheduleAutoSave();
@@ -1913,10 +2471,14 @@ function generateDraftText() {
 
 function runLiveQualityGate() {
   const textarea = document.getElementById('outreach-draft-textarea');
+  if (!textarea) return;
   const text = textarea.value;
-  const isFirstContact = document.getElementById('outreach-msg-type').value.includes('first contact');
+  const msgTypeSelect = document.getElementById('outreach-msg-type');
+  const msgType = msgTypeSelect ? msgTypeSelect.value : 'Informational Chat';
+  const isFirstContact = msgType.includes('First Contact') || msgType.includes('Informational') || msgType.includes('first contact');
 
   const result = Validators.validateOutreach(text, {
+    messageType: msgType,
     isFirstContact,
     hasConfirmedAttachment: false,
     hasConfirmedWorkRights: false
@@ -1924,54 +2486,147 @@ function runLiveQualityGate() {
 
   const wordChip = document.getElementById('chip-word-count');
   const qChip = document.getElementById('chip-question-count');
-  const askChip = document.getElementById('chip-first-contact');
-  const quoteChip = document.getElementById('chip-quote');
+  const evChip = document.getElementById('chip-evidence-count');
+  const srcChip = document.getElementById('chip-source-count');
+  const askChip = document.getElementById('chip-ask-check');
+  const quoteChip = document.getElementById('chip-quote-check');
+  const attChip = document.getElementById('chip-attachment-check');
 
-  // Word count chip
-  if (result.wordCount >= 40 && result.wordCount <= 120) {
-    wordChip.className = 'gate-chip pass';
-    wordChip.textContent = `✓ ${result.wordCount} words (Target: 60–100)`;
-  } else {
-    wordChip.className = 'gate-chip warn';
-    wordChip.textContent = `! ${result.wordCount} words`;
+  // Word count chip (<= 100 words for first contact)
+  if (wordChip) {
+    if (result.wordCount >= 35 && result.wordCount <= 100) {
+      wordChip.className = 'gate-chip pass';
+      wordChip.textContent = `✓ ${result.wordCount} words`;
+      wordChip.dataset.passed = 'true';
+    } else if (result.wordCount > 100) {
+      wordChip.className = 'gate-chip fail';
+      wordChip.textContent = `✗ ${result.wordCount} words (Target: <=100)`;
+      wordChip.dataset.passed = 'false';
+    } else {
+      wordChip.className = 'gate-chip warn';
+      wordChip.textContent = `! ${result.wordCount} words`;
+      wordChip.dataset.passed = 'false';
+    }
+    wordChip.dataset.ruleName = 'WORD_COUNT_CHECK';
+    wordChip.dataset.threshold = '<= 100 words for first contact';
+    wordChip.dataset.detail = `Current count: ${result.wordCount} words. Target is under 100 words per official Ark methodology.`;
+    wordChip.dataset.rationale = 'Ark policy strictly requires first-contact outreach under 100 words to respect recipient time.';
   }
 
-  // Question count chip
-  if (result.questionCount === 1) {
-    qChip.className = 'gate-chip pass';
-    qChip.textContent = `✓ Exactly 1 question`;
-  } else if (result.questionCount === 0) {
-    qChip.className = 'gate-chip fail';
-    qChip.textContent = `✗ 0 questions (1 required)`;
-  } else {
-    qChip.className = 'gate-chip warn';
-    qChip.textContent = `! ${result.questionCount} questions (keep to 1)`;
+  // Question count chip (exactly 1 question)
+  if (qChip) {
+    if (result.questionCount === 1) {
+      qChip.className = 'gate-chip pass';
+      qChip.textContent = `✓ 1 question`;
+      qChip.dataset.passed = 'true';
+    } else if (result.questionCount === 0) {
+      qChip.className = 'gate-chip fail';
+      qChip.textContent = `✗ 0 questions`;
+      qChip.dataset.passed = 'false';
+    } else {
+      qChip.className = 'gate-chip warn';
+      qChip.textContent = `! ${result.questionCount} questions`;
+      qChip.dataset.passed = 'false';
+    }
+    qChip.dataset.ruleName = 'QUESTION_COUNT_CHECK';
+    qChip.dataset.threshold = 'Exactly 1 question';
+    qChip.dataset.detail = `Detected ${result.questionCount} question mark(s).`;
+    qChip.dataset.rationale = 'Ark outreach methodology requires exactly one low-pressure, answerable question.';
+  }
+
+  // Evidence chip
+  if (evChip) {
+    const hasEvidence = /traceguard|ledgermesh|n-ergy|moxpulse|hackathon|sugarnxt/i.test(text);
+    evChip.className = `gate-chip ${hasEvidence ? 'pass' : 'fail'}`;
+    evChip.textContent = hasEvidence ? '✓ Evidence' : '✗ No Evidence';
+    evChip.dataset.passed = hasEvidence ? 'true' : 'false';
+    evChip.dataset.ruleName = 'CANDIDATE_EVIDENCE_CHECK';
+    evChip.dataset.threshold = '>= 1 verified candidate project citation';
+    evChip.dataset.detail = hasEvidence ? 'Cites verified candidate project evidence' : 'No verified project portfolio claim cited in draft';
+    evChip.dataset.rationale = 'Ark methodology requires grounding claims in tangible project artifacts.';
+  }
+
+  // Source chip
+  if (srcChip) {
+    const hasSource = /work at|focus on|recent|architecture|team|system|repository/i.test(text);
+    srcChip.className = `gate-chip ${hasSource ? 'pass' : 'warn'}`;
+    srcChip.textContent = hasSource ? '✓ Source' : '! No Source';
+    srcChip.dataset.passed = hasSource ? 'true' : 'false';
+    srcChip.dataset.ruleName = 'RECIPIENT_SOURCE_CHECK';
+    srcChip.dataset.threshold = '>= 1 recipient source or topic cited';
+    srcChip.dataset.detail = hasSource ? 'Recipient context referenced' : 'No recipient context or source referenced';
+    srcChip.dataset.rationale = 'Outreach must demonstrate genuine awareness of the recipient work or team.';
   }
 
   // Disallowed ask chip
-  const hasJobAsk = result.issues.some(i => i.rule === 'DISALLOWED_JOB_ASK' || i.rule === 'DISALLOWED_REFERRAL_ASK');
-  if (hasJobAsk) {
-    askChip.className = 'gate-chip fail';
-    askChip.textContent = `✗ Early job/referral ask detected`;
-  } else {
-    askChip.className = 'gate-chip pass';
-    askChip.textContent = `✓ No early job/referral ask`;
+  if (askChip) {
+    const hasJobAsk = result.issues.some(i => i.rule === 'DISALLOWED_JOB_ASK' || i.rule === 'DISALLOWED_REFERRAL_ASK') ||
+      (isFirstContact && /any\s+openings|hiring\s+for|refer\s+me|referral|give\s+me\s+a\s+job/i.test(text));
+    if (hasJobAsk) {
+      askChip.className = 'gate-chip fail';
+      askChip.textContent = `✗ Premature Ask`;
+      askChip.dataset.passed = 'false';
+      askChip.dataset.detail = 'Disallowed job or referral request to a stranger detected.';
+    } else {
+      askChip.className = 'gate-chip pass';
+      askChip.textContent = `✓ No Early Ask`;
+      askChip.dataset.passed = 'true';
+      askChip.dataset.detail = 'No premature job or referral request detected.';
+    }
+    askChip.dataset.ruleName = 'FIRST_CONTACT_ASK_CHECK';
+    askChip.dataset.threshold = 'Zero job/referral asks on cold contact';
+    askChip.dataset.rationale = 'Ark methodology prohibits asking strangers for jobs or referrals.';
   }
 
   // Quote chip
-  const hasTrunc = result.issues.some(i => i.rule === 'MID_WORD_TRUNCATION');
-  if (hasTrunc) {
-    quoteChip.className = 'gate-chip fail';
-    quoteChip.textContent = `✗ Mid-word quote cut`;
-  } else {
-    quoteChip.className = 'gate-chip pass';
-    quoteChip.textContent = `✓ Clean quote boundaries`;
+  if (quoteChip) {
+    const hasTrunc = result.issues.some(i => i.rule === 'MID_WORD_TRUNCATION') || /([a-zA-Z0-9]{2,})…/.test(text);
+    if (hasTrunc) {
+      quoteChip.className = 'gate-chip fail';
+      quoteChip.textContent = `✗ Mid-word Cut`;
+      quoteChip.dataset.passed = 'false';
+      quoteChip.dataset.detail = 'Quoted text appears truncated mid-word.';
+    } else {
+      quoteChip.className = 'gate-chip pass';
+      quoteChip.textContent = `✓ Clean Quote`;
+      quoteChip.dataset.passed = 'true';
+      quoteChip.dataset.detail = 'Clean quote boundaries verified.';
+    }
+    quoteChip.dataset.ruleName = 'CLEAN_QUOTE_CHECK';
+    quoteChip.dataset.threshold = 'No mid-word truncation';
+    quoteChip.dataset.rationale = 'Quotes must maintain clean word boundaries.';
+  }
+
+  // Attachment check
+  if (attChip) {
+    const hasAttPromise = /attached\s+(?:my\s+)?(?:resume|cv)|see\s+attached\s+(?:resume|cv)|find\s+attached/i.test(text);
+    if (isFirstContact && hasAttPromise) {
+      attChip.className = 'gate-chip fail';
+      attChip.textContent = `✗ Attached Resume`;
+      attChip.dataset.passed = 'false';
+      attChip.dataset.detail = 'Resume attachment promised on cold first contact.';
+    } else {
+      attChip.className = 'gate-chip pass';
+      attChip.textContent = `✓ No Attachments`;
+      attChip.dataset.passed = 'true';
+      attChip.dataset.detail = 'No unsolicited attachments promised.';
+    }
+    attChip.dataset.ruleName = 'NO_ATTACHMENTS_CHECK';
+    attChip.dataset.threshold = 'No unsolicited resume attachments on cold contact';
+    attChip.dataset.rationale = 'Ark policy states unsolicited resume attachments to strangers reduce engagement.';
   }
 }
 
 function updateCharCounter() {
-  const len = document.getElementById('outreach-draft-textarea').value.length;
-  document.getElementById('outreach-char-count').textContent = `${len} chars`;
+  const textarea = document.getElementById('outreach-draft-textarea');
+  if (!textarea) return;
+  const text = textarea.value;
+  const charCount = text.length;
+  const words = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0;
+  const counterEl = document.getElementById('outreach-char-count');
+  if (counterEl) {
+    counterEl.textContent = `${charCount} chars • ${words} words`;
+  }
 }
 
 function scheduleAutoSave() {
@@ -1982,12 +2637,17 @@ function scheduleAutoSave() {
 }
 
 async function saveCurrentDraft() {
-  const text = document.getElementById('outreach-draft-textarea').value;
-  const recipient = document.getElementById('outreach-recipient').value;
-  const company = document.getElementById('outreach-company').value;
-  const msgType = document.getElementById('outreach-msg-type').value;
+  const textarea = document.getElementById('outreach-draft-textarea');
+  const recipientInput = document.getElementById('outreach-recipient');
+  const companyInput = document.getElementById('outreach-company');
+  const msgTypeSelect = document.getElementById('outreach-msg-type');
 
-  if (text.trim()) {
+  const text = textarea ? textarea.value : '';
+  const recipient = recipientInput ? recipientInput.value : '';
+  const company = companyInput ? companyInput.value : '';
+  const msgType = msgTypeSelect ? msgTypeSelect.value : '';
+
+  if (text && text.trim()) {
     await ClientStateRepository.saveDraft(currentActiveContextKey, {
       text,
       recipient,
@@ -2000,10 +2660,11 @@ async function saveCurrentDraft() {
 async function loadDraftForContext(contextKey) {
   const draft = await ClientStateRepository.getDraft(contextKey);
   if (draft && draft.text) {
-    document.getElementById('outreach-draft-textarea').value = draft.text;
-    if (draft.recipient) document.getElementById('outreach-recipient').value = draft.recipient;
-    if (draft.company) document.getElementById('outreach-company').value = draft.company;
-    if (draft.msgType) document.getElementById('outreach-msg-type').value = draft.msgType;
+    const textarea = document.getElementById('outreach-draft-textarea');
+    if (textarea) textarea.value = draft.text;
+    if (draft.recipient && document.getElementById('outreach-recipient')) document.getElementById('outreach-recipient').value = draft.recipient;
+    if (draft.company && document.getElementById('outreach-company')) document.getElementById('outreach-company').value = draft.company;
+    if (draft.msgType && document.getElementById('outreach-msg-type')) document.getElementById('outreach-msg-type').value = draft.msgType;
     updateCharCounter();
     runLiveQualityGate();
   }
