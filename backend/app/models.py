@@ -22,7 +22,12 @@ class User(Base):
 
     profile = relationship("CandidateProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     work_rights = relationship("WorkRightsProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    education = relationship("Education", back_populates="user", cascade="all, delete-orphan")
+    experiences = relationship("Experience", back_populates="user", cascade="all, delete-orphan")
     projects = relationship("Project", back_populates="user", cascade="all, delete-orphan")
+    skill_evidences = relationship("SkillEvidence", back_populates="user", cascade="all, delete-orphan")
+    resume_files = relationship("ResumeFile", back_populates="user", cascade="all, delete-orphan")
+    career_goals = relationship("CareerGoal", back_populates="user", cascade="all, delete-orphan")
     contacts = relationship("Contact", back_populates="user", cascade="all, delete-orphan")
     jobs = relationship("Job", back_populates="user", cascade="all, delete-orphan")
     shifts = relationship("WorkShift", back_populates="user", cascade="all, delete-orphan")
@@ -45,6 +50,41 @@ class CandidateProfile(Base):
 
     user = relationship("User", back_populates="profile")
 
+class Education(Base):
+    __tablename__ = "education"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    institution = Column(String(255), nullable=False)
+    qualification = Column(String(255), nullable=False)
+    field = Column(String(255), nullable=False)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
+    grade = Column(String(100), nullable=True)
+    location = Column(String(255), nullable=True)
+    source = Column(String(100), default="resume_extracted")
+    status = Column(String(50), default="unconfirmed")  # unconfirmed, confirmed, corrected, ignored
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", back_populates="education")
+
+class Experience(Base):
+    __tablename__ = "experiences"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    organisation = Column(String(255), nullable=False)
+    title = Column(String(255), nullable=False)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
+    location = Column(String(255), nullable=True)
+    employment_type = Column(String(100), nullable=True)
+    bullets = Column(JSON, default=list)
+    skills = Column(JSON, default=list)
+    source = Column(String(100), default="resume_extracted")
+    status = Column(String(50), default="unconfirmed")  # unconfirmed, confirmed, corrected, ignored
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", back_populates="experiences")
+
 class Project(Base):
     __tablename__ = "projects"
     id = Column(String(36), primary_key=True, default=gen_uuid)
@@ -52,15 +92,65 @@ class Project(Base):
     name = Column(String(255), nullable=False)
     category = Column(String(255), nullable=False)
     one_liner = Column(Text, nullable=False)
+    problem = Column(Text, nullable=True)
+    outcome = Column(Text, nullable=True)
     contribution = Column(Text, nullable=False)
+    contribution_bullets = Column(JSON, default=list)
     architecture = Column(Text, nullable=True)
     technologies = Column(JSON, default=list)
     proof_links = Column(JSON, default=list)
     use_in_outreach = Column(Boolean, default=True)
     visibility = Column(String(50), default="private")
-    confirmed_at = Column(DateTime(timezone=True), default=utc_now)
+    status = Column(String(50), default="unconfirmed")  # unconfirmed, confirmed, corrected, ignored
+    confirmed_at = Column(DateTime(timezone=True), nullable=True)
 
     user = relationship("User", back_populates="projects")
+
+class SkillEvidence(Base):
+    __tablename__ = "skill_evidence"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    skill = Column(String(255), nullable=False)
+    evidence_type = Column(String(50), nullable=False)  # project, experience, certification, education
+    evidence_id = Column(String(36), nullable=False)
+    supporting_text = Column(Text, nullable=False)
+    source_excerpt = Column(Text, nullable=True)
+    status = Column(String(50), default="unconfirmed")  # unconfirmed, self_declared, user_confirmed, verified
+    source = Column(String(100), default="resume_extracted")
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    user = relationship("User", back_populates="skill_evidences")
+
+class ResumeFile(Base):
+    __tablename__ = "resume_files"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    object_key = Column(String(500), nullable=False)
+    file_name = Column(String(255), nullable=False)
+    file_hash = Column(String(100), nullable=False)
+    file_size = Column(Integer, nullable=False)
+    mime_type = Column(String(100), default="application/pdf")
+    consent = Column(Boolean, default=True)
+    retention_until = Column(DateTime(timezone=True), nullable=True)
+    parse_status = Column(String(50), default="pending")  # pending, processing, parsed, failed
+    extracted_data = Column(JSON, default=dict)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    user = relationship("User", back_populates="resume_files")
+
+class CareerGoal(Base):
+    __tablename__ = "career_goals"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    role_family = Column(String(255), nullable=False)
+    industry = Column(String(255), nullable=True)
+    location = Column(String(255), nullable=True)
+    seniority = Column(String(100), nullable=True)
+    work_arrangement = Column(String(100), nullable=True)
+    priority = Column(Integer, default=1)
+    target_date = Column(Date, nullable=True)
+
+    user = relationship("User", back_populates="career_goals")
 
 class WorkRightsProfile(Base):
     __tablename__ = "work_rights_profiles"

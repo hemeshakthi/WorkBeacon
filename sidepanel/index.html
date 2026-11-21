@@ -98,24 +98,144 @@
       <!-- ==================== 2. PROFILE VIEW ==================== -->
       <section class="view-panel" id="view-profile" aria-labelledby="profile-heading">
         <div class="view-header">
-          <h2 class="view-title" id="profile-heading">My Career Profile &amp; Project Evidence</h2>
-          <p class="view-desc">Canonical candidate facts and verified project proof used to ground outreach claims.</p>
+          <div class="flex-between">
+            <div>
+              <h2 class="view-title" id="profile-heading">My Career Profile &amp; Project Evidence</h2>
+              <p class="view-desc">Canonical candidate facts and verified project proof used to ground outreach claims.</p>
+            </div>
+            <span class="badge badge-neutral" id="prof-version-badge">Version v1</span>
+          </div>
         </div>
 
+        <!-- 1. Dual-Track Profile Completeness -->
+        <div class="completeness-grid">
+          <div class="completeness-card">
+            <div class="completeness-title">Required Fields Coverage</div>
+            <div class="completeness-val">
+              <span id="completeness-req-val">100%</span>
+              <span class="badge badge-success" id="completeness-req-status">Complete</span>
+            </div>
+            <div class="hours-caption" id="completeness-req-caption">All core identity fields provided.</div>
+          </div>
+          <div class="completeness-card">
+            <div class="completeness-title">Evidence Confirmation</div>
+            <div class="completeness-val">
+              <span id="completeness-ev-val">45%</span>
+              <span class="badge badge-warning" id="completeness-ev-status">Review Needed</span>
+            </div>
+            <div class="hours-caption" id="completeness-ev-caption">Unconfirmed facts blocked from outbound claims.</div>
+          </div>
+        </div>
+
+        <!-- 2. Candidate Overview Card -->
         <div class="card mb-3">
           <div class="profile-header-row">
             <div>
-              <h3 class="profile-name" id="prof-name">Hemeshakthi K M</h3>
+              <div class="flex-between">
+                <h3 class="profile-name" id="prof-name">Hemeshakthi K M</h3>
+                <span class="status-badge status-unconfirmed" id="prof-status-badge">Unconfirmed Extraction</span>
+              </div>
               <p class="profile-headline" id="prof-headline">Software Engineer | Distributed Systems &amp; Backend | Full-Stack Applications</p>
               <p class="profile-education" id="prof-education">Amrita Vishwa Vidyapeetham · B.Tech CSE (AI) · CGPA: 8.59 (2024–2028)</p>
             </div>
           </div>
           <p class="profile-summary" id="prof-summary">Computer Science student specializing in distributed backend architectures, transaction integrity, and evidence-grounded AI retrieval systems.</p>
+          <div class="action-row mt-2">
+            <button class="btn btn-outline btn-xs" id="btn-edit-candidate-summary">Edit Summary</button>
+            <button class="btn btn-primary btn-xs" id="btn-confirm-candidate-summary">Confirm Identity Facts</button>
+          </div>
         </div>
 
-        <div class="section-title">Verified Portfolio Projects (Seed Proof)</div>
+        <!-- 3. Resume Ingestion & Cloud Processing Consent -->
+        <div class="card mb-3">
+          <div class="card-title mb-1">Resume Upload &amp; Provenance Extraction</div>
+          <p class="view-desc mb-2">Upload your PDF or DOCX resume to extract grounded skills, project proof, and experience.</p>
+          
+          <div class="resume-upload-box" id="resume-drop-zone">
+            <div class="upload-icon">📄</div>
+            <div class="upload-prompt" id="upload-prompt-text">Drag and drop resume here or click to browse</div>
+            <div class="upload-hints">Accepts PDF (.pdf) and Microsoft Word (.docx) · Maximum size 5MB</div>
+            <input type="file" id="resume-file-input" accept=".pdf,.docx" style="display:none;" />
+            <button class="btn btn-outline btn-sm" id="btn-browse-resume" type="button">Select Resume File</button>
+            <div id="selected-file-name" class="mt-2" style="font-size:11px; font-weight:600; color:var(--primary); display:none;"></div>
+          </div>
+
+          <!-- Explicit Cloud Processing & Storage Consent -->
+          <div class="consent-row">
+            <input type="checkbox" id="resume-consent-checkbox" class="consent-checkbox" checked />
+            <label for="resume-consent-checkbox" style="cursor:pointer;">
+              <strong>Explicit Processing Consent:</strong> I authorize uploading my resume to isolated private cloud storage and parsing candidate claims. Retention policy: Files are stored privately and can be permanently deleted at any time.
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary btn-sm" id="btn-upload-parse" disabled>Upload &amp; Parse Resume</button>
+            <button class="btn btn-outline btn-sm" id="btn-retry-extraction">Retry Extraction</button>
+            <button class="btn btn-outline btn-sm" id="btn-delete-resume" style="color:var(--danger); border-color:#fca5a5;">Delete Resume File</button>
+            <button class="btn btn-outline btn-sm" id="btn-export-profile">Export JSON</button>
+          </div>
+        </div>
+
+        <!-- 4. Extraction Preview Drawer (Structured Groups) -->
+        <div class="preview-box" id="extraction-preview-box" style="display:none;">
+          <div class="preview-header">
+            <div>
+              <span class="preview-title">Extraction Preview &amp; Review Gate</span>
+              <span class="confidence-pill" id="preview-confidence-badge">96% Overall Confidence</span>
+            </div>
+            <span class="status-badge status-unconfirmed" id="preview-gate-status">Pending Confirmation</span>
+          </div>
+          <p class="view-desc" style="color:#b45309; margin-bottom:8px;">
+            ⚠️ Review extracted fields below. Downstream outreach agents strictly ignore unconfirmed claims.
+          </p>
+          
+          <div id="extraction-groups-container">
+            <!-- Dynamically populated extraction preview items -->
+          </div>
+
+          <div class="action-row mt-2">
+            <button class="btn btn-primary btn-sm" id="btn-confirm-all-preview">Confirm All Reviewed Sections</button>
+            <button class="btn btn-outline btn-sm" id="btn-dismiss-preview">Close Preview</button>
+          </div>
+        </div>
+
+        <!-- 5. Verified Portfolio Projects (Section 5.3 Format) -->
+        <div class="flex-between mb-2">
+          <div class="section-title" style="margin-bottom:0;">Verified Portfolio Projects</div>
+          <button class="btn btn-outline btn-xs" id="btn-open-add-project">+ Add Project</button>
+        </div>
         <div class="projects-list" id="projects-list">
-          <!-- Dynamically populated or seed cards -->
+          <!-- Populated from state or database -->
+        </div>
+
+        <!-- 6. Work Experience Records -->
+        <div class="flex-between mb-2 mt-4">
+          <div class="section-title" style="margin-bottom:0;">Experience Records</div>
+          <button class="btn btn-outline btn-xs" id="btn-open-add-exp">+ Add Experience</button>
+        </div>
+        <div id="experiences-list">
+          <!-- Populated from state or database -->
+        </div>
+
+        <!-- 7. Skill-to-Evidence Mapping Matrix -->
+        <div class="flex-between mb-2 mt-4">
+          <div class="section-title" style="margin-bottom:0;">Skill-to-Evidence Matrix</div>
+          <button class="btn btn-outline btn-xs" id="btn-open-add-evidence">+ Link Skill</button>
+        </div>
+        <div class="card mb-3" style="padding:4px 8px;">
+          <table class="evidence-table" id="evidence-table">
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>Target Proof</th>
+                <th>Supporting Excerpt</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-table-body">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -433,6 +553,110 @@
 
     <!-- Global Toast / Status Banner -->
     <div class="global-toast hidden" id="global-toast" role="status" aria-live="polite"></div>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- 1. Add Project Modal -->
+    <div class="modal-overlay" id="modal-project" style="display:none;">
+      <div class="modal-content">
+        <div class="modal-title">
+          <span>Add Portfolio Project</span>
+          <button class="btn btn-xs btn-outline" id="btn-close-project-modal">&times;</button>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Project Name</label>
+          <input type="text" id="modal-proj-name" class="field-input" placeholder="e.g. TraceGuard OS" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Product Category</label>
+          <input type="text" id="modal-proj-category" class="field-input" placeholder="e.g. Transaction Integrity Platform" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">One-Line Problem &amp; Outcome</label>
+          <input type="text" id="modal-proj-oneliner" class="field-input" placeholder="Resolves webhook race conditions with replay." />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Contribution Bullet 1 (Architecture)</label>
+          <input type="text" id="modal-proj-bullet1" class="field-input" placeholder="Engineered temporal validation engine..." />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Contribution Bullet 2 (Reliability/Result)</label>
+          <input type="text" id="modal-proj-bullet2" class="field-input" placeholder="Integrated LLM forensic agent with tool calling..." />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Technologies (comma-separated)</label>
+          <input type="text" id="modal-proj-tech" class="field-input" placeholder="Python, FastAPI, PostgreSQL" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Proof Link (GitHub/Demo/Docs)</label>
+          <input type="text" id="modal-proj-proof" class="field-input" placeholder="https://github.com/... or leave empty" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">
+            <input type="checkbox" id="modal-proj-outreach" checked /> Include in Outbound Outreach Claims
+          </label>
+        </div>
+        <div class="action-row mt-3">
+          <button class="btn btn-primary btn-sm" id="btn-save-project-modal">Save Project</button>
+          <button class="btn btn-outline btn-sm" id="btn-cancel-project-modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Add Experience Modal -->
+    <div class="modal-overlay" id="modal-exp" style="display:none;">
+      <div class="modal-content">
+        <div class="modal-title">
+          <span>Add Experience Record</span>
+          <button class="btn btn-xs btn-outline" id="btn-close-exp-modal">&times;</button>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Organisation / Company</label>
+          <input type="text" id="modal-exp-org" class="field-input" placeholder="e.g. N-ERGY" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Job Title / Role</label>
+          <input type="text" id="modal-exp-title" class="field-input" placeholder="e.g. AI Systems Intern" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Location / Work Arrangement</label>
+          <input type="text" id="modal-exp-loc" class="field-input" placeholder="e.g. Remote or Chennai, India" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Responsibilities &amp; Work Description</label>
+          <textarea id="modal-exp-bullets" class="field-textarea" rows="3" placeholder="Describe concrete capabilities built. Never invent fake scale or metrics."></textarea>
+        </div>
+        <div class="action-row mt-3">
+          <button class="btn btn-primary btn-sm" id="btn-save-exp-modal">Save Experience</button>
+          <button class="btn btn-outline btn-sm" id="btn-cancel-exp-modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Link Skill Evidence Modal -->
+    <div class="modal-overlay" id="modal-evidence" style="display:none;">
+      <div class="modal-content">
+        <div class="modal-title">
+          <span>Link Skill to Evidence</span>
+          <button class="btn btn-xs btn-outline" id="btn-close-evidence-modal">&times;</button>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Skill Name</label>
+          <input type="text" id="modal-ev-skill" class="field-input" placeholder="e.g. Qdrant &amp; Hybrid RAG" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Target Evidence Entity (Project or Company)</label>
+          <input type="text" id="modal-ev-target" class="field-input" placeholder="e.g. N-ERGY or TraceGuard OS" />
+        </div>
+        <div class="form-group">
+          <label class="field-label">Supporting Excerpt / Grounded Proof</label>
+          <textarea id="modal-ev-text" class="field-textarea" rows="2" placeholder="Describe exact context where this skill was proven."></textarea>
+        </div>
+        <div class="action-row mt-3">
+          <button class="btn btn-primary btn-sm" id="btn-save-evidence-modal">Link Evidence</button>
+          <button class="btn btn-outline btn-sm" id="btn-cancel-evidence-modal">Cancel</button>
+        </div>
+      </div>
+    </div>
 
   </div>
 

@@ -21,28 +21,32 @@ const ClientStateRepository = (() => {
 
   const CURRENT_SCHEMA_VERSION = 2;
 
-  // Canonical Seed Profile for Hemeshakthi K M
+  // Canonical Seed Profile for Hemeshakthi K M (Phase 3 Candidate Intelligence)
   const DEFAULT_CANDIDATE_SEED = {
     name: 'Hemeshakthi K M',
     headline: 'Software Engineer | Distributed Systems & Backend | Full-Stack Applications',
+    status: 'unconfirmed',
+    version: 1,
     education: {
       institution: 'Amrita Vishwa Vidyapeetham',
       degree: 'B.Tech CSE – Artificial Intelligence',
       years: '2024–2028',
       cgpa: '8.59',
-      location: 'Kollam / Chennai'
+      location: 'Kollam, India',
+      status: 'unconfirmed'
     },
     summary: 'Computer Science student specializing in distributed backend architectures, transaction integrity, and evidence-grounded AI retrieval systems.',
     targetRoles: ['Backend Engineer', 'Distributed Systems Engineer', 'Applied AI Engineer'],
     targetLocations: ['Sydney, NSW', 'Melbourne, VIC', 'Brisbane, QLD'],
     languages: ['Java', 'Go', 'Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'Bash'],
     skills: [
-      { name: 'Python / FastAPI', evidence: 'TraceGuard OS, N-ERGY workflows' },
-      { name: 'Distributed Systems & Kafka', evidence: 'LedgerMesh transactional outbox' },
-      { name: 'PostgreSQL & SQL', evidence: 'TraceGuard, LedgerMesh schemas' },
-      { name: 'Qdrant & Hybrid RAG', evidence: 'N-ERGY retrieval pipelines' },
-      { name: 'Java & Spring Boot', evidence: 'LedgerMesh settlement engine' },
-      { name: 'AWS & Cloud Infrastructure', evidence: 'N-ERGY EC2 workflows' }
+      { name: 'Python / FastAPI', evidence: 'TraceGuard OS, N-ERGY workflows', status: 'unconfirmed' },
+      { name: 'Distributed Systems & Kafka', evidence: 'LedgerMesh transactional outbox', status: 'unconfirmed' },
+      { name: 'PostgreSQL & SQL', evidence: 'TraceGuard, LedgerMesh schemas', status: 'unconfirmed' },
+      { name: 'Qdrant & Hybrid RAG', evidence: 'N-ERGY retrieval pipelines', status: 'unconfirmed' },
+      { name: 'Java & Spring Boot', evidence: 'LedgerMesh settlement engine', status: 'unconfirmed' },
+      { name: 'AWS & Cloud Infrastructure', evidence: 'N-ERGY EC2 workflows', status: 'unconfirmed' },
+      { name: 'Embedded Linux & STM32', evidence: 'Asyncronix telemetry pipelines', status: 'unconfirmed' }
     ],
     projects: [
       {
@@ -51,9 +55,18 @@ const ClientStateRepository = (() => {
         category: 'Transaction Integrity & Forensic Investigation Platform',
         stack: ['Python', 'FastAPI', 'SQLAlchemy', 'PostgreSQL', 'React', 'TypeScript', 'WebSockets', 'LLM Tool Calling'],
         oneLiner: 'Forensic event reconstruction resolving payment identity anomalies and webhook race conditions.',
-        contribution: 'Engineered temporal validation and point-in-time event replay engine to isolate out-of-order webhook metadata.',
+        problem: 'Stale or misattributed payment metadata caused by retries and out-of-order webhooks.',
+        outcome: 'Interactive lineage and evidence correction with deterministic replay tools.',
+        contributionBullets: [
+          'Engineered temporal validation and point-in-time event replay engine to isolate out-of-order webhook metadata.',
+          'Integrated LLM forensic agent with structured tool calling for root cause identification across payment event sequences.'
+        ],
+        architecture: 'Event ingestion pipeline -> Temporal validation engine -> Forensic agent with tool calling -> Interactive lineage UI.',
+        dataFlow: 'Incoming webhooks are timestamped and queued; temporal analyzer checks state transitions against ledger; anomalous sequences trigger automated tool replay.',
+        tradeOffs: 'Optimistic event processing with deterministic replay chosen over blocking distributed locks to maintain ingestion throughput.',
         proofLinks: ['https://github.com/hemeshakthi/traceguard-os'],
-        useInOutreach: true
+        useInOutreach: true,
+        status: 'unconfirmed'
       },
       {
         id: 'ledgermesh',
@@ -61,9 +74,18 @@ const ClientStateRepository = (() => {
         category: 'Distributed Idempotent Settlement Engine',
         stack: ['Java', 'Spring Boot', 'Kafka', 'gRPC', 'Redis', 'PostgreSQL', 'Kubernetes', 'OpenTelemetry'],
         oneLiner: 'High-throughput cross-service financial transaction coordinator with Saga pattern.',
-        contribution: 'Implemented transactional outbox, fencing-token distributed locks, and idempotency key filters preventing double-settlement under network partitions.',
+        problem: 'Duplicate requests, crashes, and out-of-order events causing settlement inconsistencies across distributed microservices.',
+        outcome: 'Resilient transactional integrity with fencing-token locks and transactional outbox guarantees.',
+        contributionBullets: [
+          'Implemented transactional outbox, fencing-token distributed locks, and idempotency key filters preventing double-settlement under network partitions.',
+          'Orchestrated cross-service transaction lifecycle using Kafka, gRPC, circuit breakers, and Testcontainers verification.'
+        ],
+        architecture: 'Kafka message broker -> Saga coordinator -> Fencing-token distributed lock -> Transactional Outbox -> PostgreSQL.',
+        dataFlow: 'Settlement requests are de-duplicated via Redis idempotency keys; Saga orchestrator dispatches step events; outbox table guarantees at-least-once delivery.',
+        tradeOffs: 'Saga pattern with compensating transactions chosen over two-phase commit (2PC) to prevent blocking coordinators during network partitions.',
         proofLinks: ['https://github.com/hemeshakthi/ledgermesh'],
-        useInOutreach: true
+        useInOutreach: true,
+        status: 'unconfirmed'
       },
       {
         id: 'investigation-knowledge-engine',
@@ -71,19 +93,37 @@ const ClientStateRepository = (() => {
         category: 'Graph-Based Intelligence & Evidence Analysis Platform',
         stack: ['Python', 'FastAPI', 'SQLAlchemy', 'SQLite', 'NetworkX', 'React', 'TypeScript', 'LLM Tool Calling'],
         oneLiner: 'Forensic multi-entity graph traversal for contradiction detection across complex investigation records.',
-        contribution: 'Developed path-discovery heuristics and deterministic evidence graph verification models.',
-        proofLinks: ['https://github.com/hemeshakthi/investigation-knowledge-engine'],
-        useInOutreach: false
+        problem: 'Disjointed records (FIRs, suspects, transactions, locations) with hidden contradictions and multi-hop relationships.',
+        outcome: 'Confidence scoring, contradiction discovery, and deterministic evidence graph traversal with audit logging.',
+        contributionBullets: [
+          'Developed path-discovery heuristics and deterministic evidence graph verification models using NetworkX and SQLAlchemy.',
+          'Built role-based access control and deterministic tool calling for forensic investigation replay.'
+        ],
+        architecture: 'Entity ingestion -> Graph representation (NetworkX) -> Contradiction analyzer -> Deterministic investigation tools.',
+        dataFlow: 'Investigation entities and timeline nodes are mapped to a directed property graph; cyclic contradiction checks flag irreconcilable alibis or transactions.',
+        tradeOffs: 'In-memory NetworkX with SQLite persistence selected for sub-millisecond multi-hop path traversals on case datasets.',
+        proofLinks: ['Proof link not added'],
+        useInOutreach: false,
+        status: 'unconfirmed'
       },
       {
         id: 'caneiq',
         name: 'CaneIQ',
         category: 'Industrial Edge AI Platform for Sugarcane Quality Assessment',
-        stack: ['Computer Vision', 'NIR Spectroscopy', 'TensorRT', 'MQTT', 'OPC-UA', 'NVIDIA Jetson'],
+        stack: ['Computer Vision', 'NIR Spectroscopy', 'Sensor Fusion', 'TensorRT', 'MQTT', 'OPC-UA', 'NVIDIA Jetson'],
         oneLiner: 'Real-time multi-spectral crop quality assessment prototype (ISMA SugarNXT Hackathon National Winner).',
-        contribution: 'Built low-latency edge inference pipeline on NVIDIA Jetson optimizing TensorRT model execution.',
-        proofLinks: ['https://github.com/hemeshakthi/caneiq'],
-        useInOutreach: false
+        problem: 'Manual quality grading in sugar mills causes processing delays and subjective inaccuracies.',
+        outcome: 'Edge AI assessment prototype combining computer vision and NIR spectroscopy.',
+        contributionBullets: [
+          'Built low-latency edge inference pipeline on NVIDIA Jetson optimizing TensorRT model execution.',
+          'Integrated multi-spectral NIR sensor inputs with OPC-UA and MQTT telemetry for industrial mill connectivity.'
+        ],
+        architecture: 'Edge sensor acquisition (OPC-UA/MQTT) -> TensorRT inference on Jetson -> Multi-spectral quality estimation.',
+        dataFlow: 'NIR sensor reads spectral signatures while camera captures physical feed; TensorRT model performs edge inference; results publish via MQTT.',
+        tradeOffs: 'Edge-based inference on Jetson chosen over cloud processing to ensure offline reliability in rural mill environments.',
+        proofLinks: ['Proof link not added'],
+        useInOutreach: false,
+        status: 'unconfirmed'
       }
     ],
     experiences: [
@@ -91,19 +131,36 @@ const ClientStateRepository = (() => {
         company: 'N-ERGY',
         role: 'AI Systems & Backend Engineering Intern',
         period: 'Jul 2026 – Present (Remote)',
-        highlights: 'FastAPI microservices, Qdrant hybrid retrieval routing, AWS EC2 workflows, agentic scientific planning with Pymatgen.'
+        location: 'Remote',
+        highlights: 'AWS EC2 workflows, ingestion/preprocessing, Qdrant indexing, Python/FastAPI, query routing, embeddings/vector search, RAG, agentic structure generation with Pymatgen, hybrid retrieval, evidence-grounded planning, validation and ANN performance investigation.',
+        skills: ['AWS EC2', 'FastAPI', 'Python', 'Qdrant', 'RAG', 'Pymatgen', 'Hybrid Retrieval'],
+        status: 'unconfirmed'
       },
       {
         company: 'Asyncronix',
         role: 'Machine Learning & Embedded AI Intern',
         period: 'Jun – Jul 2026 (Chennai)',
-        highlights: 'MuJoCo physics modeling, Radxa Embedded Linux, UART telemetry pipelines, real-time control.'
+        location: 'Chennai, India',
+        highlights: 'MuJoCo physics modeling, Python, STM32, Radxa Embedded Linux, UART, sensor acquisition, telemetry, real-time control interfaces, integration/debugging.',
+        skills: ['MuJoCo', 'Python', 'STM32', 'Radxa Embedded Linux', 'UART', 'Sensor Acquisition'],
+        status: 'unconfirmed'
       },
       {
         company: 'MOXPULSE',
         role: 'Software Engineering Intern',
-        period: '2026 (Remote)',
-        highlights: 'Next.js & Supabase campaign context management, zero-vector corruption prevention, 4-tier proof cascade.'
+        period: 'Dates and location unspecified',
+        location: 'Unspecified',
+        highlights: 'Next.js, FastAPI, Supabase campaign context management, reconfiguration modals/reset APIs, zero-vector corruption prevention, three-tier scraping fallback, four-tier proof cascade and field-level outreach claim tracking.',
+        skills: ['Next.js', 'FastAPI', 'Supabase', 'Vector Consistency', 'Proof Cascade'],
+        status: 'unconfirmed'
+      }
+    ],
+    achievements: [
+      {
+        title: 'National Winner (#1 of 7,000+ teams)',
+        event: 'ISMA SugarNXT Hackathon 2026',
+        project: 'CaneIQ',
+        status: 'unconfirmed'
       }
     ]
   };
@@ -210,8 +267,88 @@ const ClientStateRepository = (() => {
   }
 
   async function saveProfile(profile) {
+    profile.version = (profile.version || 1) + 1;
     await storageSet({ [STORAGE_KEYS.CANDIDATE_PROFILE]: profile });
     return profile;
+  }
+
+  async function updateProject(projectId, updates) {
+    const profile = await getProfile();
+    const projects = profile.projects || [];
+    const idx = projects.findIndex(p => p.id === projectId);
+    if (idx !== -1) {
+      projects[idx] = { ...projects[idx], ...updates };
+      profile.projects = projects;
+      return await saveProfile(profile);
+    }
+    return profile;
+  }
+
+  async function addProject(project) {
+    const profile = await getProfile();
+    profile.projects = profile.projects || [];
+    profile.projects.push(project);
+    return await saveProfile(profile);
+  }
+
+  async function deleteProject(projectId) {
+    const profile = await getProfile();
+    profile.projects = (profile.projects || []).filter(p => p.id !== projectId);
+    return await saveProfile(profile);
+  }
+
+  async function confirmCandidateFacts(section = 'all') {
+    const profile = await getProfile();
+    if (section === 'all' || section === 'contact') {
+      profile.status = 'confirmed';
+    }
+    if (section === 'all' || section === 'education') {
+      if (profile.education) profile.education.status = 'confirmed';
+    }
+    if (section === 'all' || section === 'projects') {
+      (profile.projects || []).forEach(p => p.status = 'confirmed');
+    }
+    if (section === 'all' || section === 'experiences') {
+      (profile.experiences || []).forEach(e => e.status = 'confirmed');
+    }
+    if (section === 'all' || section === 'skills') {
+      (profile.skills || []).forEach(s => s.status = 'confirmed');
+    }
+    return await saveProfile(profile);
+  }
+
+  function computeCompleteness(profile) {
+    const required = [
+      Boolean(profile.name),
+      Boolean(profile.headline),
+      Boolean(profile.summary),
+      Boolean(profile.targetRoles && profile.targetRoles.length > 0),
+      Boolean(profile.targetLocations && profile.targetLocations.length > 0)
+    ];
+    const missing = [];
+    if (!profile.name) missing.push('name');
+    if (!profile.headline) missing.push('headline');
+    if (!profile.summary) missing.push('summary');
+    if (!profile.targetRoles || !profile.targetRoles.length) missing.push('targetRoles');
+    if (!profile.targetLocations || !profile.targetLocations.length) missing.push('targetLocations');
+    const reqScore = Math.round((required.filter(Boolean).length / required.length) * 100);
+
+    const projs = profile.projects || [];
+    const exps = profile.experiences || [];
+    const totalItems = projs.length + exps.length + 1;
+    let confirmedCount = 0;
+    if (profile.education && profile.education.status === 'confirmed') confirmedCount++;
+    projs.forEach(p => { if (p.status === 'confirmed') confirmedCount++; });
+    exps.forEach(e => { if (e.status === 'confirmed') confirmedCount++; });
+    const evScore = totalItems > 0 ? Math.round((confirmedCount / totalItems) * 100) : 0;
+
+    return {
+      requiredScore: reqScore,
+      evidenceScore: evScore,
+      missingRequired: missing,
+      confirmedCount,
+      unconfirmedCount: totalItems - confirmedCount
+    };
   }
 
   async function getWorkRights() {
@@ -313,6 +450,11 @@ const ClientStateRepository = (() => {
     migrateLegacyData,
     getProfile,
     saveProfile,
+    updateProject,
+    addProject,
+    deleteProject,
+    confirmCandidateFacts,
+    computeCompleteness,
     getWorkRights,
     saveWorkRights,
     getDraft,

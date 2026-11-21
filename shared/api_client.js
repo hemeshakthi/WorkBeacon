@@ -1,8 +1,9 @@
 'use strict';
 
 /**
- * Ark Abroad Backend API Client (Phase 2)
+ * Ark Abroad Backend API Client (Phase 2 & 3)
  * Connects the Chrome Side Panel to the FastAPI / Supabase authenticated backend.
+ * Supports resume uploads, extraction verification, projects, experiences, and evidence linking.
  * Falls back transparently to local state cache if backend is unreachable.
  */
 
@@ -33,17 +34,18 @@ const ApiClient = (() => {
 
   async function request(endpoint, options = {}) {
     const token = await getAuthToken();
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    };
+    const headers = { ...(options.headers || {}) };
+
+    if (!options.isFormData && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
 
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
+    const timeout = setTimeout(() => controller.abort(), 10000);
 
     try {
       const response = await fetch(`${backendBaseUrl}${endpoint}`, {
@@ -66,7 +68,7 @@ const ApiClient = (() => {
     }
   }
 
-  // API Methods
+  // Health
   async function checkHealth() {
     try {
       const res = await fetch('http://127.0.0.1:8000/health', { method: 'GET' });
@@ -76,6 +78,7 @@ const ApiClient = (() => {
     }
   }
 
+  // Profile & Completeness
   async function getProfile() {
     return request('/me/profile');
   }
@@ -87,6 +90,41 @@ const ApiClient = (() => {
     });
   }
 
+  async function exportProfile() {
+    return request('/me/export');
+  }
+
+  // Resume & Document Ingestion
+  async function uploadResume(file, consent = true) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('consent', consent ? 'true' : 'false');
+
+    return request('/documents/resume', {
+      method: 'POST',
+      body: formData,
+      isFormData: true
+    });
+  }
+
+  async function getExtraction(docId) {
+    return request(`/documents/${docId}/extraction`);
+  }
+
+  async function confirmExtraction(docId, section = 'all', confirmedData = null) {
+    return request(`/documents/${docId}/confirm`, {
+      method: 'POST',
+      body: JSON.stringify({ section, confirmed_data: confirmedData })
+    });
+  }
+
+  async function deleteResume(docId) {
+    return request(`/documents/${docId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  // Projects
   async function listProjects() {
     return request('/projects');
   }
@@ -98,6 +136,87 @@ const ApiClient = (() => {
     });
   }
 
+  async function updateProject(projectId, updateData) {
+    return request(`/projects/${projectId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updateData)
+    });
+  }
+
+  async function deleteProject(projectId) {
+    return request(`/projects/${projectId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  // Experiences
+  async function listExperiences() {
+    return request('/experiences');
+  }
+
+  async function createExperience(exp) {
+    return request('/experiences', {
+      method: 'POST',
+      body: JSON.stringify(exp)
+    });
+  }
+
+  async function updateExperience(expId, updateData) {
+    return request(`/experiences/${expId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updateData)
+    });
+  }
+
+  async function deleteExperience(expId) {
+    return request(`/experiences/${expId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  // Education
+  async function listEducation() {
+    return request('/education');
+  }
+
+  async function createEducation(edu) {
+    return request('/education', {
+      method: 'POST',
+      body: JSON.stringify(edu)
+    });
+  }
+
+  // Skill Evidence Mappings
+  async function listSkillEvidence() {
+    return request('/skills/evidence');
+  }
+
+  async function linkSkillEvidence(evidence) {
+    return request('/skills/evidence', {
+      method: 'POST',
+      body: JSON.stringify(evidence)
+    });
+  }
+
+  async function deleteSkillEvidence(evidenceId) {
+    return request(`/skills/evidence/${evidenceId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  // Career Goals
+  async function listGoals() {
+    return request('/goals');
+  }
+
+  async function createGoal(goal) {
+    return request('/goals', {
+      method: 'POST',
+      body: JSON.stringify(goal)
+    });
+  }
+
+  // Jobs
   async function captureJob(job) {
     return request('/jobs/capture', {
       method: 'POST',
@@ -111,6 +230,7 @@ const ApiClient = (() => {
     });
   }
 
+  // Work Rights
   async function getWorkRights() {
     return request('/work-rights/profile');
   }
@@ -122,6 +242,7 @@ const ApiClient = (() => {
     });
   }
 
+  // Contacts & Outreach
   async function listContacts() {
     return request('/contacts');
   }
@@ -164,8 +285,26 @@ const ApiClient = (() => {
     checkHealth,
     getProfile,
     updateProfile,
+    exportProfile,
+    uploadResume,
+    getExtraction,
+    confirmExtraction,
+    deleteResume,
     listProjects,
     createProject,
+    updateProject,
+    deleteProject,
+    listExperiences,
+    createExperience,
+    updateExperience,
+    deleteExperience,
+    listEducation,
+    createEducation,
+    listSkillEvidence,
+    linkSkillEvidence,
+    deleteSkillEvidence,
+    listGoals,
+    createGoal,
     captureJob,
     analyseJob,
     getWorkRights,
