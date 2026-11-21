@@ -172,7 +172,13 @@ def get_hours_calculation(
 
     target_date_str = reference_date or date_str
     from datetime import datetime, date as dt_date
-    t_date = datetime.strptime(target_date_str, "%Y-%m-%d").date() if target_date_str else dt_date.today()
+    if target_date_str:
+        try:
+            t_date = datetime.strptime(target_date_str, "%Y-%m-%d").date()
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid date format. Expected YYYY-MM-DD.")
+    else:
+        t_date = dt_date.today()
 
     scheduled_breaks = wr.scheduled_breaks if wr and wr.scheduled_breaks else []
     hour_limit = wr.fortnight_hour_limit if wr else 48
@@ -239,15 +245,15 @@ def review_internship(
     raw = review_in.raw_text or review_in.ad_text or ""
     res = analyze_internship_posting(raw)
     return InternshipReviewOut(
-        payment_status=res["payment_status"],
-        payment_detail=res["payment_detail"],
-        stated_hours=res["stated_hours"],
-        vocational_placement_criteria=res["vocational_placement_criteria"],
-        award_references=res["award_references"],
-        missing_terms=res["missing_terms"],
-        guidance_summary=res["guidance_summary"],
-        fair_work_guidance_url=res["fair_work_guidance_url"],
-        disclaimer=res["disclaimer"]
+        payment_status=res.get("payment_status", "unclear"),
+        payment_detail=res.get("payment_detail", ""),
+        stated_hours=res.get("stated_hours"),
+        vocational_placement_criteria=res.get("vocational_placement_criteria", {}),
+        award_references=res.get("award_references", []),
+        missing_terms=res.get("missing_terms", []),
+        guidance_summary=res.get("guidance_summary", ""),
+        fair_work_guidance_url=res.get("fair_work_guidance_url", "https://www.fairwork.gov.au"),
+        disclaimer=res.get("disclaimer", "")
     )
 
 @router.get("/visa/pathways", response_model=List[Dict[str, Any]])

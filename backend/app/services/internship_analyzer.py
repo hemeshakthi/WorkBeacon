@@ -31,6 +31,7 @@ def analyze_internship_posting(raw_text: str) -> Dict[str, Any]:
             },
             "award_references": [],
             "missing_terms": ["Remuneration", "Hours", "Duties"],
+            "guidance_summary": "Compensation terms are unspecified. Clarify before applying whether this position is paid or an authorized course placement.",
             "fair_work_guidance_url": "https://www.fairwork.gov.au/starting-employment/unpaid-work/student-placements",
             "disclaimer": "Ark Abroad provides workplace informational guidance only and does not declare an arrangement legal or illegal. Consult the Fair Work Ombudsman or an employment law specialist for binding determinations."
         }
