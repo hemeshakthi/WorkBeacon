@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "LinkedIn Outreach AI",
-  "version": "3.1.0",
-  "description": "LinkedIn outreach message generator. No license key required.",
+  "name": "Ark Abroad Career Intelligence",
+  "version": "3.2.0",
+  "description": "Australian Career, Work-Rights and Professional Networking Intelligence companion.",
   "permissions": [
+    "sidePanel",
     "activeTab",
     "storage",
-    "tabs",
-    "scripting"
+    "scripting",
+    "alarms"
   ],
   "host_permissions": [
     "https://www.linkedin.com/*",
@@ -17,16 +18,12 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "LinkedIn Outreach AI"
+    "default_title": "Ark Abroad Career Intelligence",
+    "default_popup": "popup.html"
   },
-  "content_scripts": [
-    {
-      "matches": ["https://www.linkedin.com/*"],
-      "js": ["content_script.js"],
-      "run_at": "document_idle"
-    }
-  ],
+  "side_panel": {
+    "default_path": "sidepanel/index.html"
+  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

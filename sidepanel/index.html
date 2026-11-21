@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ark Abroad Career Intelligence</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+
+    <!-- Header & Status Bar -->
+    <header class="shell-header">
+      <div class="header-branding">
+        <div class="logo-mark">AA</div>
+        <div class="branding-text">
+          <span class="product-name">Ark Abroad</span>
+          <span class="product-tagline">Career Intelligence</span>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-neutral" id="status-auth">● Local Profile</span>
+        <span class="badge badge-success" id="status-sync">● Cached</span>
+        <span class="badge badge-info" id="status-readiness">● Ready</span>
+      </div>
+    </header>
+
+    <!-- Context Strip -->
+    <div class="context-strip" id="context-strip">
+      <div class="context-info">
+        <span class="context-label">Active Context:</span>
+        <span class="context-value" id="active-tab-title">Inspecting active browser tab...</span>
+      </div>
+      <button class="btn-xs btn-outline" id="btn-refresh-context" title="Refresh tab context">Refresh</button>
+    </div>
+
+    <!-- Global Navigation -->
+    <nav class="shell-nav" id="shell-nav" aria-label="Main Navigation">
+      <button class="nav-tab active" data-view="today" id="tab-nav-today">Today</button>
+      <button class="nav-tab" data-view="profile" id="tab-nav-profile">Profile</button>
+      <button class="nav-tab" data-view="jobs" id="tab-nav-jobs">Jobs</button>
+      <button class="nav-tab" data-view="visa" id="tab-nav-visa">Work Rights</button>
+      <button class="nav-tab" data-view="network" id="tab-nav-network">Network</button>
+      <button class="nav-tab" data-view="messages" id="tab-nav-messages">Copilot</button>
+      <button class="nav-tab" data-view="insights" id="tab-nav-insights">Insights</button>
+      <button class="nav-tab" data-view="settings" id="tab-nav-settings">Settings</button>
+    </nav>
+
+    <!-- Main Content Views -->
+    <main class="shell-main" id="shell-main">
+
+      <!-- ==================== 1. TODAY VIEW ==================== -->
+      <section class="view-panel active" id="view-today" aria-labelledby="today-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="today-heading">Today's Action Queue</h2>
+          <p class="view-desc">High-priority tasks, relationship follow-ups, and verified work-rights obligations.</p>
+        </div>
+
+        <div class="action-queue">
+          <div class="card card-priority">
+            <div class="card-badge">Priority 1 · Relationship Follow-up</div>
+            <h3 class="card-title">Follow up with Sarah Chen (Atlassian)</h3>
+            <p class="card-body">Last interaction was 2 days ago regarding cloud infrastructure &amp; distributed systems. Follow up with your TraceGuard project summary.</p>
+            <div class="card-footer">
+              <button class="btn btn-sm btn-primary" id="btn-today-open-sarah">Open in Communication Copilot</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-badge">Priority 2 · Work-Rights Verification</div>
+            <h3 class="card-title">Condition 8105 Fortnight Check</h3>
+            <p class="card-body">You have recorded 26 hours for the current Monday-anchored fortnight. Limit is 48 hours while course is in session.</p>
+            <div class="card-footer">
+              <button class="btn btn-sm btn-outline" id="btn-today-open-visa">View Work-Rights Tracker</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-badge">Priority 3 · Opportunity Match</div>
+            <h3 class="card-title">Backend Engineer (Canva) — Evidence Match</h3>
+            <p class="card-body">Role requires high-concurrency Java/Kafka experience. Your LedgerMesh project provides verified proof for 5 of 6 requirements.</p>
+            <div class="card-footer">
+              <button class="btn btn-sm btn-outline" id="btn-today-open-job">Review Job Requirements</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-actions-bar">
+          <div class="quick-actions-title">Quick Actions</div>
+          <div class="quick-actions-grid">
+            <button class="btn btn-sm btn-secondary" id="btn-quick-capture-job">+ Save Active Job</button>
+            <button class="btn btn-sm btn-secondary" id="btn-quick-add-contact">+ Add Contact</button>
+            <button class="btn btn-sm btn-secondary" id="btn-quick-draft">+ New Outreach</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. PROFILE VIEW ==================== -->
+      <section class="view-panel" id="view-profile" aria-labelledby="profile-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="profile-heading">My Career Profile &amp; Project Evidence</h2>
+          <p class="view-desc">Canonical candidate facts and verified project proof used to ground outreach claims.</p>
+        </div>
+
+        <div class="card mb-3">
+          <div class="profile-header-row">
+            <div>
+              <h3 class="profile-name" id="prof-name">Hemeshakthi K M</h3>
+              <p class="profile-headline" id="prof-headline">Software Engineer | Distributed Systems &amp; Backend | Full-Stack Applications</p>
+              <p class="profile-education" id="prof-education">Amrita Vishwa Vidyapeetham · B.Tech CSE (AI) · CGPA: 8.59 (2024–2028)</p>
+            </div>
+          </div>
+          <p class="profile-summary" id="prof-summary">Computer Science student specializing in distributed backend architectures, transaction integrity, and evidence-grounded AI retrieval systems.</p>
+        </div>
+
+        <div class="section-title">Verified Portfolio Projects (Seed Proof)</div>
+        <div class="projects-list" id="projects-list">
+          <!-- Dynamically populated or seed cards -->
+        </div>
+      </section>
+
+      <!-- ==================== 3. JOBS VIEW ==================== -->
+      <section class="view-panel" id="view-jobs" aria-labelledby="jobs-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="jobs-heading">Jobs &amp; Opportunities</h2>
+          <p class="view-desc">Capture job descriptions, evaluate technical requirements, and detect sponsorship wording.</p>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-title mb-2">Capture or Paste Job Listing</div>
+          <div class="form-group">
+            <label class="field-label" for="job-url-input">Job URL</label>
+            <input type="url" id="job-url-input" class="field-input" placeholder="https://careers.company.com/job/..." />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="job-desc-input">Job Description / Requirements Text</label>
+            <textarea id="job-desc-input" class="field-textarea" rows="4" placeholder="Paste full job advertisement text here..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" id="btn-analyse-job">Analyse Job Requirements</button>
+            <button class="btn btn-outline" id="btn-capture-from-tab">Capture Active Tab</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="job-analysis-card">
+          <div class="card-badge" id="job-match-badge">Technical Fit: Strong Evidence</div>
+          <h3 class="card-title" id="job-analysis-title">Backend Platform Engineer</h3>
+          <p class="job-meta" id="job-analysis-meta">Melbourne, VIC · Hybrid · Full-time</p>
+          <div class="sponsorship-flag" id="job-sponsorship-flag">
+            <span class="flag-label">Sponsorship Statement:</span>
+            <span class="flag-value" id="job-sponsorship-text">Not stated in advertisement (requires inquiry)</span>
+          </div>
+          <div class="requirements-box">
+            <div class="req-title">Mandatory Requirements vs Candidate Evidence:</div>
+            <ul class="req-list" id="job-req-list">
+              <li><span class="req-status match">✓</span> <strong>Python &amp; REST APIs:</strong> Evidenced in TraceGuard OS &amp; N-ERGY intern workflows</li>
+              <li><span class="req-status match">✓</span> <strong>PostgreSQL / Relational Modeling:</strong> Evidenced in TraceGuard OS schema</li>
+              <li><span class="req-status partial">~</span> <strong>Distributed Messaging (Kafka):</strong> Evidenced in LedgerMesh settlement engine</li>
+              <li><span class="req-status gap">!</span> <strong>Australian Work Rights:</strong> Stated as required; check visa conditions below</li>
+            </ul>
+          </div>
+          <button class="btn btn-sm btn-primary mt-2" id="btn-job-draft-outreach">Draft Outreach for This Role</button>
+        </div>
+      </section>
+
+      <!-- ==================== 4. VISA VIEW ==================== -->
+      <section class="view-panel" id="view-visa" aria-labelledby="visa-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="visa-heading">Australian Visa &amp; Work Rights</h2>
+          <p class="view-desc">Self-verified visa conditions and work-hour constraint calculator. Informational only.</p>
+        </div>
+
+        <div class="alert alert-legal">
+          <div class="alert-icon">ℹ</div>
+          <div>
+            <strong>General Information Only:</strong> Ark Abroad is not a registered migration agent. Always verify your current conditions directly with the official Department of Home Affairs VEVO system.
+          </div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-header-flex">
+            <div>
+              <div class="card-badge" id="visa-subclass-badge">Subclass 500</div>
+              <h3 class="card-title">Student Visa Work Limitation (Condition 8105)</h3>
+            </div>
+            <a href="https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions" target="_blank" class="btn btn-xs btn-outline">Open Official VEVO</a>
+          </div>
+          <p class="card-body">
+            Condition 8105 permits a maximum of <strong>48 hours per fortnight</strong> while your course is in session. A fortnight is defined as 14 days starting on Monday. Unlimited hours apply during official course scheduled breaks.
+          </p>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-title mb-2">Student Fortnight Hours Tracker</div>
+          <div class="hours-progress-wrap">
+            <div class="hours-stats">
+              <span class="hours-num" id="tracker-hours">26 / 48 hrs</span>
+              <span class="hours-percent">54% used</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 54%;"></div>
+            </div>
+            <p class="hours-caption">Active Fortnight: Monday 10 Nov – Sunday 23 Nov 2026</p>
+          </div>
+
+          <div class="shift-form">
+            <div class="field-row">
+              <input type="text" id="shift-employer" class="field-input" placeholder="Employer (e.g. Campus Lab)" />
+              <input type="number" id="shift-hours" class="field-input" placeholder="Hours" min="1" max="24" />
+              <button class="btn btn-sm btn-primary" id="btn-add-shift">Log Shift</button>
+            </div>
+          </div>
+
+          <div class="shift-list" id="shift-list">
+            <div class="shift-item">
+              <span>Campus Lab Assistant (10 Nov)</span>
+              <strong>14 hrs</strong>
+            </div>
+            <div class="shift-item">
+              <span>Technical Support (14 Nov)</span>
+              <strong>12 hrs</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. NETWORK VIEW ==================== -->
+      <section class="view-panel" id="view-network" aria-labelledby="network-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="network-heading">My Professional Network &amp; CRM</h2>
+          <p class="view-desc">Track professional contacts, relationship stages, and agreed next steps.</p>
+        </div>
+
+        <div class="pipeline-filters">
+          <button class="filter-chip active" data-stage="All">All</button>
+          <button class="filter-chip" data-stage="Researched">Researched</button>
+          <button class="filter-chip" data-stage="Drafted">Drafted</button>
+          <button class="filter-chip" data-stage="Contacted">Contacted</button>
+          <button class="filter-chip" data-stage="Conversation">Conversation</button>
+        </div>
+
+        <div class="action-row mb-3">
+          <button class="btn btn-sm btn-outline" id="btn-show-add-contact">+ Add Contact Manually</button>
+          <button class="btn btn-sm btn-outline" id="btn-capture-contact-tab">Capture Active Profile</button>
+        </div>
+
+        <div class="card mb-3 hidden" id="add-contact-panel">
+          <div class="card-title mb-2">Add New Contact</div>
+          <div class="form-group">
+            <input type="text" id="contact-name" class="field-input mb-2" placeholder="Full Name" />
+            <input type="text" id="contact-role" class="field-input mb-2" placeholder="Title / Role (e.g. Engineering Lead)" />
+            <input type="text" id="contact-company" class="field-input mb-2" placeholder="Company (e.g. Atlassian)" />
+            <input type="url" id="contact-url" class="field-input mb-2" placeholder="Profile URL" />
+            <textarea id="contact-notes" class="field-textarea" rows="2" placeholder="Relationship context or shared technical topic..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-sm btn-primary" id="btn-save-contact">Save Contact</button>
+            <button class="btn btn-sm btn-ghost" id="btn-cancel-contact">Cancel</button>
+          </div>
+        </div>
+
+        <div class="contacts-list" id="contacts-list">
+          <!-- Populated from state repository -->
+        </div>
+      </section>
+
+      <!-- ==================== 6. COMMUNICATION COPILOT VIEW ==================== -->
+      <section class="view-panel" id="view-messages" aria-labelledby="copilot-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="copilot-heading">Communication Copilot</h2>
+          <p class="view-desc">Craft authentic, policy-grounded messages aligned with Ark Abroad outreach methodology.</p>
+        </div>
+
+        <!-- Recipient & Strategy Config -->
+        <div class="card mb-3">
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="outreach-recipient">Recipient Name</label>
+              <input type="text" id="outreach-recipient" class="field-input" placeholder="e.g. Sarah Chen" value="Sarah Chen" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="outreach-company">Company</label>
+              <input type="text" id="outreach-company" class="field-input" placeholder="e.g. Atlassian" value="Atlassian" />
+            </div>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="outreach-msg-type">Outreach Strategy Type</label>
+              <select id="outreach-msg-type" class="field-select">
+                <option value="Informational first contact" selected>Informational First Contact (Default Ark)</option>
+                <option value="Alumni first contact">Alumni First Contact</option>
+                <option value="Technical conversation">Technical Discussion</option>
+                <option value="Post-conversation follow-up">Post-Conversation Follow-Up</option>
+                <option value="Referral request">Referral Request (After Established Fit)</option>
+              </select>
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="outreach-tone">Tone</label>
+              <select id="outreach-tone" class="field-select">
+                <option value="Neutral" selected>Neutral</option>
+                <option value="Formal">Formal</option>
+                <option value="Casual">Casual</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="outreach-context">Observed Public Work / Shared Topic</label>
+            <input type="text" id="outreach-context" class="field-input" placeholder="e.g. Published talk on Kafka idempotency and consensus" value="Recently open-sourced distributed consensus coordinator for Kubernetes" />
+          </div>
+
+          <!-- Quality Gate Chips -->
+          <div class="quality-gate-strip" id="quality-gate-strip">
+            <span class="gate-chip pass" id="chip-word-count">✓ 72 words (Target: 60–100)</span>
+            <span class="gate-chip pass" id="chip-question-count">✓ Exactly 1 question</span>
+            <span class="gate-chip pass" id="chip-first-contact">✓ No early job/referral ask</span>
+            <span class="gate-chip pass" id="chip-quote">✓ Clean quote boundaries</span>
+          </div>
+
+          <!-- Action Generator -->
+          <div class="action-row mt-3">
+            <button class="btn btn-primary" id="btn-generate-outreach">Generate Grounded Draft</button>
+            <button class="btn btn-outline" id="btn-restore-draft">Restore Saved Draft</button>
+          </div>
+        </div>
+
+        <!-- Draft Editor Area -->
+        <div class="card mb-3" id="draft-editor-card">
+          <div class="editor-header">
+            <span class="editor-label">Outreach Message Draft</span>
+            <span class="char-count" id="outreach-char-count">0 chars</span>
+          </div>
+          <textarea id="outreach-draft-textarea" class="message-textarea" rows="8" spellcheck="true" placeholder="Draft will appear here..."></textarea>
+          
+          <div class="editor-actions">
+            <button class="btn btn-sm btn-secondary" id="btn-save-draft">Save Draft</button>
+            <button class="btn btn-sm btn-primary" id="btn-copy-outreach">Copy Message</button>
+            <button class="btn btn-sm btn-outline" id="btn-mark-sent">Mark as Sent</button>
+            <button class="btn btn-sm btn-ghost" id="btn-clear-draft">Clear</button>
+          </div>
+        </div>
+
+        <!-- Deep Mode Migration Notice -->
+        <div class="notice-banner">
+          <span class="notice-badge">Architecture Note</span>
+          <p>
+            <strong>Phase 1 Notice:</strong> The simulated "3-Layer OpenAI" panel has been retired. Real multi-agent company research and hybrid retrieval pipelines will activate in Phase 7–8 via the Ark backend.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== 7. INSIGHTS VIEW ==================== -->
+      <section class="view-panel" id="view-insights" aria-labelledby="insights-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="insights-heading">Career Insights &amp; Market Intelligence</h2>
+          <p class="view-desc">Weekly outreach velocity and Australian labour market shortage signals.</p>
+        </div>
+
+        <div class="stats-grid mb-3">
+          <div class="stat-card">
+            <div class="stat-num">8 / 15</div>
+            <div class="stat-label">Outreach Target (Weekly)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">37%</div>
+            <div class="stat-label">Response Rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">3</div>
+            <div class="stat-label">Active Conversations</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title mb-2">Australian Market Signal Context</div>
+          <p class="card-body">
+            Jobs and Skills Australia (JSA) identifies <strong>Software Engineers (261313)</strong> in national shortage across Australia. However, market shortage indicates aggregate labour demand, not guaranteed visa sponsorship or individual employer hiring.
+          </p>
+          <div class="source-cite">
+            Source: Jobs and Skills Australia 2026 Occupation Shortage List (OSL) · Updated October 2026
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. SETTINGS VIEW ==================== -->
+      <section class="view-panel" id="view-settings" aria-labelledby="settings-heading">
+        <div class="view-header">
+          <h2 class="view-title" id="settings-heading">Settings &amp; Preferences</h2>
+          <p class="view-desc">Manage candidate profile preferences, local storage, and optional provider keys.</p>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-title mb-2">Candidate Details</div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="setting-user-name">Your Full Name</label>
+            <input type="text" id="setting-user-name" class="field-input" value="Hemeshakthi K M" />
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="setting-user-summary">Professional Bio / Elevator Summary</label>
+            <textarea id="setting-user-summary" class="field-textarea" rows="3">Computer Science student specializing in distributed backend architectures, transaction integrity, and evidence-grounded AI retrieval systems.</textarea>
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="setting-target-roles">Target Job Titles (comma-separated)</label>
+            <input type="text" id="setting-target-roles" class="field-input" value="Backend Engineer, Distributed Systems Engineer, Applied AI Engineer" />
+          </div>
+          <button class="btn btn-sm btn-primary" id="btn-save-settings">Save Profile Settings</button>
+        </div>
+
+        <div class="card mb-3">
+          <div class="card-title mb-2">AI Provider Credentials (Optional BYO-Key)</div>
+          <p class="text-muted mb-2 text-xs">
+            In production, AI requests are handled securely via the Ark FastAPI backend. You may optionally test with a personal Anthropic key for local generation.
+          </p>
+          <div class="field-row">
+            <input type="password" id="setting-api-key" class="field-input" placeholder="sk-ant-..." />
+            <button class="btn btn-sm btn-outline" id="btn-test-api-key">Test Key</button>
+          </div>
+          <div class="status-chip hidden mt-2" id="key-test-status"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title mb-2">Data Management &amp; Persistence</div>
+          <p class="text-muted mb-3 text-xs">All data is currently cached in client-side storage with non-destructive versioning.</p>
+          <div class="action-row">
+            <button class="btn btn-sm btn-outline" id="btn-export-data">Export All Data (JSON)</button>
+            <button class="btn btn-sm btn-ghost text-danger" id="btn-reset-data">Reset Local Cache</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Global Toast / Status Banner -->
+    <div class="global-toast hidden" id="global-toast" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <script src="../shared/messages.js"></script>
+  <script src="../shared/schemas.js"></script>
+  <script src="../shared/validators.js"></script>
+  <script src="../shared/state.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

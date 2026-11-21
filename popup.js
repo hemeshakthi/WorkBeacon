@@ -48,16 +48,22 @@ function switchTab(name) {
 
 // ─── Mode toggle ──────────────────────────────────────────────────────────────
 function initModeToggle() {
-  document.getElementById('mode-simple').addEventListener('click', () => setMode('simple'));
-  document.getElementById('mode-deep').addEventListener('click', () => setMode('deep'));
+  const sBtn = document.getElementById('mode-simple');
+  const dBtn = document.getElementById('mode-deep');
+  if (sBtn) sBtn.addEventListener('click', () => setMode('simple'));
+  if (dBtn) dBtn.addEventListener('click', () => setMode('deep'));
 }
 
 function setMode(mode) {
   currentMode = mode;
-  document.getElementById('mode-simple').classList.toggle('active', mode === 'simple');
-  document.getElementById('mode-deep').classList.toggle('active', mode === 'deep');
-  document.getElementById('simple-mode-ui').classList.toggle('hidden', mode === 'deep');
-  document.getElementById('deep-mode-ui').classList.toggle('hidden', mode === 'simple');
+  const sBtn = document.getElementById('mode-simple');
+  const dBtn = document.getElementById('mode-deep');
+  const sUi = document.getElementById('simple-mode-ui');
+  const dUi = document.getElementById('deep-mode-ui');
+  if (sBtn) sBtn.classList.toggle('active', mode === 'simple');
+  if (dBtn) dBtn.classList.toggle('active', mode === 'deep');
+  if (sUi) sUi.classList.toggle('hidden', mode === 'deep');
+  if (dUi) dUi.classList.toggle('hidden', mode === 'simple');
   hideMessage();
   clearCurrentStatus();
 }
@@ -67,32 +73,52 @@ async function checkCurrentPage() {
   const tabs      = await chrome.tabs.query({ active: true, currentWindow: true });
   const tab       = tabs[0];
   const onProfile = tab && tab.url && /linkedin\.com\/in\/[^/?#]+/.test(tab.url);
-  document.getElementById('scrape-btn').disabled  = !onProfile;
-  document.getElementById('enrich-btn').disabled  = !onProfile;
-  if (!onProfile) {
-    document.getElementById('page-warning').classList.remove('hidden');
-  } else {
-    document.getElementById('page-warning').classList.add('hidden');
+  const sBtn = document.getElementById('scrape-btn');
+  const eBtn = document.getElementById('enrich-btn');
+  if (sBtn) sBtn.disabled = !onProfile;
+  if (eBtn) eBtn.disabled = !onProfile;
+  const warn = document.getElementById('page-warning');
+  if (warn) {
+    if (!onProfile) warn.classList.remove('hidden');
+    else warn.classList.add('hidden');
   }
   return onProfile;
 }
 
 // ─── Wire events ──────────────────────────────────────────────────────────────
 function wireCurrentEvents() {
-  document.getElementById('scrape-btn').addEventListener('click', handleScrapeAndGenerate);
-  document.getElementById('enrich-btn').addEventListener('click', handleEnrich);
-  document.getElementById('deep-generate-btn').addEventListener('click', handleDeepGenerate);
-  document.getElementById('regenerate-btn').addEventListener('click', handleRegenerate);
-  document.getElementById('copy-btn').addEventListener('click', handleCopy);
-  document.getElementById('generated-message').addEventListener('input', updateCharCount);
+  const openSidepanelBtn = document.getElementById('btn-open-sidepanel');
+  if (openSidepanelBtn) {
+    openSidepanelBtn.addEventListener('click', () => {
+      chrome.runtime.sendMessage({ action: 'OPEN_SIDE_PANEL' });
+      window.close();
+    });
+  }
+  const sBtn = document.getElementById('scrape-btn');
+  if (sBtn) sBtn.addEventListener('click', handleScrapeAndGenerate);
+  const eBtn = document.getElementById('enrich-btn');
+  if (eBtn) eBtn.addEventListener('click', handleEnrich);
+  const dBtn = document.getElementById('deep-generate-btn');
+  if (dBtn) dBtn.addEventListener('click', handleDeepGenerate);
+  const rBtn = document.getElementById('regenerate-btn');
+  if (rBtn) rBtn.addEventListener('click', handleRegenerate);
+  const cBtn = document.getElementById('copy-btn');
+  if (cBtn) cBtn.addEventListener('click', handleCopy);
+  const msgEl = document.getElementById('generated-message');
+  if (msgEl) msgEl.addEventListener('input', updateCharCount);
 }
 
 function wireSettingsEvents() {
-  document.getElementById('save-settings-btn').addEventListener('click', handleSaveSettings);
-  document.getElementById('validate-btn').addEventListener('click', handleValidateKey);
-  document.getElementById('api-key').addEventListener('keydown', e => {
-    if (e.key === 'Enter') handleValidateKey();
-  });
+  const saveBtn = document.getElementById('save-settings-btn');
+  if (saveBtn) saveBtn.addEventListener('click', handleSaveSettings);
+  const valBtn = document.getElementById('validate-btn');
+  if (valBtn) valBtn.addEventListener('click', handleValidateKey);
+  const apiKeyEl = document.getElementById('api-key');
+  if (apiKeyEl) {
+    apiKeyEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleValidateKey();
+    });
+  }
 
   // Resume upload
   const dropArea = document.getElementById('file-upload-area');

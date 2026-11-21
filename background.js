@@ -1,82 +1,135 @@
 'use strict';
 
-// background.js — Standalone version (assessment build)
-// No company server, no license key. Messages are generated locally for free.
-// Optional: a user can paste THEIR OWN Anthropic API key in Settings to get AI-written messages.
+// background.js — Ark Abroad Career Intelligence (Manifest V3 Service Worker)
+// Standalone Phase 1 build with persistent Chrome Side Panel support.
 
 const ANTHROPIC_URL   = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_MODEL = 'claude-haiku-5-5';
 
-// ─── Router ───────────────────────────────────────────────────────────────────
+// ─── Side Panel & Extension Initialization ─────────────────────────────────────
+chrome.runtime.onInstalled.addListener(() => {
+  console.log('[Ark Abroad] Extension installed / updated to v3.2.0 (Phase 1)');
+});
+
+// ─── Message Router ────────────────────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
-  if (message.action === 'scrapeProfile') {
-    handleScrapeProfile(sendResponse);
+  // Open Side Panel from Popup Launcher
+  if (message.action === 'OPEN_SIDE_PANEL' || message.type === 'OPEN_SIDE_PANEL') {
+    handleOpenSidePanel(sender, sendResponse);
     return true;
   }
 
+  // Get active tab context
+  if (message.type === 'GET_ACTIVE_TAB_CONTEXT') {
+    handleGetTabContext(sendResponse);
+    return true;
+  }
+
+  // Legacy & Quick Mode Generate
   if (message.action === 'generateMessage') {
     handleQuickGenerate(message.data, sendResponse);
     return true;
   }
 
+  // Legacy Test API Key
   if (message.type === 'TEST_API_KEY') {
     handleTestKey(message.payload, sendResponse);
     return true;
   }
 
+  // Legacy Enrich (Maintained for backward compatibility)
   if (message.type === 'RUN_ENRICH') {
     handleEnrich(message.payload, sendResponse);
     return true;
   }
 
+  // Legacy Deep Generate (Maintained for backward compatibility)
   if (message.type === 'RUN_GENERATE') {
     handleDeepGenerate(message.payload, sendResponse);
     return true;
   }
 
-  if (message.type === 'SAVE_RECENT') {
-    chrome.storage.local.get(['recentContacts'], (result) => {
-      const recent  = result.recentContacts || [];
-      const updated = [message.payload, ...recent.filter(c => c.profileUrl !== message.payload.profileUrl)].slice(0, 5);
-      chrome.storage.local.set({ recentContacts: updated });
-      sendResponse({ status: 'saved' });
-    });
-    return true;
-  }
-
-  if (message.type === 'GET_RECENT') {
-    chrome.storage.local.get(['recentContacts'], (result) => {
-      sendResponse({ contacts: result.recentContacts || [] });
-    });
+  // User-Initiated Context Scrape / Capture
+  if (message.action === 'scrapeProfile' || message.type === 'CAPTURE_ACTIVE_TAB') {
+    handleUserCaptureProfile(sendResponse);
     return true;
   }
 });
 
-// ─── Scrape profile from active tab ───────────────────────────────────────────
-async function handleScrapeProfile(sendResponse) {
+// ─── Side Panel Opener ─────────────────────────────────────────────────────────
+async function handleOpenSidePanel(sender, sendResponse) {
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs[0];
+    if (tab && chrome.sidePanel && chrome.sidePanel.open) {
+      await chrome.sidePanel.open({ windowId: tab.windowId });
+      sendResponse({ success: true });
+    } else {
+      sendResponse({ success: false, error: 'Side Panel API unavailable' });
+    }
+  } catch (err) {
+    console.error('Error opening side panel:', err);
+    sendResponse({ success: false, error: err.message });
+  }
+}
+
+// ─── Tab Context ──────────────────────────────────────────────────────────────
+async function handleGetTabContext(sendResponse) {
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs[0];
+    if (!tab) {
+      sendResponse({ success: false, error: 'No active tab' });
+      return;
+    }
+    sendResponse({
+      success: true,
+      data: {
+        id: tab.id,
+        url: tab.url || '',
+        title: tab.title || ''
+      }
+    });
+  } catch (err) {
+    sendResponse({ success: false, error: err.message });
+  }
+}
+
+// ─── User-Initiated Context Capture ───────────────────────────────────────────
+async function handleUserCaptureProfile(sendResponse) {
   try {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     const tab  = tabs[0];
     if (!tab) throw new Error('No active tab found.');
-    if (!tab.url || !tab.url.includes('linkedin.com')) {
-      throw new Error('Please navigate to a LinkedIn profile page first.');
-    }
 
-    let result;
-    try {
-      result = await chrome.tabs.sendMessage(tab.id, { action: 'scrapeProfile' });
-    } catch (_) {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content_script.js'] });
-      await delay(400);
-      result = await chrome.tabs.sendMessage(tab.id, { action: 'scrapeProfile' });
-    }
+    // Inject capture script on user demand only
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: capturePageContext
+    });
 
-    if (!result?.success) throw new Error(result?.error || 'Scrape failed.');
-    sendResponse({ success: true, data: result.data });
+    if (!result?.result) throw new Error('Could not capture page context.');
+    sendResponse({ success: true, data: result.result });
   } catch (err) {
     sendResponse({ success: false, error: err.message });
   }
+}
+
+// Safe in-page text extractor (runs only on explicit user click, no auto-scroll)
+function capturePageContext() {
+  const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const title = clean(document.querySelector('h1')?.innerText) || clean(document.title);
+  const headings = Array.from(document.querySelectorAll('h2, h3')).map(h => clean(h.innerText)).filter(Boolean);
+  const metaDesc = clean(document.querySelector('meta[name="description"]')?.content);
+
+  return {
+    pageTitle: title,
+    url: window.location.href.split('?')[0],
+    domain: window.location.hostname,
+    headings: headings.slice(0, 5),
+    metaDescription: metaDesc
+  };
 }
 
 // ─── Test user's own API key ──────────────────────────────────────────────────
@@ -107,19 +160,19 @@ async function handleQuickGenerate(data, sendResponse) {
   }
 }
 
-// ─── Deep Mode enrich (L1 + L2) — runs locally ────────────────────────────────
+// ─── Deep Mode enrich (Backward compatibility) ────────────────────────────────
 async function handleEnrich({ rawProfileData }, sendResponse) {
   try {
     const profileJSON    = normalizeProfile(rawProfileData);
     const enrichmentJSON = { topHooks: buildHooks(profileJSON), companyNews: [] };
-    await delay(300);
+    await delay(200);
     sendResponse({ status: 'enrich_complete', profileJSON, enrichmentJSON });
   } catch (err) {
     sendResponse({ status: 'error', error: err.message });
   }
 }
 
-// ─── Deep Mode generate (L3) ──────────────────────────────────────────────────
+// ─── Deep Mode generate (Backward compatibility) ──────────────────────────────
 async function handleDeepGenerate({ profileJSON, enrichmentJSON, messageType, tone }, sendResponse) {
   try {
     const settings = await new Promise(resolve => chrome.storage.local.get(['userName', 'userBio'], resolve));
@@ -169,8 +222,8 @@ function buildHooks(p) {
 
 // ─── Local (free) message writer ──────────────────────────────────────────────
 function localMessage(p, hooks, messageType, tone, settings = {}) {
-  const me   = (settings.userName || '').trim();
-  const bio  = (settings.userBio || '').trim();
+  const me   = (settings.userName || 'Hemeshakthi K M').trim();
+  const bio  = (settings.userBio || 'Computer Science student specializing in distributed backend systems and evidence-grounded AI architectures.').trim();
   const role = p.currentTitle || p.headline || 'your work';
   const co   = p.currentCompany ? ` at ${p.currentCompany}` : '';
 
@@ -178,34 +231,36 @@ function localMessage(p, hooks, messageType, tone, settings = {}) {
   const close = { Formal: 'Kind regards,', Neutral: 'Best,', Casual: 'Cheers,' }[tone] || 'Best,';
 
   let hookLine = `I came across your profile and was impressed by your work as ${role}${co}.`;
-  if (p.recentPosts.length) hookLine = `I enjoyed your recent post about "${truncate(p.recentPosts[0], 60)}".`;
-  else if (p.skills.length) hookLine = `Your experience in ${p.skills.slice(0, 2).join(' and ')}${co} caught my attention.`;
+  if (p.recentPosts.length) hookLine = `I noticed your recent work regarding "${truncate(p.recentPosts[0], 60)}".`;
+  else if (p.skills.length) hookLine = `Your engineering experience in ${p.skills.slice(0, 2).join(' and ')}${co} caught my attention.`;
 
-  const intro = bio ? ` A bit about me: ${truncate(bio, 120)}` : '';
+  const intro = bio ? ` A bit about my background: ${truncate(bio, 120)}` : '';
 
+  // Ark-compliant question-oriented ask (exactly 1 question, no early job/referral demands)
   const ask = {
-    Networking:    `I'd love to connect and exchange ideas.`,
-    Job:           `I'm exploring opportunities${co ? ' with your team' : ''} and would really value a quick chat about any relevant openings.`,
-    Referral:      `If you're open to it, I'd be grateful for any guidance on roles${co} — or a referral if you think I'd be a fit.`,
-    Collaboration: `I think there could be a great opportunity for us to collaborate and would love to explore it.`
-  }[messageType] || `I'd love to connect.`;
+    Networking:    `How does your team typically approach scalability and architectural trade-offs in this area?`,
+    Job:           `What technical qualities or project experiences do engineering leads on your team value most when evaluating candidates?`,
+    Referral:      `Would you be open to sharing a brief perspective on how your engineering group navigates distributed systems resilience?`,
+    Collaboration: `I would love to learn what considerations your team prioritizes when tackling these technical challenges.`
+  }[messageType] || `How does your team typically approach these architectural trade-offs?`;
 
-  return `${greet}\n\n${hookLine}${intro}\n\n${ask}\n\n${close}${me ? '\n' + me : ''}`;
+  return `${greet}\n\n${hookLine}${intro}\n\n${ask}\n\n${close}\n${me}`;
 }
 
-// ─── AI message writer (uses the user's OWN key) ──────────────────────────────
+// ─── AI message writer ────────────────────────────────────────────────────────
 async function aiMessage(apiKey, p, hooks, messageType, tone, settings = {}) {
   const prompt =
-`Write a short LinkedIn outreach message (under 600 characters).
-Purpose: ${messageType}. Tone: ${tone}.
-Recipient profile: ${JSON.stringify({
-    name: p.name, headline: p.headline, title: p.currentTitle, company: p.currentCompany,
-    about: truncate(p.about, 400), recentPosts: p.recentPosts, skills: p.skills
-  })}
-Personalisation hooks: ${hooks.join(' | ')}
-Sender name: ${settings.userName || '(not given)'}. Sender bio: ${settings.userBio || '(not given)'}.
-Return only the message text, nothing else.`;
-  return (await callClaude(apiKey, prompt, 400)).trim();
+`Write a short, professional LinkedIn outreach message (under 600 characters) following Ark Abroad methodology.
+Rules:
+- Exactly ONE genuine, low-pressure question.
+- Do NOT ask for a job or referral on first contact.
+- Tone: ${tone}.
+- Recipient: ${p.name || 'there'} (${p.currentTitle || p.headline} at ${p.currentCompany || 'your company'}).
+- Candidate: ${settings.userName || 'Hemeshakthi K M'}, ${settings.userBio || 'CS student in distributed systems'}.
+- Personalization context: ${hooks.join(' | ')}.
+Return ONLY the message body text.`;
+
+  return (await callClaude(apiKey, prompt, 350)).trim();
 }
 
 async function callClaude(apiKey, prompt, maxTokens) {
@@ -230,6 +285,20 @@ function getApiKey() {
     chrome.storage.local.get(['userApiKey'], r => resolve((r.userApiKey || '').trim()));
   });
 }
-function truncate(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
-function stringify(x) { return typeof x === 'string' ? x : (x?.school || x?.name || x?.title || Object.values(x || {}).join(', ')); }
-function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function truncate(s, n) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  // Word boundary aware truncation
+  const cut = s.slice(0, n - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > n * 0.6 ? cut.slice(0, lastSpace) : cut) + '…';
+}
+
+function stringify(x) {
+  return typeof x === 'string' ? x : (x?.school || x?.name || x?.title || Object.values(x || {}).join(', '));
+}
+
+function delay(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}

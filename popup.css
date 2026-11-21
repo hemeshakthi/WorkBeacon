@@ -757,3 +757,19 @@ body {
 .resume-status.success { background: var(--success-bg); color: var(--success); }
 .resume-status.error   { background: var(--error-bg);   color: var(--error);   }
 .resume-status.pending { background: var(--warning-bg); color: var(--warning); }
+
+/* Side Panel Launcher */
+.sidepanel-launcher-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin: 10px 14px 4px;
+}
+
+.launcher-intro {
+  font-size: 11px;
+  color: var(--text-2);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
