@@ -22,15 +22,36 @@ async function initApp() {
   // 3. Inspect Active Tab Context
   await updateActiveTabContext();
 
-  // 4. Render Views with State
+  // 4. Check Backend Sync Connectivity
+  await checkBackendSync();
+
+  // 5. Render Views with State
   await renderProfileView();
   await renderWorkRightsView();
   await renderNetworkView();
   await renderSettingsView();
   await initOutreachEditor();
 
-  // 5. Wire Quick Action Buttons
+  // 6. Wire Quick Action Buttons
   wireActionButtons();
+}
+
+async function checkBackendSync() {
+  const syncBadge = document.getElementById('status-sync');
+  if (!syncBadge) return;
+  try {
+    const isOnline = await ApiClient.checkHealth();
+    if (isOnline) {
+      syncBadge.textContent = '● Backend Connected';
+      syncBadge.className = 'badge badge-success';
+    } else {
+      syncBadge.textContent = '● Local Cache';
+      syncBadge.className = 'badge badge-neutral';
+    }
+  } catch (_) {
+    syncBadge.textContent = '● Local Cache';
+    syncBadge.className = 'badge badge-neutral';
+  }
 }
 
 // ==================== NAVIGATION ====================

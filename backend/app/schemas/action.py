@@ -1,0 +1,33 @@
+from typing import List, Optional
+from datetime import datetime
+from pydantic import BaseModel
+
+class ActionCardOut(BaseModel):
+    id: str
+    priority: int
+    category: str
+    title: str
+    description: str
+    target_route: str
+    target_id: Optional[str] = None
+    reason: str
+
+class TodayActionsOut(BaseModel):
+    readiness_state: str
+    work_rights_verification: str
+    cards: List[ActionCardOut]
+
+class ReminderIn(BaseModel):
+    title: str
+    description: Optional[str] = None
+    due_date: datetime
+    related_entity_type: Optional[str] = None
+    related_entity_id: Optional[str] = None
+
+class ReminderOut(ReminderIn):
+    id: str
+    user_id: str
+    is_completed: bool
+
+    class Config:
+        from_attributes = True
