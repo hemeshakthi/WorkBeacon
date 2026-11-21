@@ -34,6 +34,8 @@ class User(Base):
     shifts = relationship("WorkShift", back_populates="user", cascade="all, delete-orphan")
     reminders = relationship("Reminder", back_populates="user", cascade="all, delete-orphan")
     company_research_tasks = relationship("CompanyResearchTask", back_populates="user", cascade="all, delete-orphan")
+    workflow_runs = relationship("WorkflowRun", back_populates="user", cascade="all, delete-orphan")
+    next_best_actions = relationship("NextBestAction", back_populates="user", cascade="all, delete-orphan")
 
 class CandidateProfile(Base):
     __tablename__ = "candidate_profiles"
@@ -510,3 +512,49 @@ class RetrievalBenchmarkRun(Base):
     latency_ms = Column(Integer, default=0)
     report_payload = Column(JSON, default=dict)
     created_at = Column(DateTime(timezone=True), default=utc_now)
+
+class WorkflowRun(Base):
+    __tablename__ = "workflow_runs"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    thread_id = Column(String(100), nullable=False, index=True)
+    intent = Column(String(50), nullable=False)
+    complexity = Column(String(20), default="multi_step")
+    status = Column(String(50), default="running") # running, interrupted_awaiting_review, completed, failed
+    current_node = Column(String(100), nullable=True)
+    completed_nodes = Column(JSON, default=list)
+    state_snapshot = Column(JSON, default=dict)
+    shared_entity_ids = Column(JSON, default=dict)
+    tool_calls = Column(JSON, default=list)
+    blocker_question = Column(String(500), nullable=True)
+    blocker_answer = Column(Text, nullable=True)
+    approval_status = Column(String(50), nullable=True) # pending, approved, rejected
+    approval_actor = Column(String(100), nullable=True)
+    approval_payload_hash = Column(String(64), nullable=True)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    result_payload = Column(JSON, default=dict)
+    error_message = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="workflow_runs")
+
+class NextBestAction(Base):
+    __tablename__ = "next_best_actions"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    action_type = Column(String(50), nullable=False) # missing_evidence, job_review, work_rights_recheck, pending_reply, reminder_due, interview_prep, stale_company
+    priority = Column(Integer, default=3) # 1 (highest) to 5 (lowest)
+    title = Column(String(255), nullable=False)
+    why_rationale = Column(Text, nullable=False)
+    related_entity_type = Column(String(50), nullable=True) # job, contact, visa, profile, company
+    related_entity_id = Column(String(36), nullable=True)
+    action_button_label = Column(String(100), default="View")
+    target_view = Column(String(50), default="today") # today, jobs, network, visa, profile, messages
+    status = Column(String(50), default="active") # active, dismissed, completed
+    freshness_timestamp = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="next_best_actions")
+

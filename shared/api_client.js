@@ -660,6 +660,43 @@ const ApiClient = (() => {
     return request('/today/actions');
   }
 
+  // Phase 10: Career Assistant Orchestrator & Next Best Actions
+  async function classifyOrchestratorRequest(payload) {
+    return request('/orchestrator/classify', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function runOrchestratorTask(payload) {
+    return request('/orchestrator/run', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function resumeOrchestratorTask(payload) {
+    return request('/orchestrator/resume', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function getOrchestratorRun(runId) {
+    return request(`/orchestrator/runs/${runId}`);
+  }
+
+  async function getNextBestActions() {
+    return request('/orchestrator/next-best-actions');
+  }
+
+  async function updateNextBestActionStatus(actionId, status) {
+    return request(`/orchestrator/next-best-actions/${actionId}/status`, {
+      method: 'POST',
+      body: JSON.stringify({ status })
+    });
+  }
+
   return {
     getAuthToken,
     setAuthToken,
@@ -754,7 +791,13 @@ const ApiClient = (() => {
     createReminder,
     updateReminder,
     deleteReminder,
-    getTodayActions
+    getTodayActions,
+    classifyOrchestratorRequest,
+    runOrchestratorTask,
+    resumeOrchestratorTask,
+    getOrchestratorRun,
+    getNextBestActions,
+    updateNextBestActionStatus
   };
 })();
 

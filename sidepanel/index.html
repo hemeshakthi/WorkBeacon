@@ -49,14 +49,146 @@
     <!-- Main Content Views -->
     <main class="shell-main" id="shell-main">
 
-      <!-- ==================== 1. TODAY VIEW ==================== -->
+      <!-- ==================== 1. TODAY / CAREER ASSISTANT ORCHESTRATOR VIEW ==================== -->
       <section class="view-panel active" id="view-today" aria-labelledby="today-heading">
         <div class="view-header">
-          <h2 class="view-title" id="today-heading">Today's Action Queue</h2>
-          <p class="view-desc">High-priority tasks, relationship follow-ups, and verified work-rights obligations.</p>
+          <h2 class="view-title" id="today-heading">Career Assistant Orchestrator</h2>
+          <p class="view-desc">Unified specialist workflow routing, state checkpointing, and dynamic next best actions.</p>
         </div>
 
-        <div class="action-queue">
+        <!-- Conversational Request Card: "What are you working on?" -->
+        <div class="card mb-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 border border-indigo-200" id="orchestrator-request-card">
+          <div class="card-header-flex mb-1">
+            <strong class="text-sm text-indigo-950 font-bold" id="orchestrator-prompt-title">What are you working on?</strong>
+            <span class="badge badge-info text-xs">LangGraph Head Agent</span>
+          </div>
+          <p class="text-xs text-muted mb-2">Ask in plain language. The orchestrator routes specialist RAG, company research, visa rules, and candidate proof with shared IDs.</p>
+
+          <div class="form-group mb-2">
+            <textarea id="orchestrator-user-input" class="field-textarea text-xs" rows="3" placeholder="e.g. Help me approach a data platform engineer at Canva where I saved a role... (or 'Rewrite this note to be shorter')"></textarea>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label text-xs" for="select-orchestrator-job">Target Job (Optional)</label>
+              <select id="select-orchestrator-job" class="field-select text-xs">
+                <option value="" selected>None / Auto-detect</option>
+              </select>
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label text-xs" for="select-orchestrator-contact">Target Contact (Optional)</label>
+              <select id="select-orchestrator-contact" class="field-select text-xs">
+                <option value="" selected>None / Auto-detect</option>
+              </select>
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label text-xs" for="input-orchestrator-company">Company</label>
+              <input type="text" id="input-orchestrator-company" class="field-input text-xs" placeholder="e.g. Canva" />
+            </div>
+          </div>
+
+          <div class="action-row mb-2 flex items-center justify-between flex-wrap gap-1">
+            <div class="flex gap-1">
+              <button class="btn btn-sm btn-primary" id="btn-orchestrator-submit">Route &amp; Execute Workflow</button>
+              <button class="btn btn-sm btn-outline" id="btn-toggle-context-snapshot">Context Snapshot</button>
+            </div>
+            <span class="text-xs text-muted">Never asks for confirmed profile fields</span>
+          </div>
+
+          <!-- Context Snapshot Drawer (Collapsible) -->
+          <div class="card p-2 bg-white border border-slate-200 hidden mt-2" id="orchestrator-context-snapshot">
+            <div class="card-header-flex mb-1">
+              <strong class="text-xs text-slate-800">Confirmed Context Snapshot</strong>
+              <span class="badge badge-success text-xs">Pre-loaded</span>
+            </div>
+            <div class="text-xs text-muted" id="orchestrator-snapshot-content">
+              Loading confirmed profile and work-rights context...
+            </div>
+          </div>
+        </div>
+
+        <!-- Canonical Quick Actions Grid (Phase 10 Requirement) -->
+        <div class="quick-actions-bar mb-3">
+          <div class="quick-actions-title text-xs font-bold text-slate-700 mb-1">Specialist Quick Actions</div>
+          <div class="quick-actions-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:6px;">
+            <button class="btn btn-xs btn-outline text-left" id="btn-qa-analyse-job">📊 Analyse Saved Job</button>
+            <button class="btn btn-xs btn-outline text-left" id="btn-qa-research-company">🏢 Research Company</button>
+            <button class="btn btn-xs btn-outline text-left" id="btn-qa-prepare-outreach">✉️ Prepare Outreach</button>
+            <button class="btn btn-xs btn-outline text-left" id="btn-qa-check-visa">🛂 Check Work Rights</button>
+            <button class="btn btn-xs btn-outline text-left" id="btn-qa-analyse-reply">💬 Analyse Reply</button>
+            <button class="btn btn-xs btn-outline text-left" id="btn-qa-review-actions">⚡ Review Next Steps</button>
+          </div>
+        </div>
+
+        <!-- Workflow Execution & Human Approval Checkpoint Card -->
+        <div class="card mb-3 hidden border-indigo-400" id="orchestrator-workflow-card">
+          <div class="card-header-flex mb-1">
+            <div class="flex items-center gap-1">
+              <strong class="text-xs" id="orchestrator-run-title">Workflow Execution</strong>
+              <span class="badge badge-info text-xs" id="orchestrator-intent-badge">Intent: Evaluating</span>
+              <span class="badge badge-outline text-xs" id="orchestrator-complexity-badge">Multi-Step</span>
+            </div>
+            <span class="badge badge-warning text-xs" id="orchestrator-run-status-badge">Running</span>
+          </div>
+
+          <!-- Flow Sequence of Completed Nodes -->
+          <div class="text-xs mb-2">
+            <strong>Execution Path:</strong>
+            <div class="flex flex-wrap gap-1 mt-1" id="orchestrator-nodes-flow">
+              <span class="badge text-xs">Ready</span>
+            </div>
+          </div>
+
+          <!-- Blocker Question Prompt (Shown only if readiness fails) -->
+          <div class="card p-2 bg-amber-50 border border-amber-300 hidden mb-2" id="orchestrator-blocker-card">
+            <strong class="text-xs text-amber-950 font-bold">One Focused Blocker Question:</strong>
+            <p class="text-xs text-amber-900 mt-1 mb-2" id="orchestrator-blocker-text">Which target role or company would you like to prepare outreach for?</p>
+            <div class="flex gap-1">
+              <input type="text" id="input-blocker-answer" class="field-input text-xs flex-1" placeholder="Provide missing answer..." />
+              <button class="btn btn-xs btn-primary" id="btn-submit-blocker-answer">Answer &amp; Resume</button>
+            </div>
+          </div>
+
+          <!-- Human Approval Checkpoint (Interrupt before external action) -->
+          <div class="card p-2 bg-amber-50 border border-amber-400 hidden mb-2" id="orchestrator-approval-card">
+            <div class="card-header-flex mb-1">
+              <div class="flex items-center gap-1">
+                <span class="text-sm">⚠️</span>
+                <strong class="text-xs text-amber-950">Human Approval Checkpoint</strong>
+              </div>
+              <span class="text-xs text-muted font-mono" id="orchestrator-approval-hash" style="font-size:9px;">Hash: ...</span>
+            </div>
+            <p class="text-xs text-amber-900 mb-2">Review draft before persisting. Zero auto-send policy enforced: extension only prepares drafts and never messages contacts directly.</p>
+
+            <div class="form-group mb-2">
+              <label class="field-label text-xs" for="orchestrator-draft-preview">Editable Generated Draft / Output</label>
+              <textarea id="orchestrator-draft-preview" class="field-textarea text-xs" rows="4"></textarea>
+            </div>
+
+            <div class="action-row flex gap-1">
+              <button class="btn btn-sm btn-primary" id="btn-orchestrator-approve-draft">Approve &amp; Persist Draft</button>
+              <button class="btn btn-sm btn-ghost text-red-600" id="btn-orchestrator-reject-draft">Reject / Cancel</button>
+            </div>
+          </div>
+
+          <!-- Final Result Container -->
+          <div class="card p-2 bg-emerald-50 border border-emerald-300 hidden" id="orchestrator-result-box">
+            <strong class="text-xs text-emerald-950 font-bold mb-1 block">Workflow Outcome:</strong>
+            <p class="text-xs text-emerald-900" id="orchestrator-result-text">Completed successfully.</p>
+          </div>
+        </div>
+
+        <!-- Next Best Actions Queue (3-5 Actions from Real Records) -->
+        <div class="mb-2 flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-bold text-slate-800" style="margin:0;">Next Best Actions</h3>
+            <span class="text-xs text-muted">Zero false urgency · Grounded in real records &amp; verified deadlines</span>
+          </div>
+          <button class="btn btn-xs btn-outline" id="btn-refresh-next-actions">Refresh</button>
+        </div>
+
+        <div class="action-queue" id="next-best-actions-list">
+          <!-- Dynamically populated by renderNextBestActions() -->
           <div class="card card-priority">
             <div class="card-badge">Priority 1 · Relationship Follow-up</div>
             <h3 class="card-title">Follow up with Sarah Chen (Atlassian)</h3>
@@ -85,8 +217,8 @@
           </div>
         </div>
 
-        <div class="quick-actions-bar">
-          <div class="quick-actions-title">Quick Actions</div>
+        <!-- Legacy Quick Action Bar Fallback (Ensures complete backwards compatibility) -->
+        <div class="quick-actions-bar hidden">
           <div class="quick-actions-grid">
             <button class="btn btn-sm btn-secondary" id="btn-quick-capture-job">+ Save Active Job</button>
             <button class="btn btn-sm btn-secondary" id="btn-quick-add-contact">+ Add Contact</button>

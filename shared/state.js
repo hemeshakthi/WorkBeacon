@@ -15,6 +15,8 @@ const ClientStateRepository = (() => {
     CONTACTS:            'ark_contacts',
     JOBS:                'ark_jobs',
     REMINDERS:           'ark_reminders',
+    NEXT_BEST_ACTIONS:   'ark_next_best_actions',
+    ORCHESTRATOR_RUNS:   'ark_orchestrator_runs',
     SETTINGS:            'ark_settings',
     LEGACY_BACKUP:       'legacy_v3_backup'
   };
@@ -560,6 +562,34 @@ const ClientStateRepository = (() => {
     return reminders;
   }
 
+  // Phase 10: Next Best Actions & Orchestrator Runs
+  async function getNextBestActions() {
+    const data = await storageGet([STORAGE_KEYS.NEXT_BEST_ACTIONS]);
+    return data[STORAGE_KEYS.NEXT_BEST_ACTIONS] || [];
+  }
+
+  async function saveNextBestActions(actions) {
+    await storageSet({ [STORAGE_KEYS.NEXT_BEST_ACTIONS]: actions });
+    return actions;
+  }
+
+  async function getOrchestratorRuns() {
+    const data = await storageGet([STORAGE_KEYS.ORCHESTRATOR_RUNS]);
+    return data[STORAGE_KEYS.ORCHESTRATOR_RUNS] || [];
+  }
+
+  async function saveOrchestratorRun(run) {
+    const runs = await getOrchestratorRuns();
+    const idx = runs.findIndex(r => r.run_id === run.run_id || r.id === run.id);
+    if (idx >= 0) {
+      runs[idx] = { ...runs[idx], ...run, updated_at: new Date().toISOString() };
+    } else {
+      runs.unshift({ ...run, created_at: new Date().toISOString() });
+    }
+    await storageSet({ [STORAGE_KEYS.ORCHESTRATOR_RUNS]: runs.slice(0, 30) });
+    return run;
+  }
+
   return {
     STORAGE_KEYS,
     init,
@@ -593,7 +623,11 @@ const ClientStateRepository = (() => {
     getReminders,
     saveReminder,
     updateReminder,
-    deleteReminder
+    deleteReminder,
+    getNextBestActions,
+    saveNextBestActions,
+    getOrchestratorRuns,
+    saveOrchestratorRun
   };
 })();
 
