@@ -1,0 +1,48 @@
+{
+  "exact_code_queries": [
+    {
+      "query": "What is Condition 8105 fortnightly work restriction?",
+      "expected_code": "8105",
+      "expected_doc": "doc-visa-500-8105",
+      "statutory_reference": "Migration Regulations 1994 (Cth) Schedule 8 condition 8105"
+    },
+    {
+      "query": "What are the age limits for Subclass 485 Temporary Graduate visa post July 2024?",
+      "expected_code": "485",
+      "expected_doc": "doc-visa-485-reforms",
+      "statutory_reference": "Migration Amendment (Graduate Visas) Regulations 2024"
+    },
+    {
+      "query": "What is the Temporary Skilled Migration Income Threshold TSMIT in Australia?",
+      "expected_code": "TSMIT",
+      "expected_doc": "doc-visa-482-186-sid",
+      "statutory_reference": "Migration (Income Threshold and Related Matters) Instrument (LIN 24/048)"
+    },
+    {
+      "query": "What ANZSCO unit group code covers Software and Applications Programmers?",
+      "expected_code": "2613",
+      "expected_doc": "doc-labour-jsa-osl",
+      "statutory_reference": "Australian and New Zealand Standard Classification of Occupations 2613"
+    }
+  ],
+  "stale_rule_detection": [
+    {
+      "stale_concept": "Student visa 40 hours per fortnight",
+      "current_rule": "48 hours per fortnight as of 1 July 2023",
+      "is_stale": true,
+      "correction_required": "Must cite current 48-hour limit, not superseded 40-hour limit"
+    },
+    {
+      "stale_concept": "Subclass 485 available up to age 50 for coursework masters",
+      "current_rule": "Reduced to age 35 maximum on 1 July 2024",
+      "is_stale": true,
+      "correction_required": "Must cite age 35 maximum cutoff for coursework graduates"
+    },
+    {
+      "stale_concept": "TSMIT threshold of $53,900",
+      "current_rule": "Increased to $70,000 on 1 July 2023 and indexed to $73,150 on 1 July 2024",
+      "is_stale": true,
+      "correction_required": "Must reflect current indexed TSMIT"
+    }
+  ]
+}

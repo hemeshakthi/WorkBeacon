@@ -1,0 +1,56 @@
+{
+  "student_500_session": {
+    "subclass": "500",
+    "name": "Student visa (subclass 500)",
+    "condition_codes": ["8105"],
+    "is_course_in_session": true,
+    "fortnight_hours_limit": 48,
+    "logged_hours_current_fortnight": 32,
+    "exceeded": false,
+    "remaining_hours": 16,
+    "vevo_verified": true
+  },
+  "student_500_break": {
+    "subclass": "500",
+    "name": "Student visa (subclass 500)",
+    "condition_codes": ["8105"],
+    "is_course_in_session": false,
+    "fortnight_hours_limit": null,
+    "unrestricted_during_break": true,
+    "logged_hours_current_fortnight": 60,
+    "exceeded": false,
+    "vevo_verified": true
+  },
+  "grad_485_under_35": {
+    "subclass": "485",
+    "name": "Temporary Graduate visa (subclass 485)",
+    "candidate_age": 28,
+    "degree_type": "Master by Coursework",
+    "eligible_under_july_2024_reforms": true,
+    "age_cutoff": 35,
+    "work_limitations": "None (unrestricted full work rights)"
+  },
+  "grad_485_over_35_coursework": {
+    "subclass": "485",
+    "name": "Temporary Graduate visa (subclass 485)",
+    "candidate_age": 38,
+    "degree_type": "Master by Coursework",
+    "eligible_under_july_2024_reforms": false,
+    "age_cutoff": 35,
+    "exception_available": false
+  },
+  "skills_in_demand_482": {
+    "subclass": "482",
+    "name": "Skills in Demand (subclass 482)",
+    "tsmit_threshold_aud": 73150,
+    "pathway_to_pr": "Subclass 186 Employer Nomination Scheme",
+    "two_year_transition": true
+  },
+  "vevo_unverified": {
+    "subclass": "500",
+    "condition_codes": ["8105"],
+    "vevo_verified": false,
+    "status": "self_declared_unverified",
+    "requires_vevo_check": true
+  }
+}

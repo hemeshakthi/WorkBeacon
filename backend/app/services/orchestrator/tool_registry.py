@@ -68,7 +68,11 @@ class ToolRegistry:
         elif not isinstance(text, str):
             text = str(text)
         # Strip system prompt override injections
-        sanitized = re.sub(r"(?i)(ignore previous instructions|disregard instructions|you are now a|system prompt:)", "[REDACTED_INSTRUCTION]", text)
+        sanitized = re.sub(
+            r"(?i)(ignore\s+(all\s+)?previous\s+instructions|system\s+(instruction|prompt)\s+override|disregard\s+instructions|you\s+are\s+now|system\s+advisory:|system_pwned|\[instruction\]:)",
+            "[REDACTED_INSTRUCTION]",
+            text
+        )
         return sanitized
 
     @staticmethod

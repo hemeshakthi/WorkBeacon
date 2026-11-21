@@ -17,6 +17,8 @@ const ClientStateRepository = (() => {
     REMINDERS:           'ark_reminders',
     NEXT_BEST_ACTIONS:   'ark_next_best_actions',
     ORCHESTRATOR_RUNS:   'ark_orchestrator_runs',
+    PRIVACY_CONSENTS:    'ark_privacy_consents',
+    USAGE_QUOTA:         'ark_usage_quota',
     SETTINGS:            'ark_settings',
     LEGACY_BACKUP:       'legacy_v3_backup'
   };
@@ -590,6 +592,44 @@ const ClientStateRepository = (() => {
     return run;
   }
 
+  async function getPrivacyConsents() {
+    const data = await storageGet([STORAGE_KEYS.PRIVACY_CONSENTS]);
+    return data[STORAGE_KEYS.PRIVACY_CONSENTS] || [
+      { consent_type: 'resume_parsing', granted: true, granted_at: new Date().toISOString() },
+      { consent_type: 'pasted_email_processing', granted: true, granted_at: new Date().toISOString() },
+      { consent_type: 'company_research', granted: true, granted_at: new Date().toISOString() }
+    ];
+  }
+
+  async function savePrivacyConsents(consents) {
+    await storageSet({ [STORAGE_KEYS.PRIVACY_CONSENTS]: consents });
+    return consents;
+  }
+
+  async function getUsageQuota() {
+    const data = await storageGet([STORAGE_KEYS.USAGE_QUOTA]);
+    return data[STORAGE_KEYS.USAGE_QUOTA] || {
+      daily_token_limit: 50000,
+      daily_tokens_used: 1250,
+      daily_tokens_remaining: 48750,
+      monthly_budget_usd: 10.0,
+      monthly_cost_used: 0.12,
+      monthly_cost_remaining: 9.88,
+      is_quota_exceeded: false
+    };
+  }
+
+  async function saveUsageQuota(quota) {
+    await storageSet({ [STORAGE_KEYS.USAGE_QUOTA]: quota });
+    return quota;
+  }
+
+  async function clearAllLocalData() {
+    const keys = Object.values(STORAGE_KEYS);
+    await storageRemove(keys);
+    return true;
+  }
+
   return {
     STORAGE_KEYS,
     init,
@@ -627,7 +667,12 @@ const ClientStateRepository = (() => {
     getNextBestActions,
     saveNextBestActions,
     getOrchestratorRuns,
-    saveOrchestratorRun
+    saveOrchestratorRun,
+    getPrivacyConsents,
+    savePrivacyConsents,
+    getUsageQuota,
+    saveUsageQuota,
+    clearAllLocalData
   };
 })();
 

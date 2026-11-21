@@ -1,0 +1,105 @@
+{
+  "rich_candidate": {
+    "display_name": "Hemeshakthi K M",
+    "headline": "Software Engineer | Distributed Systems & High-Throughput Pipelines",
+    "summary": "Distributed systems engineer with 4+ years experience building low-latency stream processing, event sourcing, and high-concurrency systems.",
+    "location": "Sydney, NSW, Australia",
+    "education": [
+      {
+        "degree": "Master of Information Technology",
+        "institution": "University of Sydney",
+        "start_date": "2023-02-01",
+        "end_date": "2024-11-30",
+        "field_of_study": "Computer Science"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "CloudStream Technologies",
+        "role": "Backend Engineer",
+        "start_date": "2021-06-01",
+        "end_date": "2023-01-15",
+        "description": "Engineered distributed Kafka ingest clusters handling 120k events/sec with p99 latency < 15ms."
+      }
+    ],
+    "projects": [
+      {
+        "title": "TraceGuard OS",
+        "summary": "Real-time forensic transaction integrity engine with Raft-based deterministic consensus.",
+        "technologies": ["Go", "Raft", "gRPC", "Prometheus"],
+        "metrics": "100k TPS with zero split-brain incidents",
+        "proof_links": ["https://github.com/hemeshakthi/traceguard-core"]
+      },
+      {
+        "title": "LedgerMesh",
+        "summary": "Distributed ledger sync for eventual consistency under high partition failure.",
+        "technologies": ["Java", "Kafka", "PostgreSQL", "Docker"],
+        "metrics": "Reduced sync convergence time by 42%",
+        "proof_links": ["https://github.com/hemeshakthi/ledgermesh-sync"]
+      }
+    ],
+    "skills": ["Distributed Systems", "Kafka", "Go", "Java", "PostgreSQL", "Raft", "Docker", "Kubernetes"]
+  },
+  "sparse_candidate": {
+    "display_name": "Alex Taylor",
+    "headline": "Developer",
+    "summary": null,
+    "location": null,
+    "education": [],
+    "experiences": [],
+    "projects": [],
+    "skills": ["Python"]
+  },
+  "non_english_candidate": {
+    "display_name": "张伟 (Wei Zhang)",
+    "headline": "分布式系统架构师 (Distributed Systems Architect) | 高并发流处理",
+    "summary": "拥有6年后端开发经验，专注于高吞吐量分布式中间件设计与Kafka性能调优。Erfahrener Softwareentwickler mit Schwerpunkt auf skalierbaren Microservices.",
+    "location": "Melbourne, VIC, Australia",
+    "education": [
+      {
+        "degree": "理学学士 (Bachelor of Science)",
+        "institution": "Tsinghua University",
+        "start_date": "2015-09-01",
+        "end_date": "2019-06-30",
+        "field_of_study": "计算机科学与技术"
+      }
+    ],
+    "experiences": [],
+    "projects": [
+      {
+        "title": "天网流控 (StreamGuard)",
+        "summary": "基于滑动窗口的分布式限流中间件，支撑峰值50万QPS流量。",
+        "technologies": ["Go", "Redis", "gRPC"],
+        "metrics": "峰值500k QPS，延迟<2ms",
+        "proof_links": ["https://github.com/zhangwei/streamguard"]
+      }
+    ],
+    "skills": ["Go", "Kafka", "Redis", "高并发架构"]
+  },
+  "conflicting_dates_candidate": {
+    "display_name": "Jordan Case",
+    "headline": "Full-Stack Developer",
+    "summary": "Testing invalid date ranges and chronologies.",
+    "location": "Brisbane, QLD",
+    "education": [
+      {
+        "degree": "Bachelor of Software Engineering",
+        "institution": "University of Queensland",
+        "start_date": "2025-01-01",
+        "end_date": "2022-12-01",
+        "field_of_study": "Software"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "FastTech",
+        "role": "Engineer",
+        "start_date": "2024-06-01",
+        "end_date": "2023-01-01",
+        "description": "Start date occurs after end date."
+      }
+    ],
+    "projects": [],
+    "skills": ["JavaScript"]
+  }
+}

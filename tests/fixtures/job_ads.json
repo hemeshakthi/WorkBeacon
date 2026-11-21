@@ -1,0 +1,55 @@
+{
+  "sponsorship_yes": {
+    "title": "Senior Distributed Systems Engineer",
+    "company": "Canva",
+    "location": "Sydney, NSW",
+    "raw_text": "We are seeking a Senior Distributed Systems Engineer to scale our core graphics rendering and collaborative document engine. Requirements: 5+ years Java or Go, Kafka or Kinesis, distributed storage architectures. Australian working rights: Full visa sponsorship available for qualified overseas candidates under the Skills in Demand Subclass 482 visa stream.",
+    "sponsorship_available": true,
+    "work_rights_required": "Sponsorship supported",
+    "salary_range": "$160,000 - $190,000 + super"
+  },
+  "sponsorship_no": {
+    "title": "DevOps / Infrastructure Engineer",
+    "company": "DefenceTech Australia",
+    "location": "Canberra, ACT",
+    "raw_text": "Join our secure platform operations team supporting national critical infrastructure. Due to government baseline security clearance requirements, applicants must strictly be Australian Citizens or Permanent Residents. No temporary visa holders or sponsorship will be considered.",
+    "sponsorship_available": false,
+    "work_rights_required": "Australian Citizen or Permanent Resident only",
+    "salary_range": "$130,000 - $155,000"
+  },
+  "sponsorship_not_stated": {
+    "title": "Backend Software Developer",
+    "company": "FastRetail Sydney",
+    "location": "Sydney, NSW",
+    "raw_text": "FastRetail is looking for a backend developer proficient in Python and FastAPI to build out our inventory synchronization services. Experience with PostgreSQL and Docker required. Collaborative hybrid working model.",
+    "sponsorship_available": null,
+    "work_rights_required": "Not stated",
+    "salary_range": "$110,000 - $130,000"
+  },
+  "work_rights_wording": {
+    "title": "Junior Cloud Engineer",
+    "company": "Sydney Cloud Solutions",
+    "location": "Sydney, NSW",
+    "raw_text": "Great opportunity for recent graduates and working students. Applicants must hold valid Australian working rights (e.g. Subclass 485 Temporary Graduate or Subclass 500 Student Visa adhering to Condition 8105 fortnightly work limits).",
+    "sponsorship_available": false,
+    "work_rights_required": "Valid Australian working rights (Condition 8105 / Subclass 485 accepted)",
+    "salary_range": "$85,000 - $95,000"
+  },
+  "stale_listing": {
+    "title": "Lead Architect",
+    "company": "Legacy Corp",
+    "location": "Melbourne, VIC",
+    "raw_text": "Lead architect role posted 90 days ago. This position has been filled.",
+    "posted_days_ago": 90,
+    "is_stale": true,
+    "salary_range": null
+  },
+  "missing_salary": {
+    "title": "Platform Reliability Engineer",
+    "company": "Atlassian",
+    "location": "Sydney, NSW",
+    "raw_text": "Looking for a Site Reliability Engineer to support global microservices. Competitive salary, employee stock purchase plan, wellness allowance, and flexible remote work options.",
+    "sponsorship_available": null,
+    "salary_range": null
+  }
+}

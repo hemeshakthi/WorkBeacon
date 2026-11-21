@@ -1,12 +1,16 @@
 from fastapi import APIRouter
 from backend.app.api.v1.endpoints import (
     profile, documents, jobs, work_rights, companies,
-    contacts, outreach, today, reminders, agent_runs, sources, user_data, rag, orchestrator
+    contacts, outreach, today, reminders, agent_runs, sources, user_data, rag, orchestrator,
+    evaluations, privacy, observability
 )
 
 api_router = APIRouter()
 
 api_router.include_router(orchestrator.router, tags=["Career Assistant Orchestrator"])
+api_router.include_router(evaluations.router, prefix="/evaluations", tags=["Evaluations & Benchmarks"])
+api_router.include_router(privacy.router, prefix="/privacy", tags=["Privacy Operations"])
+api_router.include_router(observability.router, prefix="/observability", tags=["Observability & Telemetry"])
 
 api_router.include_router(profile.router, tags=["Profile & Projects"])
 api_router.include_router(documents.router, tags=["Documents & Resume"])

@@ -53,7 +53,7 @@ def get_current_user(
         )
 
     # Ensure user record exists in database
-    user = db.query(User).filter(User.auth_subject == user_id).first()
+    user = db.query(User).filter((User.auth_subject == user_id) | (User.id == user_id)).first()
     if not user:
         user = User(id=user_id, auth_subject=user_id, email=email)
         db.add(user)
@@ -78,3 +78,6 @@ def get_current_user(
         db.commit()
 
     return AuthenticatedUser(id=user_id, email=email, role=role)
+
+def get_current_user_id(user: AuthenticatedUser = Depends(get_current_user)) -> str:
+    return user.id

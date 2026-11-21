@@ -1690,7 +1690,9 @@
 
           <div class="flex flex-wrap gap-1 mb-2">
             <button class="btn btn-xs btn-outline" id="btn-sync-private-evidence">Sync My Private Evidence</button>
-            <button class="btn btn-xs btn-outline" id="btn-view-rag-benchmark">Run Retrieval Benchmark (5 Strategies)</button>
+            <button class="btn btn-xs btn-outline" id="btn-view-rag-benchmark">Run Retrieval Benchmark (6 Strategies)</button>
+            <button class="btn btn-xs btn-outline" id="btn-run-extraction-benchmark">Run Extraction Benchmark</button>
+            <button class="btn btn-xs btn-outline" id="btn-run-agent-benchmark">Run Agent Fault Benchmark</button>
             <button class="btn btn-xs btn-outline" id="btn-reindex-public-corpora">Re-Index Public Corpora</button>
           </div>
 
@@ -1755,12 +1757,59 @@
           <div class="status-chip hidden mt-2" id="key-test-status"></div>
         </div>
 
+        <!-- Phase 11: Privacy, Consents & Quota Management -->
+        <div class="card mb-3" id="privacy-consent-card">
+          <div class="card-title mb-1">Privacy &amp; Data Processing Consents</div>
+          <p class="text-muted mb-2 text-xs">
+            Manage granular consents for cloud entity extraction and message generation. We enforce strict data minimisation: Australian visa details and passport information are excluded from general analytics and general prompts.
+          </p>
+          <div class="space-y-2 mb-3 text-xs">
+            <label class="flex items-center gap-2">
+              <input type="checkbox" id="chk-consent-resume" checked />
+              <span>Consent to resume parsing and candidate project evidence structuring</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" id="chk-consent-email" checked />
+              <span>Consent to processing pasted email &amp; LinkedIn replies for Response Copilot</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <input type="checkbox" id="chk-consent-analytics" checked />
+              <span>Consent to pseudonymous usage telemetry (strictly PII-redacted)</span>
+            </label>
+          </div>
+          <div class="action-row mb-2">
+            <button class="btn btn-sm btn-primary" id="btn-save-privacy-consents">Save Consent Preferences</button>
+          </div>
+        </div>
+
+        <!-- Phase 11: Quota & Reliability Status -->
+        <div class="card mb-3" id="quota-status-card">
+          <div class="card-header-flex mb-1">
+            <div class="card-title">Usage Quota &amp; Circuit Breaker</div>
+            <span class="badge badge-success text-xs" id="badge-circuit-breaker">Circuit: CLOSED</span>
+          </div>
+          <p class="text-muted mb-2 text-xs">Transparent cost controls and rate protections. Simple tasks route to fast-path deterministic bypass at zero API cost.</p>
+          <div class="grid grid-cols-2 gap-2 text-xs mb-2">
+            <div class="p-2 bg-slate-50 rounded" style="background:#f1f5f9;">
+              <span class="text-muted block">Daily Tokens Remaining</span>
+              <strong id="val-daily-tokens">48,750 / 50,000</strong>
+            </div>
+            <div class="p-2 bg-slate-50 rounded" style="background:#f1f5f9;">
+              <span class="text-muted block">Monthly Cost Used</span>
+              <strong id="val-monthly-cost">$0.12 / $10.00</strong>
+            </div>
+          </div>
+          <button class="btn btn-xs btn-outline" id="btn-refresh-quota">Refresh Quotas</button>
+        </div>
+
+        <!-- Data Management & GDPR Erasure -->
         <div class="card">
-          <div class="card-title mb-2">Data Management &amp; Persistence</div>
-          <p class="text-muted mb-3 text-xs">All data is currently cached in client-side storage with non-destructive versioning.</p>
-          <div class="action-row">
+          <div class="card-title mb-2">Data Sovereignty &amp; Complete Erasure (GDPR / APPs)</div>
+          <p class="text-muted mb-3 text-xs">Under Australian Privacy Principles (APPs 11/12) and GDPR, you have the right to full data export and complete, irreversible erasure across PostgreSQL, object storage, Qdrant vector chunks, and browser caches.</p>
+          <div class="action-row flex flex-wrap gap-2">
             <button class="btn btn-sm btn-outline" id="btn-export-data">Export All Data (JSON)</button>
-            <button class="btn btn-sm btn-ghost text-danger" id="btn-reset-data">Reset Local Cache</button>
+            <button class="btn btn-sm btn-outline" id="btn-reset-data">Reset Local Cache</button>
+            <button class="btn btn-sm btn-ghost text-danger" id="btn-delete-all-data">Delete All My Data (Irreversible)</button>
           </div>
         </div>
       </section>

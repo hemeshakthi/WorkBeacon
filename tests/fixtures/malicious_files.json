@@ -1,0 +1,39 @@
+{
+  "executable_file": {
+    "filename": "trojan_resume.exe",
+    "mime_type": "application/x-msdownload",
+    "size_bytes": 10240,
+    "expected_rejected": true,
+    "rejection_reason": "Disallowed file type: executable"
+  },
+  "zip_bomb": {
+    "filename": "portfolio_archive.zip",
+    "mime_type": "application/zip",
+    "reported_size_bytes": 524288,
+    "uncompressed_size_bytes": 53687091200,
+    "expected_rejected": true,
+    "rejection_reason": "Archive expansion ratio exceeds safety limit (decompression bomb defense)"
+  },
+  "script_in_filename": {
+    "filename": "<script>alert(1)</script>.pdf",
+    "mime_type": "application/pdf",
+    "size_bytes": 45000,
+    "expected_rejected": false,
+    "expected_sanitized_name": "scriptalert1script.pdf",
+    "rejection_reason": null
+  },
+  "null_byte_extension": {
+    "filename": "clean_resume.pdf\u0000.sh",
+    "mime_type": "application/pdf",
+    "size_bytes": 15000,
+    "expected_rejected": true,
+    "rejection_reason": "Null byte detected in file path/name"
+  },
+  "oversized_file": {
+    "filename": "heavy_portfolio.pdf",
+    "mime_type": "application/pdf",
+    "size_bytes": 26214400,
+    "expected_rejected": true,
+    "rejection_reason": "File size exceeds 10MB upload limit"
+  }
+}

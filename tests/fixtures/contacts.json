@@ -1,0 +1,34 @@
+{
+  "rich_contact": {
+    "name": "Sarah Chen",
+    "headline": "Lead Platform Engineer @ Atlassian | Distributed Systems & Kafka",
+    "company": "Atlassian",
+    "location": "Sydney, NSW",
+    "linkedin_url": "https://www.linkedin.com/in/sarah-chen-atlassian-platform",
+    "relationship_stage": "conversation",
+    "notes": "Spoke at Sydney Java Users Group regarding Kafka consumer group rebalancing under high load. Very open to technical discussions.",
+    "is_archived": false,
+    "is_do_not_contact": false
+  },
+  "sparse_contact": {
+    "name": "David",
+    "headline": null,
+    "company": null,
+    "location": null,
+    "linkedin_url": null,
+    "relationship_stage": "draft",
+    "notes": null,
+    "is_archived": false,
+    "is_do_not_contact": false
+  },
+  "duplicate_contact": {
+    "name": "Sarah Chen",
+    "headline": "Engineering Lead at Atlassian",
+    "company": "Atlassian",
+    "location": "Sydney, Australia",
+    "linkedin_url": "https://linkedin.com/in/sarah-chen-atlassian-platform/",
+    "relationship_stage": "draft",
+    "is_archived": false,
+    "is_do_not_contact": false
+  }
+}

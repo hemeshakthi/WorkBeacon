@@ -697,6 +697,63 @@ const ApiClient = (() => {
     });
   }
 
+  // Phase 11: Evaluation, Privacy, Observability & Reliability
+  async function recordPrivacyConsent(payload) {
+    return request('/privacy/consent', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function getPrivacyConsents() {
+    return request('/privacy/consents');
+  }
+
+  async function exportUserData() {
+    return request('/privacy/export', {
+      method: 'POST'
+    });
+  }
+
+  async function deleteAllUserData() {
+    return request('/privacy/delete-all', {
+      method: 'POST'
+    });
+  }
+
+  async function runRagBenchmark() {
+    return request('/evaluations/rag/benchmark', {
+      method: 'POST'
+    });
+  }
+
+  async function runExtractionBenchmark() {
+    return request('/evaluations/extraction/benchmark', {
+      method: 'POST'
+    });
+  }
+
+  async function runAgentBenchmark() {
+    return request('/evaluations/agent/benchmark', {
+      method: 'POST'
+    });
+  }
+
+  async function recordAuditTrace(payload) {
+    return request('/observability/trace', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function getSystemMetrics() {
+    return request('/observability/metrics');
+  }
+
+  async function getUserQuota() {
+    return request('/observability/quota');
+  }
+
   return {
     getAuthToken,
     setAuthToken,
@@ -797,7 +854,17 @@ const ApiClient = (() => {
     resumeOrchestratorTask,
     getOrchestratorRun,
     getNextBestActions,
-    updateNextBestActionStatus
+    updateNextBestActionStatus,
+    recordPrivacyConsent,
+    getPrivacyConsents,
+    exportUserData,
+    deleteAllUserData,
+    runRagBenchmark,
+    runExtractionBenchmark,
+    runAgentBenchmark,
+    recordAuditTrace,
+    getSystemMetrics,
+    getUserQuota
   };
 })();
 

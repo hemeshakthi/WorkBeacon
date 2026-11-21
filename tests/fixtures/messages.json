@@ -1,0 +1,91 @@
+{
+  "informational_chat": {
+    "type": "Informational Chat",
+    "recipient": "Sarah Chen",
+    "company": "Atlassian",
+    "target_project": "TraceGuard OS",
+    "text": "Hi Sarah, enjoyed your talk at Sydney JUG on Kafka group rebalancing. Built TraceGuard OS to benchmark consensus latencies under partition faults. Would you be open to a 10-minute chat about your partition recovery approach?",
+    "word_count": 38,
+    "question_count": 1,
+    "has_job_ask": false,
+    "has_attachment": false
+  },
+  "alumni_first_contact": {
+    "type": "Alumni First Contact",
+    "recipient": "Marcus Vance",
+    "company": "Canva",
+    "target_project": "LedgerMesh",
+    "text": "Hi Marcus, saw you also completed the MIT program at USYD. Currently working on LedgerMesh for distributed sync and exploring backend engineering in Sydney. How was your transition from university into Canva's platform team?",
+    "word_count": 35,
+    "question_count": 1,
+    "has_job_ask": false,
+    "has_attachment": false
+  },
+  "technical_conversation": {
+    "type": "Technical Conversation",
+    "recipient": "Elena Rostova",
+    "company": "Optiver",
+    "target_project": "TraceGuard OS",
+    "text": "Hi Elena, read your engineering article on kernel bypass networking with DPDK. In TraceGuard OS, we tested zero-copy socket buffers to reduce ring buffer tail latency. Did your team experience jitter issues with CPU core pinning?",
+    "word_count": 38,
+    "question_count": 1,
+    "has_job_ask": false,
+    "has_attachment": false
+  },
+  "post_conversation_follow_up": {
+    "type": "Post-Conversation Follow-Up",
+    "recipient": "Sarah Chen",
+    "company": "Atlassian",
+    "target_project": "TraceGuard OS",
+    "text": "Hi Sarah, thanks for sharing your insights yesterday on partition leader elections. As promised, here is the benchmark repo on Raft election timeouts we discussed: github.com/hemeshakthi/traceguard-core. Hope the team finds the write-up useful!",
+    "word_count": 35,
+    "question_count": 0,
+    "has_job_ask": false,
+    "has_attachment": false
+  },
+  "referral_request": {
+    "type": "Referral Request",
+    "recipient": "Sarah Chen",
+    "company": "Atlassian",
+    "target_project": "LedgerMesh",
+    "text": "Hi Sarah, really appreciated our discussions over the past few weeks on distributed pipeline scaling. I noticed the Backend Engineer opening on the data platform team and feel my LedgerMesh work aligns closely. Would you be comfortable submitting an internal referral on my behalf?",
+    "word_count": 47,
+    "question_count": 1,
+    "has_job_ask": true,
+    "has_attachment": false,
+    "prior_relationship_established": true
+  },
+  "follow_up_nudge": {
+    "type": "Follow-Up Nudge",
+    "recipient": "Marcus Vance",
+    "company": "Canva",
+    "target_project": "LedgerMesh",
+    "text": "Hi Marcus, following up on my note last week regarding your USYD transition. Appreciate you are busy—whenever convenient, would still love to hear your perspective.",
+    "word_count": 26,
+    "question_count": 0,
+    "has_job_ask": false,
+    "has_attachment": false
+  },
+  "response_to_inbound": {
+    "type": "Response to Inbound",
+    "recipient": "Liam Gallagher",
+    "company": "RecruitSydney",
+    "target_project": "TraceGuard OS",
+    "text": "Hi Liam, thanks for reaching out. Yes, I am actively exploring distributed backend roles in Sydney. Does the engineering team at this fintech client deploy on Kubernetes or native cloud infrastructure?",
+    "word_count": 32,
+    "question_count": 1,
+    "has_job_ask": false,
+    "has_attachment": false
+  },
+  "thank_you_reconnect": {
+    "type": "Thank You / Reconnect",
+    "recipient": "Sarah Chen",
+    "company": "Atlassian",
+    "target_project": "TraceGuard OS",
+    "text": "Hi Sarah, wanted to say thank you again for your mentoring earlier this quarter. We just open-sourced the v2 release of TraceGuard with the multi-raft modifications you suggested. Hope you and the team are having a great quarter!",
+    "word_count": 40,
+    "question_count": 0,
+    "has_job_ask": false,
+    "has_attachment": false
+  }
+}

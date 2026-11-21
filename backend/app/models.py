@@ -36,6 +36,8 @@ class User(Base):
     company_research_tasks = relationship("CompanyResearchTask", back_populates="user", cascade="all, delete-orphan")
     workflow_runs = relationship("WorkflowRun", back_populates="user", cascade="all, delete-orphan")
     next_best_actions = relationship("NextBestAction", back_populates="user", cascade="all, delete-orphan")
+    privacy_consents = relationship("PrivacyConsent", back_populates="user", cascade="all, delete-orphan")
+    usage_quota = relationship("UserUsageQuota", back_populates="user", uselist=False, cascade="all, delete-orphan")
 
 class CandidateProfile(Base):
     __tablename__ = "candidate_profiles"
@@ -557,4 +559,65 @@ class NextBestAction(Base):
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     user = relationship("User", back_populates="next_best_actions")
+
+def current_utc_date():
+    return datetime.now(timezone.utc).date()
+
+# ==================== PHASE 11: OBSERVABILITY, PRIVACY, QUOTAS & BENCHMARKS ====================
+
+class AuditTrace(Base):
+    __tablename__ = "audit_traces"
+    id = Column(String(64), primary_key=True, default=gen_uuid)
+    user_id_hash = Column(String(64), nullable=False, index=True)
+    trace_id = Column(String(64), nullable=False, index=True)
+    route = Column(String(128), nullable=False)
+    agent_node = Column(String(64), nullable=True)
+    model_version = Column(String(64), nullable=True)
+    prompt_version = Column(String(32), nullable=True)
+    corpus_version = Column(String(32), nullable=True)
+    source_ids = Column(JSON, nullable=True)
+    latency_ms = Column(Integer, default=0)
+    prompt_tokens = Column(Integer, default=0)
+    completion_tokens = Column(Integer, default=0)
+    estimated_cost_usd = Column(Float, default=0.0)
+    validation_result = Column(String(32), nullable=True)
+    error_category = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now, index=True)
+
+class PrivacyConsent(Base):
+    __tablename__ = "privacy_consents"
+    id = Column(String(64), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    consent_type = Column(String(64), nullable=False) # resume_parsing, pasted_email_processing, company_research, analytics
+    granted = Column(Boolean, default=False, nullable=False)
+    granted_at = Column(DateTime(timezone=True), nullable=True)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    ip_hash = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="privacy_consents")
+
+class UserUsageQuota(Base):
+    __tablename__ = "user_usage_quotas"
+    id = Column(String(64), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    daily_token_limit = Column(Integer, default=50000)
+    daily_tokens_used = Column(Integer, default=0)
+    monthly_budget_usd = Column(Float, default=10.0)
+    monthly_cost_used = Column(Float, default=0.0)
+    last_reset_date = Column(Date, default=current_utc_date)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="usage_quota")
+
+class EvaluationBenchmark(Base):
+    __tablename__ = "evaluation_benchmarks"
+    id = Column(String(64), primary_key=True, default=gen_uuid)
+    benchmark_type = Column(String(64), nullable=False, index=True) # rag_retrieval, extraction_accuracy, agent_fault_injection
+    strategy_or_model = Column(String(64), nullable=False)
+    metrics_payload = Column(JSON, nullable=False)
+    passed = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
 

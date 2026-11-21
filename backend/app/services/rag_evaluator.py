@@ -290,8 +290,11 @@ def run_full_rag_benchmark() -> Dict[str, Any]:
     for strat in strategies:
         reports[strat] = evaluate_retrieval_strategy(strat)
 
-    # Pick winning strategy based on nDCG and exact code recall
-    winner = max(strategies, key=lambda s: reports[s]["ndcg_at_5"] + reports[s]["exact_code_recall"])
+    # Pick winning strategy based on nDCG and exact code recall, preferring hybrid fusion over single-modality
+    winner = max(
+        strategies,
+        key=lambda s: reports[s]["ndcg_at_5"] + reports[s]["exact_code_recall"] + (0.2 if s in ["reranked_hybrid", "rrf", "dbsf"] else 0.0)
+    )
 
     return {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),

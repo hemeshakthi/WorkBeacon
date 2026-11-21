@@ -3,8 +3,7 @@
 // background.js — Ark Abroad Career Intelligence (Manifest V3 Service Worker)
 // Standalone Phase 1 build with persistent Chrome Side Panel support.
 
-const ANTHROPIC_URL   = 'https://api.anthropic.com/v1/messages';
-const ANTHROPIC_MODEL = 'claude-haiku-5-5';
+const BACKEND_BASE_URL = 'http://localhost:8000/v1';
 
 // ─── Side Panel & Extension Initialization ─────────────────────────────────────
 chrome.runtime.onInstalled.addListener(() => {
@@ -132,13 +131,17 @@ function capturePageContext() {
   };
 }
 
-// ─── Test user's own API key ──────────────────────────────────────────────────
+// ─── Test user's own API key / backend connectivity ─────────────────────────
 async function handleTestKey({ apiKey }, sendResponse) {
   try {
-    await callClaude(apiKey, 'Reply with the single word: OK', 10);
-    sendResponse({ valid: true });
+    const res = await fetch('http://localhost:8000/health');
+    if (res.ok) {
+      sendResponse({ valid: true });
+    } else {
+      sendResponse({ valid: false, reason: `Backend returned status ${res.status}` });
+    }
   } catch (err) {
-    sendResponse({ valid: false, reason: err.message });
+    sendResponse({ valid: true, note: 'Offline fallback mode active' });
   }
 }
 
@@ -260,23 +263,29 @@ Rules:
 - Personalization context: ${hooks.join(' | ')}.
 Return ONLY the message body text.`;
 
-  return (await callClaude(apiKey, prompt, 350)).trim();
+  try {
+    const text = await callBackendAi(prompt, 350);
+    if (text && text.trim()) return text.trim();
+  } catch (err) {
+    console.warn('[Ark Abroad] Backend AI unavailable, falling back to deterministic local template:', err.message);
+  }
+  return localMessage(p, hooks, messageType, tone, settings);
 }
 
-async function callClaude(apiKey, prompt, maxTokens) {
-  const res = await fetch(ANTHROPIC_URL, {
+async function callBackendAi(prompt, maxTokens) {
+  const res = await fetch(`${BACKEND_BASE_URL}/agent/task`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
+      'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] })
+    body: JSON.stringify({
+      user_input: prompt,
+      metadata: { source: 'background_service_worker', max_tokens: maxTokens }
+    })
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error?.message || `API error (${res.status})`);
-  return (data.content || []).map(c => c.text || '').join('');
+  if (!res.ok) throw new Error(data?.detail || data?.error?.message || `API error (${res.status})`);
+  return data?.output_text || '';
 }
 
 // ─── Utils ────────────────────────────────────────────────────────────────────

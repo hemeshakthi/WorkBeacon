@@ -1,0 +1,35 @@
+{
+  "positive_reply": {
+    "sender": "Sarah Chen",
+    "text": "Hi Hemeshakthi, happy to chat about distributed streaming! Let's connect next Tuesday at 2pm over Zoom.",
+    "is_auto_reply": false,
+    "is_decline": false,
+    "sentiment": "positive",
+    "recommended_stage": "conversation"
+  },
+  "auto_reply": {
+    "sender": "Marcus Vance",
+    "text": "Thank you for your message. I am currently out of the office on annual leave until December 5th with limited access to email.",
+    "is_auto_reply": true,
+    "is_decline": false,
+    "sentiment": "neutral",
+    "recommended_stage": "sent_user_confirmed"
+  },
+  "decline_reply": {
+    "sender": "Elena Rostova",
+    "text": "Thanks for getting in touch. Unfortunately our team does not have capacity for mentoring or coffee chats at this time. All the best with your search.",
+    "is_auto_reply": false,
+    "is_decline": true,
+    "sentiment": "negative",
+    "recommended_stage": "closed"
+  },
+  "ask_for_resume": {
+    "sender": "Liam Gallagher",
+    "text": "Sounds like relevant experience. Could you share your updated resume and GitHub profile so I can pass them to the hiring manager?",
+    "is_auto_reply": false,
+    "is_decline": false,
+    "sentiment": "positive",
+    "consent_required_for_sharing": true,
+    "recommended_stage": "referral_discussion"
+  }
+}
