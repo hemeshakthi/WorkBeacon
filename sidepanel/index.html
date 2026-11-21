@@ -426,59 +426,354 @@
       <section class="view-panel" id="view-visa" aria-labelledby="visa-heading">
         <div class="view-header">
           <h2 class="view-title" id="visa-heading">Australian Visa &amp; Work Rights</h2>
-          <p class="view-desc">Self-verified visa conditions and work-hour constraint calculator. Informational only.</p>
+          <p class="view-desc">Official-source, versioned, and deterministic work-rights information. Informational only.</p>
         </div>
 
-        <div class="alert alert-legal">
+        <div class="alert alert-legal mb-3">
           <div class="alert-icon">ℹ</div>
           <div>
-            <strong>General Information Only:</strong> Ark Abroad is not a registered migration agent. Always verify your current conditions directly with the official Department of Home Affairs VEVO system.
+            <strong>Legal Notice &amp; General Information Only:</strong> Ark Abroad is not a registered migration agent or legal practice. VEVO / Department of Home Affairs grant records are authoritative for individual status. We never collect or store passport numbers or grant credentials.
           </div>
         </div>
 
-        <div class="card mb-3">
-          <div class="card-header-flex">
+        <!-- Visa & Work-Rights Status Card -->
+        <div class="card mb-3" id="visa-summary-card">
+          <div class="card-header-flex mb-2">
             <div>
-              <div class="card-badge" id="visa-subclass-badge">Subclass 500</div>
-              <h3 class="card-title">Student Visa Work Limitation (Condition 8105)</h3>
+              <div class="flex items-center gap-1 mb-1">
+                <span class="card-badge" id="visa-subclass-badge">Subclass 500</span>
+                <span class="badge badge-warning text-xs" id="visa-vevo-status">Self-Reported (Unverified)</span>
+                <span class="badge badge-neutral text-xs" id="visa-applicant-type">Primary Applicant</span>
+                <span class="badge badge-info text-xs" id="visa-course-status-badge">In Session</span>
+              </div>
+              <h3 class="card-title" id="visa-title-text">Student Visa Work Limitation (Condition 8105)</h3>
             </div>
-            <a href="https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions" target="_blank" class="btn btn-xs btn-outline">Open Official VEVO</a>
+            <div class="flex gap-1">
+              <button class="btn btn-xs btn-outline" id="btn-edit-work-rights">Edit Profile</button>
+              <button class="btn btn-xs btn-outline" id="btn-verify-vevo">Record VEVO Check</button>
+              <a href="https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions" target="_blank" class="btn btn-xs btn-outline" rel="noreferrer">Open VEVO</a>
+            </div>
           </div>
-          <p class="card-body">
+          <p class="card-body mb-2" id="visa-condition-summary">
             Condition 8105 permits a maximum of <strong>48 hours per fortnight</strong> while your course is in session. A fortnight is defined as 14 days starting on Monday. Unlimited hours apply during official course scheduled breaks.
           </p>
+          <div class="text-xs text-muted grid grid-cols-2 gap-2 p-2 bg-slate-50 rounded" style="background:#f8fafc; padding:8px; border-radius:6px; font-size:11px; line-height:1.5;">
+            <div><strong>Conditions:</strong> <span id="visa-conditions-display">8105</span></div>
+            <div><strong>Location:</strong> <span id="visa-location-display">Onshore Australia</span></div>
+            <div><strong>Term Dates:</strong> <span id="visa-term-dates">2026-07-20 to 2026-11-28</span></div>
+            <div><strong>Visa Expiry:</strong> <span id="visa-expiry-display">2028-03-15</span></div>
+            <div class="col-span-2"><strong>Scheduled Breaks:</strong> <span id="visa-breaks-summary">Summer break: 2026-11-29 to 2027-02-15</span></div>
+          </div>
         </div>
 
-        <div class="card mb-3">
-          <div class="card-title mb-2">Student Fortnight Hours Tracker</div>
-          <div class="hours-progress-wrap">
-            <div class="hours-stats">
-              <span class="hours-num" id="tracker-hours">26 / 48 hrs</span>
-              <span class="hours-percent">54% used</span>
+        <!-- Edit Profile Form (Toggleable) -->
+        <div class="card mb-3 hidden" id="work-rights-edit-panel">
+          <div class="card-title mb-2">Edit Work-Rights Profile &amp; Study Schedule</div>
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-visa-subclass">Visa Subclass</label>
+              <select id="edit-visa-subclass" class="field-select">
+                <option value="500">Subclass 500 - Student Visa</option>
+                <option value="485">Subclass 485 - Temporary Graduate</option>
+                <option value="482">Subclass 482 - Skills in Demand</option>
+                <option value="186">Subclass 186 - Employer Nomination Scheme</option>
+                <option value="189">Subclass 189 - Skilled Independent</option>
+                <option value="190">Subclass 190 - Skilled Nominated</option>
+                <option value="491">Subclass 491 - Skilled Work Regional</option>
+                <option value="citizen">Australian Citizen (Full Work Rights)</option>
+                <option value="pr">Permanent Resident (Full Work Rights)</option>
+                <option value="other">Other / Bridging Visa</option>
+              </select>
             </div>
-            <div class="progress-bar">
-              <div class="progress-fill" style="width: 54%;"></div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-current-location">Current Location</label>
+              <select id="edit-current-location" class="field-select">
+                <option value="Onshore Australia" selected>Onshore Australia</option>
+                <option value="Offshore">Offshore</option>
+              </select>
             </div>
-            <p class="hours-caption">Active Fortnight: Monday 10 Nov – Sunday 23 Nov 2026</p>
           </div>
 
-          <div class="shift-form">
-            <div class="field-row">
-              <input type="text" id="shift-employer" class="field-input" placeholder="Employer (e.g. Campus Lab)" />
-              <input type="number" id="shift-hours" class="field-input" placeholder="Hours" min="1" max="24" />
-              <button class="btn btn-sm btn-primary" id="btn-add-shift">Log Shift</button>
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-condition-codes">Condition Codes (comma-separated)</label>
+              <input type="text" id="edit-condition-codes" class="field-input" placeholder="e.g. 8105, 8501" value="8105" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-visa-expiry">Visa Expiry Date</label>
+              <input type="date" id="edit-visa-expiry" class="field-input" value="2028-03-15" />
             </div>
           </div>
 
-          <div class="shift-list" id="shift-list">
-            <div class="shift-item">
-              <span>Campus Lab Assistant (10 Nov)</span>
-              <strong>14 hrs</strong>
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-course-status">Course Status</label>
+              <select id="edit-course-status" class="field-select">
+                <option value="in_session" selected>In Session (48h/fortnight limit applies)</option>
+                <option value="scheduled_break">Scheduled Break (Unlimited hours)</option>
+                <option value="not_commenced">Course Not Yet Commenced (Cannot work)</option>
+                <option value="completed">Course Completed / Awaiting Results</option>
+                <option value="research_postgraduate">Masters/Doctoral Research (Unlimited hours)</option>
+              </select>
             </div>
-            <div class="shift-item">
-              <span>Technical Support (14 Nov)</span>
-              <strong>12 hrs</strong>
+            <div class="field-group flex-1">
+              <label class="field-label">Applicant Status</label>
+              <div class="flex items-center gap-2 mt-2">
+                <label><input type="checkbox" id="edit-is-primary" checked /> Primary Applicant</label>
+              </div>
             </div>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-term-start">Semester Term Start</label>
+              <input type="date" id="edit-term-start" class="field-input" value="2026-07-20" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-term-end">Semester Term End</label>
+              <input type="date" id="edit-term-end" class="field-input" value="2026-11-28" />
+            </div>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-break-start">Scheduled Break Start</label>
+              <input type="date" id="edit-break-start" class="field-input" value="2026-11-29" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-break-end">Scheduled Break End</label>
+              <input type="date" id="edit-break-end" class="field-input" value="2027-02-15" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="edit-break-desc">Break Description</label>
+              <input type="text" id="edit-break-desc" class="field-input" value="Summer Vacation" />
+            </div>
+          </div>
+
+          <div class="field-row mb-2">
+            <label><input type="checkbox" id="edit-is-research-degree" /> Masters by Research or Doctoral Degree</label>
+            <label class="ml-3"><input type="checkbox" id="edit-mandatory-placement" /> Mandatory Course Vocational Placement</label>
+          </div>
+
+          <div class="field-group mb-2">
+            <label class="field-label" for="edit-condition-desc">Custom Condition Notes</label>
+            <textarea id="edit-condition-desc" class="field-textarea" rows="2" placeholder="Specific grant conditions or notes..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-sm btn-primary" id="btn-save-work-rights">Save Work Rights Profile</button>
+            <button class="btn btn-sm btn-outline" id="btn-cancel-edit-work-rights">Cancel</button>
+          </div>
+        </div>
+
+        <!-- VEVO Verification Panel (Toggleable) -->
+        <div class="card mb-3 hidden" id="vevo-verification-panel">
+          <div class="card-title mb-2">Record Authoritative VEVO Check</div>
+          <p class="text-xs text-muted mb-2">
+            Ark Abroad does not collect your passport or grant numbers. Please verify your visa conditions in the official Department of Home Affairs VEVO system in another browser window, then record the verification date and confirmed conditions below.
+          </p>
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="vevo-verify-date">Verification Date *</label>
+              <input type="date" id="vevo-verify-date" class="field-input" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="vevo-notes">VEVO Confirmation Notes</label>
+              <input type="text" id="vevo-notes" class="field-input" placeholder="e.g. Confirmed Condition 8105, 48h/fortnight" />
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="text-xs flex items-center gap-1">
+              <input type="checkbox" id="vevo-confirm-checked" />
+              I confirm I checked my active visa details and conditions directly in the official VEVO system.
+            </label>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-sm btn-primary" id="btn-confirm-vevo-verification">Confirm &amp; Record Verification</button>
+            <button class="btn btn-sm btn-outline" id="btn-cancel-vevo">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Student Fortnight Hours Tracker -->
+        <div class="card mb-3" id="hours-tracker-card">
+          <div class="card-header-flex mb-1">
+            <div class="card-title">Student Fortnight Hours Tracker (Condition 8105)</div>
+            <span class="badge badge-neutral" id="tracker-status-alert">Normal (&lt;75%)</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Fortnights strictly begin on Monday under Migration Regulations 1994. Both contiguous overlapping windows (Week N-1 to N and Week N to N+1) must not exceed 48 hours.
+          </p>
+
+          <div class="hours-progress-wrap mb-3">
+            <div class="hours-stats mb-1">
+              <span class="hours-num" id="tracker-hours">0 / 48 hrs</span>
+              <span class="hours-percent" id="tracker-percent">0% used</span>
+            </div>
+            <div class="progress-bar mb-1" style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+              <div class="progress-fill" id="tracker-progress-bar" style="width: 0%; height:100%; background:#2563eb; transition:width 0.3s;"></div>
+            </div>
+            <p class="hours-caption text-xs text-muted" id="tracker-fortnight-dates">Active Fortnight: Monday 10 Nov – Sunday 23 Nov 2026</p>
+          </div>
+
+          <!-- Overlapping Fortnight Window Comparison -->
+          <div class="p-2 mb-3 bg-slate-50 rounded" style="background:#f1f5f9; border-radius:6px; font-size:11px;">
+            <div class="font-bold mb-1">Contiguous Overlapping Fortnight Analysis:</div>
+            <div class="flex justify-between items-center mb-1">
+              <span id="tracker-window-a-label">Window A (Week N-1 to Week N):</span>
+              <strong id="tracker-window-a-hours">0.0 / 48 hrs</strong>
+            </div>
+            <div class="flex justify-between items-center">
+              <span id="tracker-window-b-label">Window B (Week N to Week N+1):</span>
+              <strong id="tracker-window-b-hours">0.0 / 48 hrs</strong>
+            </div>
+          </div>
+
+          <!-- Shift Logger Form -->
+          <div class="shift-form mb-3">
+            <div class="text-xs font-bold mb-1">Log Multi-Employer Shift:</div>
+            <div class="field-row mb-1">
+              <input type="text" id="shift-employer" class="field-input flex-2" placeholder="Employer (e.g. Atlassian, Campus Lab)" />
+              <input type="date" id="shift-date" class="field-input flex-1" />
+            </div>
+            <div class="field-row mb-1">
+              <input type="time" id="shift-start-time" class="field-input flex-1" placeholder="Start (e.g. 09:00)" />
+              <input type="time" id="shift-end-time" class="field-input flex-1" placeholder="End (e.g. 17:00)" />
+              <input type="number" id="shift-break-mins" class="field-input flex-1" placeholder="Break (mins)" min="0" max="240" value="0" />
+              <input type="number" id="shift-hours" class="field-input flex-1" placeholder="Net Hours" min="0.5" max="24" step="0.5" />
+            </div>
+            <button class="btn btn-sm btn-primary w-full" id="btn-add-shift">Log Shift</button>
+          </div>
+
+          <!-- Multi-Employer Shift List -->
+          <div class="shift-list-wrap">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-bold">Recorded Shifts (Active Cycle):</span>
+              <button class="btn btn-xs btn-outline" id="btn-clear-shifts">Clear All Shifts</button>
+            </div>
+            <div class="shift-list" id="shift-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Fair Work Internship Ad Review Card -->
+        <div class="card mb-3" id="internship-analyzer-card">
+          <div class="card-header-flex mb-1">
+            <div class="card-title">Fair Work Internship &amp; Job Evaluation</div>
+            <span class="badge badge-info">Fair Work Act s.12</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Under the Fair Work Act 2009, unpaid work is lawful only if it is a genuine vocational placement required as part of an authorized Australian course, or where no employment relationship exists. Ark Abroad never declares an arrangement legal or illegal.
+          </p>
+
+          <div class="field-group mb-2">
+            <textarea id="internship-ad-text" class="field-textarea" rows="3" placeholder="Paste internship or job ad text to review remuneration, stated hours, vocational placement criteria, and missing terms..."></textarea>
+          </div>
+
+          <button class="btn btn-sm btn-primary mb-2" id="btn-analyze-internship">Review Internship with Fair Work Criteria</button>
+
+          <!-- Internship Review Results -->
+          <div class="card mb-2 hidden" id="internship-results" style="background:#f8fafc; border:1px solid #cbd5e1;">
+            <div class="flex justify-between items-center mb-2">
+              <strong>Evaluation Summary</strong>
+              <div class="flex gap-1">
+                <span class="badge badge-neutral" id="internship-pay-status">Remuneration: Unknown</span>
+                <span class="badge badge-neutral" id="internship-hours-status">Hours: Unknown</span>
+              </div>
+            </div>
+            <div class="text-xs mb-2" id="internship-vocational-eval">
+              <!-- Evaluation criteria -->
+            </div>
+            <div class="text-xs mb-2">
+              <strong>Red Flags &amp; Missing Terms:</strong>
+              <ul class="text-xs list-disc pl-4" id="internship-red-flags">
+                <!-- Red flags list -->
+              </ul>
+            </div>
+            <div class="text-xs mb-2">
+              <strong>Relevant Provisions:</strong>
+              <div id="internship-provisions" class="text-xs text-muted">Fair Work Act 2009 s.12, National Employment Standards.</div>
+            </div>
+            <div class="alert alert-legal text-xs" id="internship-disclaimer">
+              Ark Abroad provides workflow information and does not declare an arrangement legal or illegal. For binding determinations, visit the <a href="https://www.fairwork.gov.au/starting-employment/unpaid-work" target="_blank" rel="noreferrer">Fair Work Ombudsman</a>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Australian Visa Pathway Explorer -->
+        <div class="card mb-3" id="pathway-explorer-card">
+          <div class="card-header-flex mb-1">
+            <div class="card-title">Australian Visa Pathway Reference</div>
+            <span class="badge badge-neutral">Official Criteria</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Official visa subclass requirements from the Department of Home Affairs. Not an eligibility assessment.
+          </p>
+
+          <div class="pipeline-filters mb-2" style="overflow-x:auto; display:flex; gap:4px;">
+            <button class="filter-chip active" id="btn-pathway-500" data-subclass="500">500 Student</button>
+            <button class="filter-chip" id="btn-pathway-485" data-subclass="485">485 Graduate</button>
+            <button class="filter-chip" id="btn-pathway-482" data-subclass="482">482 Skills in Demand</button>
+            <button class="filter-chip" id="btn-pathway-186" data-subclass="186">186 Employer Nom</button>
+            <button class="filter-chip" id="btn-pathway-189" data-subclass="189">189 Skilled Indep</button>
+            <button class="filter-chip" id="btn-pathway-190" data-subclass="190">190 Nominated</button>
+            <button class="filter-chip" id="btn-pathway-491" data-subclass="491">491 Regional</button>
+          </div>
+
+          <div class="p-2 bg-slate-50 rounded" id="pathway-details-card" style="background:#f8fafc; border-radius:6px; font-size:11px; line-height:1.5;">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Deterministic Sourced Visa Q&A -->
+        <div class="card mb-3" id="visa-qa-card">
+          <div class="card-header-flex mb-1">
+            <div class="card-title">Official Source Visa &amp; Work-Rights Q&amp;A</div>
+            <span class="badge badge-neutral">Deterministic Rules</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Ask targeted questions answered strictly from versioned official instruments (Home Affairs, Migration Regulations 1994, Fair Work Act 2009).
+          </p>
+
+          <div class="flex flex-wrap gap-1 mb-2">
+            <button class="filter-chip text-xs" id="btn-q-before-course">Work before course starts?</button>
+            <button class="filter-chip text-xs" id="btn-q-scheduled-breaks">Unlimited hours in breaks?</button>
+            <button class="filter-chip text-xs" id="btn-q-unpaid-internships">Do internships count to 48h?</button>
+            <button class="filter-chip text-xs" id="btn-q-primary-secondary">Primary vs Secondary rights?</button>
+          </div>
+
+          <div class="field-row mb-2">
+            <input type="text" id="visa-query-input" class="field-input flex-1" placeholder="Type a work rights or visa question..." />
+            <button class="btn btn-sm btn-primary" id="btn-ask-visa-rule">Ask Rule</button>
+          </div>
+
+          <!-- Q&A Answer Display -->
+          <div class="card mb-2 hidden" id="visa-query-result" style="background:#f8fafc; border:1px solid #cbd5e1;">
+            <div class="font-bold text-xs mb-1" id="visa-query-topic">Rule Explanation</div>
+            <p class="text-xs mb-2" id="visa-query-answer"></p>
+            <div class="p-2 bg-amber-50 rounded text-xs mb-2" id="visa-query-blocker-wrap" style="background:#fffbeb; border:1px solid #fef3c7;">
+              <strong>Clarifying Factor / Blocker Question:</strong>
+              <div id="visa-query-blocker"></div>
+            </div>
+            <div class="text-xs text-muted" id="visa-query-source"></div>
+          </div>
+
+          <div class="flex justify-between items-center mt-2">
+            <button class="btn btn-xs btn-outline" id="btn-view-official-sources">View Official Sources Registry (10)</button>
+          </div>
+        </div>
+
+        <!-- Official Sources Registry Modal / Panel -->
+        <div class="card mb-3 hidden" id="official-sources-panel">
+          <div class="card-header-flex mb-2">
+            <div class="card-title">Versioned Official Sources Registry (SHA-256 Checksums)</div>
+            <button class="btn btn-xs btn-outline" id="btn-close-official-sources">Close</button>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            All rule evaluations are pegged to official instruments and verified checksums.
+          </p>
+          <div class="text-xs" id="official-sources-list">
+            <!-- Populated via JS -->
           </div>
         </div>
       </section>

@@ -266,9 +266,26 @@ const ApiClient = (() => {
     });
   }
 
-  // Work Rights
+  // Work Rights & Visa Intelligence (Phase 5)
   async function getWorkRights() {
     return request('/work-rights/profile');
+  }
+
+  async function updateWorkRights(data) {
+    return request('/work-rights/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(data)
+    });
+  }
+
+  async function verifyVevo() {
+    return request('/work-rights/profile/verify-vevo', {
+      method: 'POST'
+    });
+  }
+
+  async function listWorkShifts() {
+    return request('/work-rights/shifts');
   }
 
   async function logWorkShift(shift) {
@@ -276,6 +293,48 @@ const ApiClient = (() => {
       method: 'POST',
       body: JSON.stringify(shift)
     });
+  }
+
+  async function deleteWorkShift(shiftId) {
+    return request(`/work-rights/shifts/${shiftId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  async function getFortnightCalculation(dateStr = null) {
+    const q = dateStr ? `?date=${encodeURIComponent(dateStr)}` : '';
+    return request(`/work-rights/calculator${q}`);
+  }
+
+  async function reviewInternship(rawText) {
+    return request('/work-rights/internship/review', {
+      method: 'POST',
+      body: JSON.stringify({ raw_text: rawText })
+    });
+  }
+
+  async function listPathways() {
+    return request('/visa/pathways');
+  }
+
+  async function getPathway(subclass) {
+    return request(`/visa/pathways/${subclass}`);
+  }
+
+  async function queryVisaRules(question, subclass = '500', conditionCode = '8105') {
+    return request('/visa/query', {
+      method: 'POST',
+      body: JSON.stringify({ question, subclass, condition_code: conditionCode })
+    });
+  }
+
+  async function listSources(subclass = null) {
+    const q = subclass ? `?subclass=${encodeURIComponent(subclass)}` : '';
+    return request(`/sources${q}`);
+  }
+
+  async function getSource(sourceId) {
+    return request(`/sources/${sourceId}`);
   }
 
   // Contacts & Outreach
@@ -350,7 +409,18 @@ const ApiClient = (() => {
     deleteJob,
     researchCompany,
     getWorkRights,
+    updateWorkRights,
+    verifyVevo,
+    listWorkShifts,
     logWorkShift,
+    deleteWorkShift,
+    getFortnightCalculation,
+    reviewInternship,
+    listPathways,
+    getPathway,
+    queryVisaRules,
+    listSources,
+    getSource,
     listContacts,
     createContact,
     updateContactStage,

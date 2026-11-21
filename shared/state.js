@@ -174,16 +174,23 @@ const ClientStateRepository = (() => {
     conditionDescription: 'Work limitation: max 48 hours per fortnight while course is in session. Unlimited hours during official scheduled breaks.',
     verificationState: 'unverified', // 'verified' | 'unverified' | 'needs_review'
     verifiedDate: null,
+    currentLocation: 'Onshore Australia',
+    courseStatus: 'in_session', // 'in_session' | 'scheduled_break' | 'not_commenced' | 'completed' | 'research_postgraduate'
+    isResearchDegree: false,
+    mandatoryPlacement: false,
     officialSourceUrl: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500',
     courseInSession: true,
     termDates: {
       start: '2026-07-20',
       end: '2026-11-28'
     },
+    scheduledBreaks: [
+      { start: '2026-11-29', end: '2027-02-15', description: 'Summer break' }
+    ],
     workHoursLimitFortnight: 48,
     shifts: [
-      { id: 'shift-1', employer: 'Campus Lab Assistant', date: '2026-11-10', hours: 14 },
-      { id: 'shift-2', employer: 'Technical Support', date: '2026-11-14', hours: 12 }
+      { id: 'shift-1', employer: 'Campus Lab Assistant', date: '2026-11-10', startTime: '09:00', endTime: '16:00', unpaidBreakMinutes: 60, hours: 6.0 },
+      { id: 'shift-2', employer: 'Technical Support', date: '2026-11-14', startTime: '10:00', endTime: '18:00', unpaidBreakMinutes: 60, hours: 7.0 }
     ]
   };
 
@@ -361,6 +368,37 @@ const ClientStateRepository = (() => {
     return workRights;
   }
 
+  async function addWorkShift(shift) {
+    const wr = await getWorkRights();
+    wr.shifts = wr.shifts || [];
+    wr.shifts.push(shift);
+    await saveWorkRights(wr);
+    return wr;
+  }
+
+  async function deleteWorkShift(shiftId) {
+    const wr = await getWorkRights();
+    wr.shifts = (wr.shifts || []).filter(s => s.id !== shiftId);
+    await saveWorkRights(wr);
+    return wr;
+  }
+
+  async function clearWorkShifts() {
+    const wr = await getWorkRights();
+    wr.shifts = [];
+    await saveWorkRights(wr);
+    return wr;
+  }
+
+  async function recordVevoVerification(verificationDate, notes) {
+    const wr = await getWorkRights();
+    wr.verificationState = 'verified';
+    wr.verifiedDate = verificationDate || new Date().toISOString().split('T')[0];
+    if (notes) wr.verificationNotes = notes;
+    await saveWorkRights(wr);
+    return wr;
+  }
+
   async function getDraft(contextKey) {
     const data = await storageGet([STORAGE_KEYS.DRAFTS]);
     const drafts = data[STORAGE_KEYS.DRAFTS] || {};
@@ -475,6 +513,10 @@ const ClientStateRepository = (() => {
     computeCompleteness,
     getWorkRights,
     saveWorkRights,
+    addWorkShift,
+    deleteWorkShift,
+    clearWorkShifts,
+    recordVevoVerification,
     getDraft,
     saveDraft,
     clearDraft,

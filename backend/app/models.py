@@ -1,4 +1,5 @@
 import uuid
+from typing import Optional, List, Dict, Any
 from datetime import datetime, timezone
 from sqlalchemy import (
     Column, String, Text, Boolean, Integer, Float, ForeignKey, DateTime, Date, JSON
@@ -162,28 +163,87 @@ class WorkRightsProfile(Base):
     primary_applicant = Column(Boolean, default=True)
     condition_codes = Column(JSON, default=lambda: ["8105"])
     expiry_date = Column(Date, nullable=True)
+    current_location = Column(String(50), default="onshore")
+    course_status = Column(String(50), default="in_session")
+    term_start_date = Column(Date, nullable=True)
+    term_end_date = Column(Date, nullable=True)
+    scheduled_breaks = Column(JSON, default=list)
+    verification_date = Column(Date, nullable=True)
     verified_at = Column(DateTime(timezone=True), nullable=True)
     verification_state = Column(String(50), default="unverified")
     course_in_session = Column(Boolean, default=True)
-    term_start_date = Column(Date, nullable=True)
-    term_end_date = Column(Date, nullable=True)
     fortnight_hour_limit = Column(Integer, default=48)
+    is_research_degree = Column(Boolean, default=False)
+    mandatory_placement = Column(Boolean, default=False)
     encrypted_notes = Column(Text, nullable=True)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     user = relationship("User", back_populates="work_rights")
+
+    @property
+    def verification_status(self) -> str:
+        return self.verification_state or "unverified"
+
+    @property
+    def verification_notes(self) -> Optional[str]:
+        return self.encrypted_notes
 
 class WorkShift(Base):
     __tablename__ = "work_shifts"
     id = Column(String(36), primary_key=True, default=gen_uuid)
     user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     employer_label = Column(String(255), nullable=False)
+
+    @property
+    def employer(self) -> str:
+        return self.employer_label
     shift_date = Column(Date, nullable=False)
+    start_time = Column(String(20), nullable=True)
+    end_time = Column(String(20), nullable=True)
+    unpaid_break_minutes = Column(Integer, default=0)
     hours = Column(Float, nullable=False)
     timezone = Column(String(100), default="Australia/Sydney")
     created_at = Column(DateTime(timezone=True), default=utc_now)
 
     user = relationship("User", back_populates="shifts")
+
+class Source(Base):
+    __tablename__ = "sources"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    canonical_url = Column(Text, unique=True, nullable=False)
+    publisher = Column(String(255), nullable=False)
+    source_type = Column(String(100), nullable=False)
+    jurisdiction = Column(String(100), default="Commonwealth")
+    subclass_or_condition = Column(String(100), nullable=True)
+    published_at = Column(DateTime(timezone=True), nullable=True)
+    effective_from = Column(Date, nullable=True)
+    effective_to = Column(Date, nullable=True)
+    retrieved_at = Column(DateTime(timezone=True), default=utc_now)
+    content_hash = Column(String(64), nullable=False)
+    raw_snapshot = Column(Text, nullable=True)
+    exact_passage = Column(Text, nullable=True)
+    review_status = Column(String(50), default="approved")
+    supersedes_version = Column(String(36), nullable=True)
+    access_scope = Column(String(50), default="public")
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    rules = relationship("VisaRule", back_populates="source", cascade="all, delete-orphan")
+
+class VisaRule(Base):
+    __tablename__ = "visa_rules"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    source_id = Column(String(36), ForeignKey("sources.id", ondelete="CASCADE"), nullable=False)
+    rule_code = Column(String(50), nullable=False, index=True)
+    subclass = Column(String(50), nullable=False, index=True)
+    stream = Column(String(100), nullable=True)
+    summary = Column(Text, nullable=False)
+    verbatim_text = Column(Text, nullable=False)
+    effective_from = Column(Date, nullable=True)
+    effective_to = Column(Date, nullable=True)
+    review_status = Column(String(50), default="approved")
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    source = relationship("Source", back_populates="rules")
 
 class Company(Base):
     __tablename__ = "companies"
