@@ -216,7 +216,14 @@ const ApiClient = (() => {
     });
   }
 
-  // Jobs
+  // Jobs & Opportunities (Phase 4)
+  async function parseJob(rawText, sourceUrl = null) {
+    return request('/jobs/parse', {
+      method: 'POST',
+      body: JSON.stringify({ raw_text: rawText, source_url: sourceUrl })
+    });
+  }
+
   async function captureJob(job) {
     return request('/jobs/capture', {
       method: 'POST',
@@ -224,9 +231,38 @@ const ApiClient = (() => {
     });
   }
 
-  async function analyseJob(jobId) {
-    return request(`/jobs/${jobId}/analyse`, {
+  async function listJobs(status = null) {
+    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+    return request(`/jobs${query}`);
+  }
+
+  async function getJob(jobId) {
+    return request(`/jobs/${jobId}`);
+  }
+
+  async function matchJob(jobId) {
+    return request(`/jobs/${jobId}/match`, {
       method: 'POST'
+    });
+  }
+
+  async function updateJobStatus(jobId, status) {
+    return request(`/jobs/${jobId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
+  }
+
+  async function deleteJob(jobId) {
+    return request(`/jobs/${jobId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  async function researchCompany(domain, targetRole = 'Backend Engineer') {
+    return request('/companies/research', {
+      method: 'POST',
+      body: JSON.stringify({ domain, target_role: targetRole })
     });
   }
 
@@ -305,8 +341,14 @@ const ApiClient = (() => {
     deleteSkillEvidence,
     listGoals,
     createGoal,
+    parseJob,
     captureJob,
-    analyseJob,
+    listJobs,
+    getJob,
+    matchJob,
+    updateJobStatus,
+    deleteJob,
+    researchCompany,
     getWorkRights,
     logWorkShift,
     listContacts,

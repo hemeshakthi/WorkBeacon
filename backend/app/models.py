@@ -185,31 +185,65 @@ class WorkShift(Base):
 
     user = relationship("User", back_populates="shifts")
 
+class Company(Base):
+    __tablename__ = "companies"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    domain = Column(String(255), unique=True, nullable=False, index=True)
+    name = Column(String(255), nullable=False)
+    industry = Column(String(255), nullable=True)
+    locations = Column(JSON, default=list)
+    overview = Column(JSON, default=dict)
+    engineering_signals = Column(JSON, default=list)
+    hiring_signals = Column(JSON, default=list)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    jobs = relationship("Job", back_populates="company")
+    contacts = relationship("Contact", back_populates="company_entity")
+
 class Job(Base):
     __tablename__ = "jobs"
     id = Column(String(36), primary_key=True, default=gen_uuid)
     user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    company_id = Column(String(36), ForeignKey("companies.id", ondelete="SET NULL"), nullable=True, index=True)
     title = Column(String(255), nullable=False)
     company_name = Column(String(255), nullable=True)
     raw_text = Column(Text, nullable=True)
     parsed_requirements = Column(JSON, default=list)
+    parsed_data = Column(JSON, default=dict)
+    source_spans = Column(JSON, default=list)
+    profile_version_used = Column(Integer, nullable=True)
     sponsorship_statement = Column(String(100), default="not_stated")
     location = Column(JSON, default=dict)
     work_arrangement = Column(String(50), default="hybrid")
+    employment_type = Column(String(50), nullable=True)
+    salary = Column(JSON, nullable=True)
+    posted_date = Column(String(50), nullable=True)
+    closing_date = Column(String(50), nullable=True)
+    confidence = Column(Float, default=1.0)
     status = Column(String(50), default="saved")
     source_url = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     user = relationship("User", back_populates="jobs")
+    company = relationship("Company", back_populates="jobs")
 
 class Contact(Base):
     __tablename__ = "contacts"
     id = Column(String(36), primary_key=True, default=gen_uuid)
     user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    company_id = Column(String(36), ForeignKey("companies.id", ondelete="SET NULL"), nullable=True, index=True)
     name = Column(String(255), nullable=False)
     role = Column(String(255), nullable=True)
     company = Column(String(255), nullable=True)
+    location = Column(String(255), nullable=True)
+    context_excerpt = Column(Text, nullable=True)
+    public_work_url = Column(Text, nullable=True)
+    why_contacting = Column(Text, nullable=True)
     profile_url = Column(Text, nullable=True)
+    source_url = Column(Text, nullable=True)
+    provenance = Column(String(50), default="user_supplied")
     stage = Column(String(50), default="Researched")
     do_not_contact = Column(Boolean, default=False)
     notes = Column(Text, nullable=True)
@@ -217,6 +251,7 @@ class Contact(Base):
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     user = relationship("User", back_populates="contacts")
+    company_entity = relationship("Company", back_populates="contacts")
 
 class OutreachRecord(Base):
     __tablename__ = "outreach_records"

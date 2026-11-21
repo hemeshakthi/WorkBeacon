@@ -88,7 +88,7 @@
         <div class="quick-actions-bar">
           <div class="quick-actions-title">Quick Actions</div>
           <div class="quick-actions-grid">
-            <button class="btn btn-sm btn-secondary" id="btn-quick-capture-job" disabled title="Available in Phase 4: LinkedIn Context Capture">+ Save Active Job</button>
+            <button class="btn btn-sm btn-secondary" id="btn-quick-capture-job">+ Save Active Job</button>
             <button class="btn btn-sm btn-secondary" id="btn-quick-add-contact">+ Add Contact</button>
             <button class="btn btn-sm btn-secondary" id="btn-quick-draft">+ New Outreach</button>
           </div>
@@ -243,43 +243,182 @@
       <section class="view-panel" id="view-jobs" aria-labelledby="jobs-heading">
         <div class="view-header">
           <h2 class="view-title" id="jobs-heading">Jobs &amp; Opportunities</h2>
-          <p class="view-desc">Capture job descriptions, evaluate technical requirements, and detect sponsorship wording.</p>
+          <p class="view-desc">Capture job listings safely via activeTab or paste, run multi-dimensional candidate matching, and evaluate sponsorship.</p>
         </div>
 
+        <!-- Job Capture Card -->
         <div class="card mb-3">
-          <div class="card-title mb-2">Capture or Paste Job Listing</div>
-          <div class="form-group">
-            <label class="field-label" for="job-url-input">Job URL</label>
-            <input type="url" id="job-url-input" class="field-input" placeholder="https://careers.company.com/job/..." />
+          <div class="card-header-flex mb-2">
+            <div class="card-title">Capture or Paste Opportunity</div>
+            <div class="action-row">
+              <button class="btn btn-xs btn-outline" id="btn-capture-from-tab">Use This Tab</button>
+              <button class="btn btn-xs btn-outline" id="btn-paste-job-desc">Paste Job Description</button>
+            </div>
           </div>
-          <div class="form-group">
-            <label class="field-label" for="job-desc-input">Job Description / Requirements Text</label>
-            <textarea id="job-desc-input" class="field-textarea" rows="4" placeholder="Paste full job advertisement text here..."></textarea>
+
+          <!-- Active Tab Preview Banner -->
+          <div class="alert alert-info hidden mb-2" id="job-tab-preview">
+            <div class="alert-icon">🌐</div>
+            <div class="flex-1">
+              <strong id="job-tab-preview-title">Tab Title</strong>
+              <div class="text-xs text-muted" id="job-tab-preview-url">https://...</div>
+              <div class="text-xs text-warning mt-1" id="job-tab-preview-notice"></div>
+            </div>
           </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="job-title-input">Role Title *</label>
+              <input type="text" id="job-title-input" class="field-input" placeholder="e.g. Backend Platform Engineer" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="job-company-input">Employer / Company *</label>
+              <input type="text" id="job-company-input" class="field-input" placeholder="e.g. Canva / Atlassian" />
+            </div>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="job-url-input">Job URL</label>
+              <input type="url" id="job-url-input" class="field-input" placeholder="https://careers.company.com/job/..." />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="job-work-arrangement">Work Arrangement</label>
+              <select id="job-work-arrangement" class="field-select">
+                <option value="hybrid" selected>Hybrid</option>
+                <option value="remote">Remote</option>
+                <option value="on-site">On-site</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="job-desc-input">Job Description / Requirements Text *</label>
+            <textarea id="job-desc-input" class="field-textarea" rows="4" placeholder="Paste full job advertisement text here for grounded requirement extraction..."></textarea>
+          </div>
+
           <div class="action-row">
-            <button class="btn btn-primary" id="btn-analyse-job">Analyse Job Requirements</button>
-            <button class="btn btn-outline" id="btn-capture-from-tab" disabled title="Available in Phase 4: LinkedIn Context Capture">Capture Active Tab</button>
+            <button class="btn btn-sm btn-primary" id="btn-save-this-job">Save This Job</button>
+            <button class="btn btn-sm btn-outline" id="btn-analyse-job">Analyse Job</button>
+            <button class="btn btn-sm btn-outline" id="btn-preview-job-data">Preview Data Sent</button>
+            <button class="btn btn-sm btn-ghost" id="btn-clear-job-form">Clear</button>
+            <button class="btn btn-sm btn-ghost" id="btn-refresh-jobs">Refresh Listing</button>
+          </div>
+
+          <!-- Preview Data Sent Container -->
+          <div class="preview-box hidden mt-3" id="job-data-preview-box">
+            <div class="preview-header">
+              <span class="preview-title">Payload to Backend / AI Parser (Transparent)</span>
+              <button class="btn btn-xs btn-ghost" id="btn-close-job-preview">Close</button>
+            </div>
+            <pre class="preview-json" id="job-data-preview-json"></pre>
           </div>
         </div>
 
-        <div class="card hidden" id="job-analysis-card">
-          <div class="card-badge" id="job-match-badge">Technical Fit: Strong Evidence</div>
-          <h3 class="card-title" id="job-analysis-title">Backend Platform Engineer</h3>
-          <p class="job-meta" id="job-analysis-meta">Melbourne, VIC · Hybrid · Full-time</p>
-          <div class="sponsorship-flag" id="job-sponsorship-flag">
-            <span class="flag-label">Sponsorship Statement:</span>
-            <span class="flag-value" id="job-sponsorship-text">Not stated in advertisement (requires inquiry)</span>
+        <!-- Detailed Job Analysis Card -->
+        <div class="card mb-3 hidden" id="job-analysis-card">
+          <div class="card-header-flex mb-2">
+            <div>
+              <div class="card-badge" id="job-match-badge">Technical Fit: Evaluating...</div>
+              <h3 class="card-title" id="job-analysis-title">Job Title</h3>
+              <p class="job-meta" id="job-analysis-meta">Location · Arrangement · Type</p>
+            </div>
           </div>
-          <div class="requirements-box">
-            <div class="req-title">Mandatory Requirements vs Candidate Evidence:</div>
-            <ul class="req-list" id="job-req-list">
-              <li><span class="req-status match">✓</span> <strong>Python &amp; REST APIs:</strong> Evidenced in TraceGuard OS &amp; N-ERGY intern workflows</li>
-              <li><span class="req-status match">✓</span> <strong>PostgreSQL / Relational Modeling:</strong> Evidenced in TraceGuard OS schema</li>
-              <li><span class="req-status partial">~</span> <strong>Distributed Messaging (Kafka):</strong> Evidenced in LedgerMesh settlement engine</li>
-              <li><span class="req-status gap">!</span> <strong>Australian Work Rights:</strong> Stated as required; check visa conditions below</li>
-            </ul>
+
+          <!-- Analysis Tab Navigation Buttons -->
+          <div class="pipeline-filters mb-2">
+            <button class="filter-chip active" id="btn-tab-requirements">Requirements</button>
+            <button class="filter-chip" id="btn-tab-match">Candidate Match</button>
+            <button class="filter-chip" id="btn-tab-work-rights">Work Rights</button>
+            <button class="filter-chip" id="btn-tab-company">Company</button>
           </div>
-          <button class="btn btn-sm btn-primary mt-2" id="btn-job-draft-outreach">Draft Outreach for This Role</button>
+
+          <!-- Tab 1: Requirements -->
+          <div class="tab-panel" id="tab-panel-requirements">
+            <div class="requirements-box">
+              <div class="req-title">Extracted Job Requirements &amp; Technologies:</div>
+              <ul class="req-list" id="job-req-list">
+                <!-- Populated dynamically -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- Tab 2: Candidate Match (7 Dimensions) -->
+          <div class="tab-panel hidden" id="tab-panel-match">
+            <div class="requirements-box">
+              <div class="req-title">Multi-Dimensional Fit Evaluation:</div>
+              <div class="dimensions-grid" id="job-dimensions-list">
+                <!-- Populated dynamically with 7 dimensions -->
+              </div>
+              <div class="mt-2">
+                <div class="req-title">Candidate Evidence Projects Matched:</div>
+                <div id="job-matched-projects-list">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Work Rights Compatibility -->
+          <div class="tab-panel hidden" id="tab-panel-work-rights">
+            <div class="card p-2 mb-2">
+              <div class="sponsorship-flag mb-2" id="job-sponsorship-flag">
+                <span class="flag-label">Sponsorship Statement:</span>
+                <span class="flag-value" id="job-sponsorship-text">Not stated</span>
+              </div>
+              <div class="text-sm mb-2" id="job-work-rights-detail">
+                Evaluating work rights against candidate profile...
+              </div>
+              <div class="alert alert-legal text-xs" id="job-work-rights-disclaimer">
+                Job ad work-rights wording is general information, not a personalised legal verdict.
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Company Signals -->
+          <div class="tab-panel hidden" id="tab-panel-company">
+            <div class="card p-2">
+              <h4 class="font-bold mb-1" id="job-company-signal-title">Target Employer</h4>
+              <p class="text-xs text-muted mb-2" id="job-company-signal-domain">Domain: company.com.au</p>
+              <div id="job-company-signals-content">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Job Status and Management Operations -->
+          <div class="action-row mt-3 pt-2 border-t">
+            <div class="flex items-center gap-1">
+              <label for="select-job-status" class="text-xs text-muted">Status:</label>
+              <select id="select-job-status" class="field-select text-xs">
+                <option value="saved">Saved</option>
+                <option value="reviewing">Reviewing</option>
+                <option value="preparing">Preparing</option>
+                <option value="applied_user_confirmed">Applied (Confirmed)</option>
+                <option value="interview">Interview</option>
+                <option value="closed">Closed</option>
+                <option value="rejected">Rejected</option>
+                <option value="withdrawn">Withdrawn</option>
+                <option value="archived">Archived</option>
+              </select>
+              <button class="btn btn-xs btn-outline" id="btn-change-status">Change Status</button>
+            </div>
+            <button class="btn btn-xs btn-outline" id="btn-compare-jobs">Compare</button>
+            <button class="btn btn-xs btn-ghost text-warning" id="btn-archive-job">Archive</button>
+            <button class="btn btn-xs btn-ghost text-danger" id="btn-delete-job">Delete</button>
+            <button class="btn btn-xs btn-primary" id="btn-job-draft-outreach">Draft Outreach</button>
+          </div>
+        </div>
+
+        <!-- Saved Opportunities List -->
+        <div class="card">
+          <div class="card-header-flex mb-2">
+            <div class="card-title">Saved Opportunities</div>
+            <span class="badge" id="saved-jobs-count">0 Saved</span>
+          </div>
+          <div id="saved-jobs-list" class="space-y-2">
+            <!-- Populated from state / API -->
+          </div>
         </div>
       </section>
 
@@ -361,21 +500,110 @@
 
         <div class="action-row mb-3">
           <button class="btn btn-sm btn-outline" id="btn-show-add-contact">+ Add Contact Manually</button>
-          <button class="btn btn-sm btn-outline" id="btn-capture-contact-tab" disabled title="Available in Phase 4: LinkedIn Context Capture">Capture Active Profile</button>
+          <button class="btn btn-sm btn-outline" id="btn-capture-contact-tab">Use This Tab</button>
         </div>
 
-        <div class="card mb-3 hidden" id="add-contact-panel">
-          <div class="card-title mb-2">Add New Contact</div>
-          <div class="form-group">
-            <input type="text" id="contact-name" class="field-input mb-2" placeholder="Full Name" />
-            <input type="text" id="contact-role" class="field-input mb-2" placeholder="Title / Role (e.g. Engineering Lead)" />
-            <input type="text" id="contact-company" class="field-input mb-2" placeholder="Company (e.g. Atlassian)" />
-            <input type="url" id="contact-url" class="field-input mb-2" placeholder="Profile URL" />
-            <textarea id="contact-notes" class="field-textarea" rows="2" placeholder="Relationship context or shared technical topic..."></textarea>
+        <!-- Active Tab Reference Preview Banner -->
+        <div class="alert alert-info hidden mb-3" id="contact-tab-preview">
+          <div class="alert-icon">🌐</div>
+          <div class="flex-1">
+            <strong id="contact-tab-preview-title">Tab Title</strong>
+            <div class="text-xs text-muted" id="contact-tab-preview-url">https://...</div>
+            <div class="text-xs text-warning mt-1" id="contact-tab-preview-notice"></div>
           </div>
+        </div>
+
+        <!-- Manual Recipient Form Panel (Phase 4) -->
+        <div class="card mb-3 hidden" id="add-contact-panel">
+          <div class="card-header-flex mb-2">
+            <div class="card-title">Manual Recipient &amp; Context Form</div>
+            <span class="badge" id="contact-provenance-badge">Provenance: user_supplied</span>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-name">Full Name *</label>
+              <input type="text" id="contact-name" class="field-input" placeholder="e.g. Sarah Chen" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-role">Current Role *</label>
+              <input type="text" id="contact-role" class="field-input" placeholder="e.g. Engineering Lead" />
+            </div>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-company">Company *</label>
+              <input type="text" id="contact-company" class="field-input" placeholder="e.g. Atlassian" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-location">Location (Optional)</label>
+              <input type="text" id="contact-location" class="field-input" placeholder="e.g. Sydney, NSW" />
+            </div>
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="contact-context-excerpt">Professional Context Excerpt (User-Selected)</label>
+            <textarea id="contact-context-excerpt" class="field-textarea" rows="2" placeholder="Paste user-selected public work, recent post excerpt, or talk topic..."></textarea>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-public-work-url">Public Work URL</label>
+              <input type="url" id="contact-public-work-url" class="field-input" placeholder="https://github.com/... or blog link" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-stage">Relationship Stage</label>
+              <select id="contact-stage" class="field-select">
+                <option value="Researched" selected>Researched</option>
+                <option value="Drafted">Drafted</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Conversation">Conversation</option>
+                <option value="Referral">Referral</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="contact-why-contacting">Why Contacting (Purpose)</label>
+            <input type="text" id="contact-why-contacting" class="field-input" placeholder="e.g. Mutual focus on distributed consensus & Kafka idempotency" />
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="contact-url">Source URL</label>
+            <input type="url" id="contact-url" class="field-input" placeholder="https://linkedin.com/in/... or directory URL" />
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="field-label" for="contact-notes">Notes &amp; Observations</label>
+            <textarea id="contact-notes" class="field-textarea" rows="2" placeholder="Additional notes..."></textarea>
+          </div>
+
           <div class="action-row">
-            <button class="btn btn-sm btn-primary" id="btn-save-contact">Save Contact</button>
+            <button class="btn btn-sm btn-primary" id="btn-save-contact">Save Contact Context</button>
+            <button class="btn btn-sm btn-outline" id="btn-preview-contact-data">Preview Data Sent</button>
+            <button class="btn btn-sm btn-outline" id="btn-research-contact-company">Research from Public Sources</button>
+            <button class="btn btn-sm btn-ghost" id="btn-clear-contact">Clear</button>
             <button class="btn btn-sm btn-ghost" id="btn-cancel-contact">Cancel</button>
+          </div>
+
+          <!-- Preview Data Sent Container -->
+          <div class="preview-box hidden mt-3" id="contact-data-preview-box">
+            <div class="preview-header">
+              <span class="preview-title">Contact Payload to Backend / AI Copilot (Transparent)</span>
+              <button class="btn btn-xs btn-ghost" id="btn-close-contact-preview">Close</button>
+            </div>
+            <pre class="preview-json" id="contact-data-preview-json"></pre>
+          </div>
+
+          <!-- Public Research Signals Container -->
+          <div class="card p-2 hidden mt-3" id="contact-research-box">
+            <div class="card-header-flex mb-1">
+              <strong class="text-xs" id="contact-research-title">Public Company Research</strong>
+              <button class="btn btn-xs btn-ghost" id="btn-close-contact-research">Close</button>
+            </div>
+            <div class="text-xs space-y-1" id="contact-research-content"></div>
           </div>
         </div>
 

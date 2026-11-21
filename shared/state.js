@@ -444,6 +444,24 @@ const ClientStateRepository = (() => {
     return jobs;
   }
 
+  async function updateJobStatus(jobId, status) {
+    const jobs = await getJobs();
+    const job = jobs.find(j => j.id === jobId);
+    if (job) {
+      job.status = status;
+      job.updatedAt = new Date().toISOString();
+      await storageSet({ [STORAGE_KEYS.JOBS]: jobs });
+    }
+    return jobs;
+  }
+
+  async function deleteJob(jobId) {
+    let jobs = await getJobs();
+    jobs = jobs.filter(j => j.id !== jobId);
+    await storageSet({ [STORAGE_KEYS.JOBS]: jobs });
+    return jobs;
+  }
+
   return {
     STORAGE_KEYS,
     init,
@@ -465,7 +483,9 @@ const ClientStateRepository = (() => {
     updateContactStage,
     clearContacts,
     getJobs,
-    saveJob
+    saveJob,
+    updateJobStatus,
+    deleteJob
   };
 })();
 
