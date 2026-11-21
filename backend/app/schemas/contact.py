@@ -24,6 +24,20 @@ class ContactIn(BaseModel):
     company_id: Optional[str] = None
     linked_job_id: Optional[str] = None
     candidate_project_id: Optional[str] = None
+    email: Optional[str] = None
+    topics_discussed: Optional[List[str]] = []
+    recipient_requests: Optional[List[str]] = []
+    candidate_commitments: Optional[List[str]] = []
+    recipient_commitments: Optional[List[str]] = []
+    pending_actor: Optional[str] = "candidate"
+    next_action: Optional[str] = None
+    next_action_due: Optional[Any] = None
+    last_interaction_at: Optional[Any] = None
+    source_message_ids: Optional[List[str]] = []
+    user_corrections: Optional[str] = None
+    email_body_retention: Optional[str] = "compact_summary"
+    weekly_goal: Optional[int] = 15
+    goal_enabled: Optional[bool] = True
 
 class ContactUpdateIn(BaseModel):
     name: Optional[str] = None
@@ -42,6 +56,20 @@ class ContactUpdateIn(BaseModel):
     is_archived: Optional[bool] = None
     linked_job_id: Optional[str] = None
     candidate_project_id: Optional[str] = None
+    email: Optional[str] = None
+    topics_discussed: Optional[List[str]] = None
+    recipient_requests: Optional[List[str]] = None
+    candidate_commitments: Optional[List[str]] = None
+    recipient_commitments: Optional[List[str]] = None
+    pending_actor: Optional[str] = None
+    next_action: Optional[str] = None
+    next_action_due: Optional[Any] = None
+    last_interaction_at: Optional[Any] = None
+    source_message_ids: Optional[List[str]] = None
+    user_corrections: Optional[str] = None
+    email_body_retention: Optional[str] = None
+    weekly_goal: Optional[int] = None
+    goal_enabled: Optional[bool] = None
 
 class ContactStageUpdate(BaseModel):
     stage: str
@@ -106,3 +134,47 @@ class ContactOut(ContactIn):
 
     class Config:
         from_attributes = True
+
+class ContactCheckDuplicateIn(BaseModel):
+    name: Optional[str] = None
+    company: Optional[str] = None
+    email: Optional[str] = None
+    profile_url: Optional[str] = None
+
+class ContactCheckDuplicateOut(BaseModel):
+    is_duplicate: bool
+    match_type: str # strong, soft, none
+    matched_contact_id: Optional[str] = None
+    matched_contact_name: Optional[str] = None
+    matched_field: Optional[str] = None
+    requires_user_confirmation: bool = False
+
+class OutreachPipelineItemOut(BaseModel):
+    contact_id: str
+    name: str
+    role: Optional[str] = None
+    company: Optional[str] = None
+    related_job_id: Optional[str] = None
+    related_job_title: Optional[str] = None
+    stage: str
+    last_interaction_at: Optional[str] = None
+    next_action: Optional[str] = None
+    next_action_due: Optional[str] = None
+    topics_discussed: List[str] = []
+    pending_actor: str = "candidate"
+    do_not_contact: bool = False
+    is_archived: bool = False
+    reminders_count: int = 0
+
+class WeeklyProgressOut(BaseModel):
+    sent_user_confirmed_count: int
+    weekly_goal: int = 15
+    goal_enabled: bool = True
+    period_start: str
+    period_end: str
+    status: str
+    guidance: str = "Ark methodology recommends high-quality, targeted research over volume. 15-20 tailored notes/week is a sustainable guideline, not a quota. Avoid mass outreach."
+
+class GoalUpdateIn(BaseModel):
+    weekly_goal: int = 15
+    goal_enabled: bool = True

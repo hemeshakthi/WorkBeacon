@@ -593,6 +593,69 @@ const ApiClient = (() => {
     });
   }
 
+  // Phase 9: Reply Copilot, Relationship Memory & Outreach Pipeline
+  async function draftReply(payload) {
+    return request('/replies/draft', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function getOutreachPipeline(filterStage = 'all', search = '') {
+    const qs = new URLSearchParams();
+    if (filterStage) qs.append('filter_stage', filterStage);
+    if (search) qs.append('search', search);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return request(`/outreach/pipeline${query}`);
+  }
+
+  async function getWeeklyProgress() {
+    return request('/outreach/weekly-progress');
+  }
+
+  async function updateWeeklyGoal(weeklyGoal = 15, goalEnabled = true) {
+    return request('/outreach/weekly-goal', {
+      method: 'POST',
+      body: JSON.stringify({ weekly_goal: weeklyGoal, goal_enabled: goalEnabled })
+    });
+  }
+
+  async function checkDuplicateContact(payload) {
+    return request('/contacts/check-duplicate', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function listReminders(params = {}) {
+    const qs = new URLSearchParams();
+    if (params.contact_id) qs.append('contact_id', params.contact_id);
+    if (params.status) qs.append('status', params.status);
+    if (params.include_completed !== undefined) qs.append('include_completed', params.include_completed);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return request(`/reminders${query}`);
+  }
+
+  async function createReminder(reminder) {
+    return request('/reminders', {
+      method: 'POST',
+      body: JSON.stringify(reminder)
+    });
+  }
+
+  async function updateReminder(reminderId, data) {
+    return request(`/reminders/${reminderId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data)
+    });
+  }
+
+  async function deleteReminder(reminderId) {
+    return request(`/reminders/${reminderId}`, {
+      method: 'DELETE'
+    });
+  }
+
   async function getTodayActions() {
     return request('/today/actions');
   }
@@ -682,6 +745,15 @@ const ApiClient = (() => {
     validateOutreachDraft,
     getOutreachHistory,
     analyseReply,
+    draftReply,
+    getOutreachPipeline,
+    getWeeklyProgress,
+    updateWeeklyGoal,
+    checkDuplicateContact,
+    listReminders,
+    createReminder,
+    updateReminder,
+    deleteReminder,
     getTodayActions
   };
 })();

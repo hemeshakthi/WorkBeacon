@@ -6,23 +6,30 @@ deterministic quality gate checks, bounded repairs, and editor refinements.
 
 import re
 from typing import List, Dict, Any, Optional
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
 from backend.app.dependencies import AuthenticatedUser, get_current_user
-from backend.app.models import CandidateProfile, Project, Contact, Job, OutreachRecord
+from backend.app.models import CandidateProfile, Project, Contact, Job, OutreachRecord, Reminder
 from backend.app.schemas.outreach import (
     OutreachDraftIn, OutreachDraftOut, OutreachStrategyOut,
     OutreachShortenIn, OutreachMoreDirectIn, OutreachChangeToneIn,
     OutreachRewriteSelectionIn, OutreachStatusUpdateIn,
-    ReplyAnalysisIn, ReplyAnalysisOut, QualityCheckItem, DiagnosticsInfo
+    ReplyAnalysisIn, ReplyAnalysisOut, ReplyDraftIn, ReplyDraftOut,
+    QualityCheckItem, DiagnosticsInfo
+)
+from backend.app.schemas.contact import (
+    OutreachPipelineItemOut, WeeklyProgressOut, GoalUpdateIn
 )
 from backend.app.services.outreach_copilot import (
     formulate_outreach_strategy, compose_grounded_message,
     run_deterministic_quality_gate, generate_grounded_outreach_pipeline,
     count_words, count_questions, select_role_specific_projects
+)
+from backend.app.services.reply_copilot import (
+    classify_reply_intent, generate_grounded_reply_draft, update_relationship_memory
 )
 
 router = APIRouter()
@@ -306,7 +313,9 @@ def update_outreach_status(
     db: Session = Depends(get_db)
 ):
     """
-    Explicit user status update (e.g. marking as 'sent').
+    Explicit user status update.
+    Supported states: draft, copied, sent_user_confirmed, replied_user_confirmed,
+    conversation, referral_discussion, referral_received_user_confirmed, closed, do_not_contact.
     CRITICAL: Copying does NOT automatically mark sent.
     """
     record = db.query(OutreachRecord).filter(
@@ -317,15 +326,55 @@ def update_outreach_status(
     if not record:
         raise HTTPException(status_code=404, detail="Outreach record not found")
 
+    st = status_in.status.lower().strip()
     record.status = status_in.status
-    if status_in.status.lower() == "sent":
+
+    if st in ["sent_user_confirmed", "sent"]:
         record.sent_at = datetime.now(timezone.utc)
-        # Advance contact stage to 'Contacted' if linked
         if record.contact_id:
             contact = db.query(Contact).filter(Contact.id == record.contact_id, Contact.user_id == current_user.id).first()
             if contact:
-                contact.stage = "Contacted"
+                contact.stage = "Contacted" if st == "sent" else "sent_user_confirmed"
                 contact.last_contacted_at = datetime.now(timezone.utc)
+                contact.last_interaction_at = datetime.now(timezone.utc)
+                contact.next_action = "Awaiting recipient reply"
+                contact.pending_actor = "recipient"
+                contact.next_action_due = datetime.now(timezone.utc) + timedelta(days=5)
+
+    elif st in ["replied_user_confirmed", "replied"]:
+        if record.contact_id:
+            contact = db.query(Contact).filter(Contact.id == record.contact_id, Contact.user_id == current_user.id).first()
+            if contact:
+                contact.stage = "Replied" if st == "replied" else "replied_user_confirmed"
+                contact.replied_at = datetime.now(timezone.utc)
+                contact.last_interaction_at = datetime.now(timezone.utc)
+
+    elif st in ["conversation", "active conversation"]:
+        if record.contact_id:
+            contact = db.query(Contact).filter(Contact.id == record.contact_id, Contact.user_id == current_user.id).first()
+            if contact:
+                contact.stage = "Conversation" if st == "active conversation" else "conversation"
+                contact.last_interaction_at = datetime.now(timezone.utc)
+
+    elif st in ["referral_discussion", "referral"]:
+        if record.contact_id:
+            contact = db.query(Contact).filter(Contact.id == record.contact_id, Contact.user_id == current_user.id).first()
+            if contact:
+                contact.stage = "Referral" if st == "referral" else "referral_discussion"
+                contact.last_interaction_at = datetime.now(timezone.utc)
+
+    elif st == "closed":
+        if record.contact_id:
+            contact = db.query(Contact).filter(Contact.id == record.contact_id, Contact.user_id == current_user.id).first()
+            if contact:
+                contact.stage = "closed"
+
+    elif st in ["do_not_contact", "dnc"]:
+        if record.contact_id:
+            contact = db.query(Contact).filter(Contact.id == record.contact_id, Contact.user_id == current_user.id).first()
+            if contact:
+                contact.stage = "do_not_contact"
+                contact.do_not_contact = True
 
     db.commit()
     db.refresh(record)
@@ -384,33 +433,226 @@ def list_outreach_history(
 @router.post("/replies/analyse", response_model=ReplyAnalysisOut)
 def analyse_reply(
     reply_in: ReplyAnalysisIn,
-    current_user: AuthenticatedUser = Depends(get_current_user)
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
-    """Analyzes recipient reply text and recommends policy-grounded next action."""
-    text = reply_in.reply_text.lower()
-    if "resume" in text or "cv" in text or "portfolio" in text:
-        intent = "Requests Resume / Portfolio"
-        action = "Share confirmed resume PDF and verified repository link (e.g. TraceGuard OS)."
-        suggested = (
-            "Thanks for getting back to me. Here is my confirmed resume and the public repository "
-            "for TraceGuard OS (github.com/hemeshakthi/traceguard-os). I welcome your feedback."
-        )
-    elif "apply" in text or "careers" in text or "portal" in text:
-        intent = "Suggests Applying Online"
-        action = "Review vacancy in Jobs & Opportunities, confirm work-rights compatibility, and apply."
-        suggested = "Thank you for directing me to the careers portal. I will review the role details and submit my application."
-    elif "coffee" in text or "chat" in text or "call" in text or "meet" in text:
-        intent = "Agrees to Meeting / Chat"
-        action = "Provide 2-3 specific availability windows in Australian Eastern time."
-        suggested = "Thanks! Would Tuesday at 2:00 PM AEST or Wednesday at 10:30 AM AEST suit your schedule for a quick 10-minute chat?"
-    else:
-        intent = "Positive Engagement"
-        action = "Answer their question directly with concise technical evidence and keep dialogue open."
-        suggested = "Thanks for the perspective. In our project, we resolved that using idempotency keys. How did your team approach the latency trade-off?"
+    """
+    Analyzes recipient reply text using the 11-intent classification engine.
+    Extracts requested info, commitments, next actor, urgency, and exact evidence span.
+    Updates relationship memory if contact_id is provided.
+    """
+    raw_text = reply_in.reply_text
+    if reply_in.strip_signature:
+        raw_text = re.split(r"(?:--|__|Best regards|Kind regards|Sent from my|On .*? wrote:)", raw_text, flags=re.IGNORECASE)[0].strip()
+
+    analysis = classify_reply_intent(raw_text, reply_in.prior_thread)
+
+    preview_payload = None
+    if reply_in.preview_exact_sent:
+        preview_payload = {
+            "reply_text_analyzed": raw_text,
+            "prior_thread_included": bool(reply_in.prior_thread),
+            "contact_id": reply_in.contact_id,
+            "desired_outcome": reply_in.desired_outcome,
+            "strip_signature": reply_in.strip_signature
+        }
+
+    # Update relationship memory in PostgreSQL if contact_id is linked
+    if reply_in.contact_id:
+        update_relationship_memory(db, reply_in.contact_id, current_user.id, analysis, reply_in.reply_text)
+
+    # If outreach_record_id is supplied, record reply on the outreach record
+    if reply_in.outreach_record_id:
+        rec = db.query(OutreachRecord).filter(
+            OutreachRecord.id == reply_in.outreach_record_id,
+            OutreachRecord.user_id == current_user.id
+        ).first()
+        if rec:
+            rec.reply_text = reply_in.reply_text
+            rec.reply_intent = analysis["detected_intent"]
+            rec.reply_evidence_span = analysis["exact_evidence_span"]
+            rec.status = "replied_user_confirmed"
+            db.commit()
 
     return ReplyAnalysisOut(
-        detected_intent=intent,
-        recommended_action=action,
-        suggested_reply=suggested,
-        next_actor="candidate"
+        detected_intent=analysis["detected_intent"],
+        confidence=analysis["confidence"],
+        exact_evidence_span=analysis["exact_evidence_span"],
+        recommended_action=analysis["recommended_action"],
+        suggested_reply=analysis["suggested_reply"],
+        next_actor=analysis["next_actor"],
+        urgency=analysis["urgency"],
+        requested_info=analysis["requested_info"],
+        candidate_commitments=analysis["candidate_commitments"],
+        recipient_commitments=analysis["recipient_commitments"],
+        topics_extracted=analysis["topics_extracted"],
+        prior_context_used=analysis["prior_context_used"],
+        preview_payload=preview_payload
     )
+
+@router.post("/replies/draft", response_model=ReplyDraftOut)
+def draft_reply(
+    payload: ReplyDraftIn,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Synthesizes an evidence-grounded reply draft answering the recipient question.
+    Never claims attachment or link sent unless confirmed_attachment is true.
+    """
+    contact = db.query(Contact).filter(Contact.id == payload.contact_id, Contact.user_id == current_user.id).first() if payload.contact_id else None
+    outreach_rec = db.query(OutreachRecord).filter(OutreachRecord.id == payload.outreach_record_id, OutreachRecord.user_id == current_user.id).first() if payload.outreach_record_id else None
+
+    result = generate_grounded_reply_draft(db, current_user.id, payload, contact, outreach_rec)
+
+    if outreach_rec:
+        outreach_rec.reply_draft_text = result.draft_text
+        outreach_rec.status = result.relationship_stage_advanced
+        db.commit()
+
+    if contact:
+        contact.stage = result.relationship_stage_advanced
+        contact.next_action = result.next_action
+        contact.pending_actor = result.next_actor
+        db.commit()
+
+    return result
+
+@router.get("/outreach/pipeline", response_model=List[OutreachPipelineItemOut])
+def get_outreach_pipeline(
+    filter_stage: Optional[str] = Query("all"),
+    search: Optional[str] = Query(None),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Returns full outreach pipeline without last-five truncation.
+    Supports filtering by: all, draft, sent, reply, active conversation, referral, follow-up due, DNC, archived.
+    """
+    query = db.query(Contact).filter(Contact.user_id == current_user.id)
+
+    fs = (filter_stage or "all").lower().strip()
+    now = datetime.now(timezone.utc)
+
+    if fs == "dnc":
+        query = query.filter(Contact.do_not_contact == True)
+    elif fs == "archived":
+        query = query.filter(Contact.is_archived == True)
+    else:
+        query = query.filter(Contact.is_archived == False)
+
+        if fs == "draft":
+            query = query.filter(Contact.stage.in_(["draft", "Drafted", "Researched"]))
+        elif fs == "sent":
+            query = query.filter(Contact.stage.in_(["sent_user_confirmed", "Contacted", "sent"]))
+        elif fs == "reply":
+            query = query.filter(Contact.stage.in_(["replied_user_confirmed", "Replied"]))
+        elif fs in ["active conversation", "conversation"]:
+            query = query.filter(Contact.stage.in_(["conversation", "Conversation"]))
+        elif fs == "referral":
+            query = query.filter(Contact.stage.in_(["referral_discussion", "referral_received_user_confirmed", "Referral"]))
+        elif fs == "follow-up due":
+            query = query.filter(
+                (Contact.next_action_due != None) & (Contact.next_action_due <= now + timedelta(days=1)) & (Contact.do_not_contact == False)
+            )
+
+    if search:
+        s = f"%{search}%"
+        query = query.filter(
+            (Contact.name.ilike(s)) |
+            (Contact.company.ilike(s)) |
+            (Contact.role.ilike(s)) |
+            (Contact.next_action.ilike(s))
+        )
+
+    contacts = query.order_by(Contact.updated_at.desc()).all()
+
+    pipeline_items = []
+    for c in contacts:
+        job_title = None
+        if c.linked_job_id:
+            job = db.query(Job).filter(Job.id == c.linked_job_id).first()
+            if job:
+                job_title = job.title
+
+        rem_count = db.query(Reminder).filter(
+            Reminder.contact_id == c.id,
+            Reminder.user_id == current_user.id,
+            Reminder.is_completed == False
+        ).count()
+
+        pipeline_items.append(OutreachPipelineItemOut(
+            contact_id=c.id,
+            name=c.name,
+            role=c.role,
+            company=c.company,
+            related_job_id=c.linked_job_id,
+            related_job_title=job_title,
+            stage=c.stage,
+            last_interaction_at=c.last_interaction_at.isoformat() if c.last_interaction_at else None,
+            next_action=c.next_action or "Evaluate profile & draft outreach",
+            next_action_due=c.next_action_due.isoformat() if c.next_action_due else None,
+            topics_discussed=c.topics_discussed or [],
+            pending_actor=c.pending_actor or "candidate",
+            do_not_contact=c.do_not_contact,
+            is_archived=c.is_archived,
+            reminders_count=rem_count
+        ))
+
+    return pipeline_items
+
+@router.get("/outreach/weekly-progress", response_model=WeeklyProgressOut)
+def get_weekly_progress(
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Calculates count of user-confirmed sent messages in the current week (Mon-Sun).
+    CRITICAL: Excludes drafts and copies.
+    Lets user customize or disable weekly goals to prevent mass outreach.
+    """
+    now = datetime.now(timezone.utc)
+    start_of_week = now - timedelta(days=now.weekday(), hours=now.hour, minutes=now.minute, seconds=now.second, microseconds=now.microsecond)
+    end_of_week = start_of_week + timedelta(days=7)
+
+    sent_count = db.query(OutreachRecord).filter(
+        OutreachRecord.user_id == current_user.id,
+        OutreachRecord.sent_at >= start_of_week,
+        OutreachRecord.status.in_(["sent_user_confirmed", "sent", "replied_user_confirmed", "conversation", "referral_discussion", "closed"])
+    ).count()
+
+    sample_contact = db.query(Contact).filter(Contact.user_id == current_user.id).first()
+    goal = sample_contact.weekly_goal if sample_contact and sample_contact.weekly_goal else 15
+    enabled = sample_contact.goal_enabled if sample_contact and sample_contact.goal_enabled is not None else True
+
+    status_label = "On Track" if sent_count >= (goal // 2) else "In Progress"
+    if not enabled:
+        status_label = "Goal Disabled (Quality Focused)"
+
+    return WeeklyProgressOut(
+        sent_user_confirmed_count=sent_count,
+        weekly_goal=goal,
+        goal_enabled=enabled,
+        period_start=start_of_week.strftime("%Y-%m-%d"),
+        period_end=end_of_week.strftime("%Y-%m-%d"),
+        status=status_label,
+        guidance="Ark methodology recommends high-quality, targeted research over volume. 15-20 tailored notes/week is a sustainable guideline, not a quota. Avoid mass outreach."
+    )
+
+@router.post("/outreach/weekly-goal")
+def update_weekly_goal(
+    goal_in: GoalUpdateIn,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Updates user weekly goal and enabled status."""
+    contacts = db.query(Contact).filter(Contact.user_id == current_user.id).all()
+    for c in contacts:
+        c.weekly_goal = goal_in.weekly_goal
+        c.goal_enabled = goal_in.goal_enabled
+    db.commit()
+    return {
+        "status": "updated",
+        "weekly_goal": goal_in.weekly_goal,
+        "goal_enabled": goal_in.goal_enabled
+    }

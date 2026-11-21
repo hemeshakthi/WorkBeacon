@@ -818,13 +818,49 @@
           <p class="view-desc">Track professional contacts, relationship stages, and agreed next steps.</p>
         </div>
 
-        <div class="pipeline-filters mb-2">
+        <!-- Weekly Outreach Progress (Ark Methodology) -->
+        <div class="card mb-3 p-2 bg-blue-50 border border-blue-200" id="weekly-progress-card">
+          <div class="card-header-flex mb-1">
+            <strong class="text-xs text-blue-900">Weekly Outreach Progress</strong>
+            <span class="badge badge-success text-xs" id="weekly-progress-status-badge">Confirmed Sent: 0</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-muted mb-2">
+            <div>
+              <span class="font-bold text-slate-800" id="weekly-sent-count">0</span> / <span id="weekly-goal-display">15</span> sent-confirmed messages
+              <span class="text-xs text-slate-500">(Excludes drafts &amp; copies)</span>
+            </div>
+            <button class="btn btn-xs btn-outline" id="btn-edit-weekly-goal">Edit Goal</button>
+          </div>
+          <div class="progress-bar-bg mb-1" style="background:#e2e8f0;height:4px;border-radius:2px;overflow:hidden;">
+            <div class="progress-bar-fill" id="weekly-progress-bar" style="background:#2563eb;height:100%;width:0%;transition:width 0.3s;"></div>
+          </div>
+          <div class="text-xs text-muted" id="weekly-progress-guidance">
+            Ark methodology recommends targeted, high-relevance research over volume. 15-20 tailored notes/week is a sustainable guideline, not a quota. Avoid mass outreach.
+          </div>
+
+          <!-- Goal Editor Inline (Hidden by default) -->
+          <div class="mt-2 pt-2 border-t border-blue-200 hidden" id="weekly-goal-editor">
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+              <label class="text-xs" for="weekly-goal-input">Target Notes / Week:</label>
+              <input type="number" id="weekly-goal-input" class="field-input text-xs" style="width:70px;" value="15" min="1" max="50" />
+              <label class="flex items-center gap-1 text-xs">
+                <input type="checkbox" id="weekly-goal-enabled-cb" checked />
+                <span>Enable Goal</span>
+              </label>
+              <button class="btn btn-xs btn-primary" id="btn-save-weekly-goal">Save</button>
+              <button class="btn btn-xs btn-ghost" id="btn-cancel-weekly-goal">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipeline-filters mb-2 flex-wrap gap-1">
           <button class="filter-chip active" data-stage="All">All</button>
-          <button class="filter-chip" data-stage="Researched">Researched</button>
-          <button class="filter-chip" data-stage="Drafted">Drafted</button>
-          <button class="filter-chip" data-stage="Contacted">Contacted</button>
-          <button class="filter-chip" data-stage="Replied">Replied</button>
-          <button class="filter-chip" data-stage="Conversation">Conversation</button>
+          <button class="filter-chip" data-stage="Draft">Draft</button>
+          <button class="filter-chip" data-stage="Sent">Sent</button>
+          <button class="filter-chip" data-stage="Reply">Reply</button>
+          <button class="filter-chip" data-stage="Conversation">Active Conversation</button>
+          <button class="filter-chip" data-stage="Referral">Referral</button>
+          <button class="filter-chip" data-stage="FollowUpDue">Follow-Up Due</button>
           <button class="filter-chip" data-stage="DNC">DNC</button>
           <button class="filter-chip" data-stage="Archived">Archived</button>
         </div>
@@ -833,12 +869,149 @@
           <input type="text" id="network-search-input" class="field-input text-xs" placeholder="Search contacts by name, role, company, or note..." />
         </div>
 
-        <div class="action-row mb-3">
+        <div class="action-row mb-3 flex-wrap gap-1">
+          <button class="btn btn-sm btn-primary" id="btn-open-paste-reply">Paste a Reply</button>
           <button class="btn btn-sm btn-outline" id="btn-show-add-contact">+ Add Contact Manually</button>
           <button class="btn btn-sm btn-outline" id="btn-capture-contact-tab">Use This Tab</button>
           <button class="btn btn-sm btn-outline" id="btn-network-research-company">Research Company</button>
           <button class="btn btn-sm btn-outline" id="btn-network-merge-dialog">Merge Duplicates</button>
           <button class="btn btn-sm btn-outline" id="btn-export-network">Export Network</button>
+        </div>
+
+        <!-- Paste a Reply Modal (Phase 9 Reply Copilot) -->
+        <div class="card mb-3 hidden border-indigo-400" id="paste-reply-modal">
+          <div class="card-header-flex mb-2">
+            <div>
+              <div class="card-title">Reply Copilot &amp; Intent Analysis</div>
+              <div class="text-xs text-muted">Grounded in 11 canonical intents, evidence extraction &amp; confirmation boundaries</div>
+            </div>
+            <button class="btn btn-xs btn-outline" id="btn-close-paste-reply">Close</button>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="select-reply-contact">Associated Contact *</label>
+              <select id="select-reply-contact" class="field-select text-xs"></select>
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="select-reply-desired-outcome">Desired Outcome</label>
+              <select id="select-reply-desired-outcome" class="field-select text-xs">
+                <option value="answer_question" selected>Answer Question</option>
+                <option value="share_portfolio">Share Portfolio / Project Code</option>
+                <option value="schedule_chat">Schedule Brief Chat</option>
+                <option value="discuss_referral">Discuss Referral Offer</option>
+                <option value="close_politely">Close Politely / Wrap Up</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="textarea-incoming-reply">Incoming Reply Text (Untrusted Input) *</label>
+            <textarea id="textarea-incoming-reply" class="field-textarea text-xs" rows="4" placeholder="Paste actual incoming reply received from professional contact..."></textarea>
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="textarea-reply-prior-thread">Prior Thread / Sent Message Context (Optional)</label>
+            <textarea id="textarea-reply-prior-thread" class="field-textarea text-xs" rows="2" placeholder="Optional prior outreach draft context..."></textarea>
+          </div>
+
+          <div class="field-row mb-2">
+            <label class="flex items-center gap-2 text-xs flex-1">
+              <input type="checkbox" id="checkbox-reply-strip-sig" />
+              <span>Strip email signatures / automated quoted headers</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs flex-1">
+              <input type="checkbox" id="checkbox-reply-confirm-links" />
+              <span>User confirms sharing verified project repositories/attachments</span>
+            </label>
+          </div>
+
+          <div class="action-row mb-3">
+            <button class="btn btn-sm btn-primary" id="btn-analyse-generate-reply">Classify Intent &amp; Synthesize Draft</button>
+            <button class="btn btn-sm btn-outline" id="btn-preview-reply-ai">Preview Exact Text Sent to AI</button>
+            <button class="btn btn-sm btn-ghost" id="btn-clear-paste-reply">Clear</button>
+          </div>
+
+          <!-- Preview Text Sent to AI -->
+          <div class="preview-box hidden mb-3" id="reply-ai-preview-box">
+            <div class="preview-header">
+              <span class="preview-title">Exact Payload Dispatched to FastAPI Gateway</span>
+              <button class="btn btn-xs btn-ghost" id="btn-close-reply-preview">Close</button>
+            </div>
+            <pre class="preview-json" id="reply-ai-preview-json"></pre>
+          </div>
+
+          <!-- Reply Copilot Results Section -->
+          <div class="card p-2 bg-slate-50 border hidden mb-2" id="reply-results-section">
+            <div class="card-header-flex mb-1">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-info font-bold" id="badge-detected-intent">Intent: Evaluating...</span>
+                <span class="text-xs text-muted" id="reply-intent-urgency">Urgency: Medium</span>
+              </div>
+              <span class="text-xs" id="reply-next-actor">Next Actor: Candidate</span>
+            </div>
+
+            <div class="text-xs mb-2 p-1 bg-white border rounded" id="reply-evidence-box">
+              <strong>Evidence Span:</strong> <span class="italic text-slate-700" id="reply-evidence-text">...</span>
+            </div>
+
+            <div class="text-xs mb-2" id="reply-commitments-box">
+              <strong>Extracted Commitments:</strong>
+              <div class="text-muted" id="reply-commitments-list">None</div>
+            </div>
+
+            <div class="form-group mb-2">
+              <div class="flex justify-between items-center mb-1">
+                <label class="field-label" for="textarea-generated-reply-draft">Editable Grounded Reply Draft</label>
+                <span class="text-xs text-muted" id="reply-draft-word-count">0 words</span>
+              </div>
+              <textarea id="textarea-generated-reply-draft" class="field-textarea text-xs" rows="5"></textarea>
+            </div>
+
+            <div class="action-row">
+              <button class="btn btn-sm btn-primary" id="btn-approve-copy-reply">Approve &amp; Copy Reply</button>
+              <button class="btn btn-sm btn-outline" id="btn-approve-mark-replied">Approve &amp; Advance to Replied</button>
+              <button class="btn btn-sm btn-outline" id="btn-open-reminder-from-reply">+ Set Follow-Up Reminder</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Set Contact Reminder Modal (Phase 9) -->
+        <div class="card mb-3 hidden border-teal-400" id="contact-reminder-modal">
+          <div class="card-header-flex mb-2">
+            <div class="card-title" id="reminder-modal-title">Set Follow-Up Reminder</div>
+            <button class="btn btn-xs btn-outline" id="btn-close-reminder-modal">Close</button>
+          </div>
+          <input type="hidden" id="input-reminder-contact-id" />
+          <div class="form-group mb-2">
+            <label class="field-label" for="input-reminder-title">Reminder Title / Next Action *</label>
+            <input type="text" id="input-reminder-title" class="field-input text-xs" placeholder="e.g. Follow up with Sarah regarding Raft tail latency" />
+          </div>
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="input-reminder-date">Due Date &amp; Time *</label>
+              <input type="datetime-local" id="input-reminder-date" class="field-input text-xs" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="select-reminder-timezone">Timezone</label>
+              <select id="select-reminder-timezone" class="field-select text-xs">
+                <option value="Australia/Sydney" selected>Australia/Sydney (AEST/AEDT)</option>
+                <option value="Australia/Melbourne">Australia/Melbourne</option>
+                <option value="Australia/Brisbane">Australia/Brisbane (AEST)</option>
+                <option value="Australia/Adelaide">Australia/Adelaide (ACST)</option>
+                <option value="Australia/Perth">Australia/Perth (AWST)</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group mb-3">
+            <label class="field-label" for="textarea-reminder-desc">Notes / Context (Optional)</label>
+            <textarea id="textarea-reminder-desc" class="field-textarea text-xs" rows="2" placeholder="Specific points to cover in follow-up..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-sm btn-primary" id="btn-save-contact-reminder">Save Reminder</button>
+            <button class="btn btn-sm btn-ghost" id="btn-cancel-contact-reminder">Cancel</button>
+          </div>
         </div>
 
         <!-- Active Tab Reference Preview Banner -->

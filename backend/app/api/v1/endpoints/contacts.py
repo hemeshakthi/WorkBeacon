@@ -11,11 +11,12 @@ from sqlalchemy.orm import Session
 
 from backend.app.database import get_db
 from backend.app.dependencies import AuthenticatedUser, get_current_user
-from backend.app.models import Contact, Company, Job, Project
+from backend.app.models import Contact, Company, Job, Project, Reminder, OutreachRecord
 from backend.app.schemas.contact import (
     ContactIn, ContactUpdateIn, ContactOut, ContactStageUpdate,
     ContactNoteIn, ContactLinkJobIn, ContactLinkProjectIn,
-    ContactMergeIn, WarmIntroIn, WhyThisContactOut, ContactResearchOut
+    ContactMergeIn, WarmIntroIn, WhyThisContactOut, ContactResearchOut,
+    ContactCheckDuplicateIn, ContactCheckDuplicateOut
 )
 from backend.app.api.v1.endpoints.jobs import get_or_create_company
 from backend.app.services.contact_research_engine import (
@@ -360,6 +361,67 @@ def record_warm_intro(
     db.refresh(contact)
     return contact
 
+@router.post("/contacts/check-duplicate", response_model=ContactCheckDuplicateOut)
+def check_duplicate_contact(
+    payload: ContactCheckDuplicateIn,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Checks for strong matches (profile_url, email) and soft matches (name + company).
+    Strong matches are deterministic; soft matches require explicit user confirmation.
+    """
+    contacts = db.query(Contact).filter(Contact.user_id == current_user.id).all()
+
+    # 1. Strong match: email
+    if payload.email:
+        clean_email = payload.email.strip().lower()
+        for c in contacts:
+            if c.email and c.email.strip().lower() == clean_email:
+                return ContactCheckDuplicateOut(
+                    is_duplicate=True,
+                    match_type="strong",
+                    matched_contact_id=c.id,
+                    matched_contact_name=c.name,
+                    matched_field="email",
+                    requires_user_confirmation=False
+                )
+
+    # 2. Strong match: profile_url
+    if payload.profile_url:
+        clean_url = payload.profile_url.strip().lower().rstrip('/')
+        for c in contacts:
+            if c.profile_url and c.profile_url.strip().lower().rstrip('/') == clean_url:
+                return ContactCheckDuplicateOut(
+                    is_duplicate=True,
+                    match_type="strong",
+                    matched_contact_id=c.id,
+                    matched_contact_name=c.name,
+                    matched_field="profile_url",
+                    requires_user_confirmation=False
+                )
+
+    # 3. Soft match: name + company
+    if payload.name and payload.company:
+        clean_name = payload.name.strip().lower()
+        clean_co = payload.company.strip().lower()
+        for c in contacts:
+            if c.name.strip().lower() == clean_name and c.company and c.company.strip().lower() == clean_co:
+                return ContactCheckDuplicateOut(
+                    is_duplicate=True,
+                    match_type="soft",
+                    matched_contact_id=c.id,
+                    matched_contact_name=c.name,
+                    matched_field="name_and_company",
+                    requires_user_confirmation=True
+                )
+
+    return ContactCheckDuplicateOut(
+        is_duplicate=False,
+        match_type="none",
+        requires_user_confirmation=False
+    )
+
 @router.post("/contacts/merge")
 def merge_duplicate_contacts(
     merge_in: ContactMergeIn,
@@ -368,6 +430,7 @@ def merge_duplicate_contacts(
 ):
     """
     Merges duplicate contacts.
+    Preserves relationship memory, notes history, reminders, and outreach records.
     CRITICAL: Requires explicit confirmation parameter (confirmed=True).
     """
     if not merge_in.confirmed:
@@ -395,6 +458,16 @@ def merge_duplicate_contacts(
     target.source_url = target.source_url or source.source_url
     target.linked_job_id = target.linked_job_id or source.linked_job_id
     target.candidate_project_id = target.candidate_project_id or source.candidate_project_id
+    target.email = target.email or source.email
+    target.next_action = target.next_action or source.next_action
+    target.user_corrections = target.user_corrections or source.user_corrections
+
+    # Combine relationship memory lists
+    target.topics_discussed = list(set((target.topics_discussed or []) + (source.topics_discussed or [])))
+    target.recipient_requests = list(set((target.recipient_requests or []) + (source.recipient_requests or [])))
+    target.candidate_commitments = list(set((target.candidate_commitments or []) + (source.candidate_commitments or [])))
+    target.recipient_commitments = list(set((target.recipient_commitments or []) + (source.recipient_commitments or [])))
+    target.source_message_ids = list(set((target.source_message_ids or []) + (source.source_message_ids or [])))
 
     # Combine notes and links
     combined_notes = list(target.notes_history or []) + list(source.notes_history or [])
@@ -402,6 +475,10 @@ def merge_duplicate_contacts(
 
     combined_links = list(target.relationship_links or []) + list(source.relationship_links or [])
     target.relationship_links = combined_links
+
+    # Re-assign reminders and outreach records to target contact
+    db.query(Reminder).filter(Reminder.contact_id == source.id, Reminder.user_id == current_user.id).update({"contact_id": target.id})
+    db.query(OutreachRecord).filter(OutreachRecord.contact_id == source.id, OutreachRecord.user_id == current_user.id).update({"contact_id": target.id})
 
     db.delete(source)
     db.commit()
@@ -423,10 +500,28 @@ def delete_contact(
     current_user: AuthenticatedUser = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Deletes a contact record."""
+    """
+    Deletes a contact record.
+    Cascades deletion across DB, reminders, outreach links, and vector index per policy.
+    """
     contact = db.query(Contact).filter(Contact.id == contact_id, Contact.user_id == current_user.id).first()
     if not contact:
         raise HTTPException(status_code=404, detail="Contact not found")
+
+    # Delete associated reminders
+    db.query(Reminder).filter(Reminder.contact_id == contact_id, Reminder.user_id == current_user.id).delete()
+
+    # Nullify contact_id on outreach records
+    db.query(OutreachRecord).filter(OutreachRecord.contact_id == contact_id, OutreachRecord.user_id == current_user.id).update({"contact_id": None})
+
+    # Propagate deletion to private vector index (Qdrant) if initialized
+    try:
+        from backend.app.services.rag_service import get_rag_service
+        rag = get_rag_service()
+        rag.delete_document("user_private_contacts", contact_id)
+    except Exception:
+        pass
+
     db.delete(contact)
     db.commit()
     return {"status": "deleted", "contact_id": contact_id}

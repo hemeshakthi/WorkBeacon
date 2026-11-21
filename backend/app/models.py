@@ -356,6 +356,22 @@ class Contact(Base):
     replied_at = Column(DateTime(timezone=True), nullable=True)
     last_contacted_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Phase 9 additions (Relationship Memory & Pipeline)
+    email = Column(String(255), nullable=True, index=True)
+    topics_discussed = Column(JSON, default=list)
+    recipient_requests = Column(JSON, default=list)
+    candidate_commitments = Column(JSON, default=list)
+    recipient_commitments = Column(JSON, default=list)
+    pending_actor = Column(String(50), default="candidate")
+    next_action = Column(Text, nullable=True)
+    next_action_due = Column(DateTime(timezone=True), nullable=True, index=True)
+    last_interaction_at = Column(DateTime(timezone=True), nullable=True)
+    source_message_ids = Column(JSON, default=list)
+    user_corrections = Column(Text, nullable=True)
+    email_body_retention = Column(String(50), default="compact_summary")
+    weekly_goal = Column(Integer, default=15)
+    goal_enabled = Column(Boolean, default=True)
+
     created_at = Column(DateTime(timezone=True), default=utc_now)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
@@ -394,6 +410,14 @@ class OutreachRecord(Base):
     word_count = Column(Integer, nullable=True)
     question_count = Column(Integer, nullable=True)
 
+    # Phase 9 additions (Reply Copilot & Pipeline)
+    reply_evidence_span = Column(Text, nullable=True)
+    reply_commitments = Column(JSON, default=dict)
+    reply_urgency = Column(String(50), default="medium")
+    next_actor = Column(String(50), default="candidate")
+    reply_draft_text = Column(Text, nullable=True)
+    reply_draft_approved = Column(Boolean, default=False)
+
     created_at = Column(DateTime(timezone=True), default=utc_now)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
@@ -407,6 +431,13 @@ class Reminder(Base):
     related_entity_type = Column(String(50), nullable=True)
     related_entity_id = Column(String(36), nullable=True)
     is_completed = Column(Boolean, default=False)
+
+    # Phase 9 additions (Reminders & Timezone)
+    contact_id = Column(String(36), nullable=True, index=True)
+    timezone = Column(String(50), default="Australia/Sydney")
+    status = Column(String(50), default="active") # active, completed, dismissed, snoozed
+    channel = Column(String(50), default="chrome_alarm")
+
     created_at = Column(DateTime(timezone=True), default=utc_now)
 
     user = relationship("User", back_populates="reminders")

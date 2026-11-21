@@ -21,13 +21,26 @@ class ReminderIn(BaseModel):
     title: str
     description: Optional[str] = None
     due_date: datetime
-    related_entity_type: Optional[str] = None
+    related_entity_type: Optional[str] = "contact"
     related_entity_id: Optional[str] = None
+    contact_id: Optional[str] = None
+    timezone: Optional[str] = "Australia/Sydney"
+    channel: Optional[str] = "chrome_alarm"
+
+class ReminderUpdateIn(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    due_date: Optional[datetime] = None
+    is_completed: Optional[bool] = None
+    status: Optional[str] = None # active, completed, dismissed, snoozed
+    timezone: Optional[str] = None
 
 class ReminderOut(ReminderIn):
     id: str
     user_id: str
     is_completed: bool
+    status: str = "active"
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

@@ -1415,6 +1415,7 @@ function switchJobAnalysisTab(tabName) {
 }
 
 let currentNetworkStageFilter = 'All';
+let currentReplyContactId = null;
 
 function renderWhyThisContactModal(whyData) {
   const modal = document.getElementById('contact-why-modal');
@@ -1578,7 +1579,35 @@ function renderCompanyReportHTML(report) {
 }
 
 // ==================== NETWORK & CRM ====================
+async function renderWeeklyProgress() {
+  const card = document.getElementById('weekly-progress-card');
+  if (!card) return;
+  try {
+    const data = await ApiClient.getWeeklyProgress();
+    const countEl = document.getElementById('weekly-sent-count');
+    const goalEl = document.getElementById('weekly-goal-display');
+    const badgeEl = document.getElementById('weekly-progress-status-badge');
+    const barEl = document.getElementById('weekly-progress-bar');
+    const inputEl = document.getElementById('weekly-goal-input');
+    const enabledEl = document.getElementById('weekly-goal-enabled-cb');
+
+    if (countEl) countEl.textContent = data.sent_count;
+    if (goalEl) goalEl.textContent = data.weekly_goal;
+    if (badgeEl) badgeEl.textContent = `Confirmed Sent: ${data.sent_count}`;
+    if (barEl) {
+      const pct = data.weekly_goal > 0 ? Math.min(100, Math.round((data.sent_count / data.weekly_goal) * 100)) : 0;
+      barEl.style.width = `${pct}%`;
+    }
+    if (inputEl) inputEl.value = data.weekly_goal;
+    if (enabledEl) enabledEl.checked = data.goal_enabled;
+  } catch (err) {
+    console.warn('Could not fetch weekly progress:', err);
+  }
+}
+
 async function renderNetworkView() {
+  await renderWeeklyProgress();
+
   let contacts = [];
   try {
     const backendContacts = await ApiClient.listContacts({ include_archived: true, include_dnc: true });
@@ -1616,14 +1645,33 @@ async function renderNetworkView() {
   const searchQ = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
   let filtered = contacts;
-  if (currentNetworkStageFilter === 'DNC') {
-    filtered = filtered.filter(c => c.do_not_contact);
-  } else if (currentNetworkStageFilter === 'Archived') {
+  const stageLower = (currentNetworkStageFilter || 'all').toLowerCase().trim();
+
+  if (stageLower === 'dnc') {
+    filtered = filtered.filter(c => c.do_not_contact || (c.stage || '').toLowerCase() === 'do_not_contact');
+  } else if (stageLower === 'archived') {
     filtered = filtered.filter(c => c.is_archived);
-  } else if (currentNetworkStageFilter !== 'All') {
-    filtered = filtered.filter(c => (c.stage || 'Researched').toLowerCase() === currentNetworkStageFilter.toLowerCase() && !c.is_archived);
   } else {
+    // Non-archived
     filtered = filtered.filter(c => !c.is_archived);
+    if (stageLower === 'draft') {
+      filtered = filtered.filter(c => ['draft', 'drafted', 'researched'].includes((c.stage || 'Researched').toLowerCase()));
+    } else if (stageLower === 'sent') {
+      filtered = filtered.filter(c => ['sent_user_confirmed', 'contacted', 'sent'].includes((c.stage || '').toLowerCase()));
+    } else if (stageLower === 'reply') {
+      filtered = filtered.filter(c => ['replied_user_confirmed', 'replied'].includes((c.stage || '').toLowerCase()));
+    } else if (stageLower === 'conversation' || stageLower === 'active conversation') {
+      filtered = filtered.filter(c => ['conversation', 'active conversation'].includes((c.stage || '').toLowerCase()));
+    } else if (stageLower === 'referral') {
+      filtered = filtered.filter(c => ['referral_discussion', 'referral_received_user_confirmed', 'referral'].includes((c.stage || '').toLowerCase()));
+    } else if (stageLower === 'followupdue' || stageLower === 'follow-up due') {
+      const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      filtered = filtered.filter(c => {
+        if (c.do_not_contact) return false;
+        if (!c.next_action_due) return false;
+        return new Date(c.next_action_due) <= tomorrow;
+      });
+    }
   }
 
   if (searchQ) {
@@ -1631,7 +1679,8 @@ async function renderNetworkView() {
       (c.name || '').toLowerCase().includes(searchQ) ||
       (c.role || '').toLowerCase().includes(searchQ) ||
       (c.company || '').toLowerCase().includes(searchQ) ||
-      (c.notes || '').toLowerCase().includes(searchQ)
+      (c.notes || '').toLowerCase().includes(searchQ) ||
+      (c.next_action || '').toLowerCase().includes(searchQ)
     );
   }
 
@@ -1666,7 +1715,12 @@ async function renderNetworkView() {
       </div>
       <div class="text-xs" style="color:var(--text-muted);">${esc(c.role || c.headline || 'Professional Contact')} @ <strong>${esc(c.company || 'Target Employer')}</strong>${c.location ? ` • ${esc(c.location)}` : ''}</div>
       ${c.context_excerpt ? `<div class="text-xs mt-1" style="color:#475569;font-style:italic;">"${esc(truncateStr(c.context_excerpt, 110))}"</div>` : ''}
+      ${c.next_action ? `<div class="text-xs mt-1 p-1 bg-amber-50 border border-amber-200 rounded text-amber-900 flex items-center justify-between">
+        <div><strong>Next Action:</strong> ${esc(c.next_action)}${c.next_action_due ? ` <span class="text-xs text-muted">(${new Date(c.next_action_due).toLocaleDateString()})</span>` : ''}</div>
+        ${c.pending_actor ? `<span class="badge badge-outline text-xs">Actor: ${esc(c.pending_actor)}</span>` : ''}
+      </div>` : ''}
       <div class="flex items-center gap-1 mt-1 text-xs text-muted flex-wrap">
+        ${c.email ? `<span class="text-slate-600">✉ ${esc(c.email)}</span>` : ''}
         ${c.profile_url ? `<a href="${esc(c.profile_url)}" target="_blank" class="text-blue-600 hover:underline">LinkedIn ↗</a>` : ''}
         ${c.public_work_url ? `<a href="${esc(c.public_work_url)}" target="_blank" class="text-emerald-600 hover:underline">Public Work ↗</a>` : ''}
         ${c.linked_job_id ? '<span class="badge" style="background:#e0f2fe;color:#0369a1;">Opportunity Linked</span>' : ''}
@@ -1674,6 +1728,8 @@ async function renderNetworkView() {
       </div>
       <div class="action-row mt-2 flex flex-wrap gap-1">
         <button class="btn-xs btn-primary btn-contact-draft" data-id="${c.id}" data-name="${esc(c.name)}" data-company="${esc(c.company || '')}" ${isDnc ? 'disabled title="DNC suppresses outreach suggestions"' : ''}>Draft Outreach</button>
+        <button class="btn-xs btn-outline btn-contact-paste-reply" data-id="${c.id}" data-name="${esc(c.name)}">Paste Reply</button>
+        <button class="btn-xs btn-outline btn-contact-remind" data-id="${c.id}" data-name="${esc(c.name)}" ${isDnc ? 'disabled title="DNC suppresses reminders"' : ''}>+ Remind</button>
         <button class="btn-xs btn-outline btn-contact-why" data-id="${c.id}">Why Contact?</button>
         <button class="btn-xs btn-outline btn-contact-research" data-id="${c.id}">Research</button>
         <button class="btn-xs btn-ghost btn-contact-warm" data-id="${c.id}" data-name="${esc(c.name)}">+ Warm Intro</button>
@@ -1696,6 +1752,46 @@ async function renderNetworkView() {
       document.getElementById('outreach-company').value = co;
       switchView('messages');
       generateDraftText();
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-paste-reply').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      const modal = document.getElementById('paste-reply-modal');
+      if (!modal) return;
+      const contacts = await ClientStateRepository.getContacts();
+      const selectEl = document.getElementById('select-reply-contact');
+      if (selectEl) {
+        selectEl.innerHTML = '<option value="">-- Select Contact --</option>' +
+          contacts.filter(c => !c.is_archived).map(c => `<option value="${esc(c.id)}" ${c.id === id ? 'selected' : ''}>${esc(c.name)} (${esc(c.company || 'Employer')})</option>`).join('');
+      }
+      currentReplyContactId = id;
+      modal.classList.remove('hidden');
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-remind').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      const name = e.target.dataset.name;
+      const modal = document.getElementById('contact-reminder-modal');
+      if (!modal) return;
+      const contact = await ClientStateRepository.getContact(id);
+      if (contact && contact.do_not_contact) {
+        showToast('Cannot set reminder: Contact is marked Do Not Contact (DNC).');
+        return;
+      }
+      const contactIdInput = document.getElementById('input-reminder-contact-id');
+      if (contactIdInput) contactIdInput.value = id;
+      const modalTitle = document.getElementById('reminder-modal-title');
+      if (modalTitle) modalTitle.textContent = `Set Follow-Up Reminder: ${name}`;
+      const defaultDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+      const dateInput = document.getElementById('input-reminder-date');
+      if (dateInput) dateInput.value = defaultDate.toISOString().slice(0, 16);
+      const titleInput = document.getElementById('input-reminder-title');
+      if (titleInput) titleInput.value = `Follow up with ${name}`;
+      modal.classList.remove('hidden');
     };
   });
 
@@ -3243,14 +3339,348 @@ function wireActionButtons() {
     };
   }
 
-  document.querySelectorAll('.pipeline-filters .filter-chip').forEach(chip => {
+  document.querySelectorAll('#network-view .pipeline-filters .filter-chip, .pipeline-filters [data-stage]').forEach(chip => {
     chip.onclick = (e) => {
-      document.querySelectorAll('.pipeline-filters .filter-chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#network-view .pipeline-filters .filter-chip, .pipeline-filters [data-stage]').forEach(c => c.classList.remove('active'));
       e.target.classList.add('active');
       currentNetworkStageFilter = e.target.dataset.stage || 'All';
       renderNetworkView();
     };
   });
+
+  // ==================== REPLY COPILOT & OUTREACH PIPELINE (PHASE 9) ====================
+  // 1. Weekly Goal Controls
+  const editWeeklyGoalBtn = document.getElementById('btn-edit-weekly-goal');
+  if (editWeeklyGoalBtn) {
+    editWeeklyGoalBtn.onclick = () => {
+      const editor = document.getElementById('weekly-goal-editor');
+      if (editor) editor.classList.toggle('hidden');
+    };
+  }
+
+  const cancelWeeklyGoalBtn = document.getElementById('btn-cancel-weekly-goal');
+  if (cancelWeeklyGoalBtn) {
+    cancelWeeklyGoalBtn.onclick = () => {
+      const editor = document.getElementById('weekly-goal-editor');
+      if (editor) editor.classList.add('hidden');
+    };
+  }
+
+  const saveWeeklyGoalBtn = document.getElementById('btn-save-weekly-goal');
+  if (saveWeeklyGoalBtn) {
+    saveWeeklyGoalBtn.onclick = async () => {
+      const goalInput = document.getElementById('weekly-goal-input');
+      const enabledCb = document.getElementById('weekly-goal-enabled-cb');
+      const goal = goalInput ? parseInt(goalInput.value, 10) || 15 : 15;
+      const enabled = enabledCb ? enabledCb.checked : true;
+
+      try {
+        const res = await ApiClient.updateWeeklyGoal(goal, enabled);
+        const editor = document.getElementById('weekly-goal-editor');
+        if (editor) editor.classList.add('hidden');
+        await renderWeeklyProgress();
+        showToast(`Weekly outreach goal updated to ${res.weekly_goal} notes/week.`);
+      } catch (err) {
+        showToast(`Failed to update goal: ${err.message}`);
+      }
+    };
+  }
+
+  // 2. Paste Reply Modal Open / Close / Clear
+  const openPasteReplyBtn = document.getElementById('btn-open-paste-reply');
+  if (openPasteReplyBtn) {
+    openPasteReplyBtn.onclick = async () => {
+      const modal = document.getElementById('paste-reply-modal');
+      if (!modal) return;
+      const contacts = await ClientStateRepository.getContacts();
+      const selectEl = document.getElementById('select-reply-contact');
+      if (selectEl) {
+        selectEl.innerHTML = '<option value="">-- Select Contact --</option>' +
+          contacts.filter(c => !c.is_archived).map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.company || 'Employer')})</option>`).join('');
+      }
+      modal.classList.remove('hidden');
+    };
+  }
+
+  const closePasteReplyBtn = document.getElementById('btn-close-paste-reply');
+  if (closePasteReplyBtn) {
+    closePasteReplyBtn.onclick = () => {
+      const modal = document.getElementById('paste-reply-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+  }
+
+  const clearPasteReplyBtn = document.getElementById('btn-clear-paste-reply');
+  if (clearPasteReplyBtn) {
+    clearPasteReplyBtn.onclick = () => {
+      const ta = document.getElementById('textarea-incoming-reply');
+      if (ta) ta.value = '';
+      const tp = document.getElementById('textarea-reply-prior-thread');
+      if (tp) tp.value = '';
+      const previewBox = document.getElementById('reply-ai-preview-box');
+      if (previewBox) previewBox.classList.add('hidden');
+      const resSec = document.getElementById('reply-results-section');
+      if (resSec) resSec.classList.add('hidden');
+    };
+  }
+
+  // 3. AI Text Preview
+  const previewReplyAiBtn = document.getElementById('btn-preview-reply-ai');
+  if (previewReplyAiBtn) {
+    previewReplyAiBtn.onclick = () => {
+      const contactId = document.getElementById('select-reply-contact')?.value || null;
+      const replyText = document.getElementById('textarea-incoming-reply')?.value || '';
+      const priorThread = document.getElementById('textarea-reply-prior-thread')?.value || '';
+      const stripSig = !!document.getElementById('checkbox-reply-strip-sig')?.checked;
+      const desiredOutcome = document.getElementById('select-reply-desired-outcome')?.value || 'answer_question';
+      const confirmLinks = !!document.getElementById('checkbox-reply-confirm-links')?.checked;
+
+      const payload = {
+        contact_id: contactId,
+        incoming_reply_text: replyText,
+        prior_thread: priorThread,
+        strip_signature: stripSig,
+        desired_outcome: desiredOutcome,
+        confirmed_attachment: confirmLinks,
+        _gateway_notice: "Dispatched to FastAPI backend. Signatures/quoted history retained unless strip_signature is checked."
+      };
+
+      const previewBox = document.getElementById('reply-ai-preview-box');
+      const previewJson = document.getElementById('reply-ai-preview-json');
+      if (previewBox && previewJson) {
+        previewJson.textContent = JSON.stringify(payload, null, 2);
+        previewBox.classList.remove('hidden');
+      }
+    };
+  }
+
+  const closeReplyPreviewBtn = document.getElementById('btn-close-reply-preview');
+  if (closeReplyPreviewBtn) {
+    closeReplyPreviewBtn.onclick = () => {
+      const previewBox = document.getElementById('reply-ai-preview-box');
+      if (previewBox) previewBox.classList.add('hidden');
+    };
+  }
+
+  // 4. Analyse Reply & Generate Grounded Draft
+  const analyseGenerateReplyBtn = document.getElementById('btn-analyse-generate-reply');
+  if (analyseGenerateReplyBtn) {
+    analyseGenerateReplyBtn.onclick = async () => {
+      const contactId = document.getElementById('select-reply-contact')?.value || null;
+      const replyText = document.getElementById('textarea-incoming-reply')?.value.trim();
+      const priorThread = document.getElementById('textarea-reply-prior-thread')?.value.trim() || null;
+      const stripSig = !!document.getElementById('checkbox-reply-strip-sig')?.checked;
+      const desiredOutcome = document.getElementById('select-reply-desired-outcome')?.value || 'answer_question';
+      const confirmLinks = !!document.getElementById('checkbox-reply-confirm-links')?.checked;
+
+      if (!replyText) {
+        showToast('Please paste the incoming reply text.');
+        return;
+      }
+
+      showToast('Classifying intent & extracting evidence span...');
+      try {
+        const analysis = await ApiClient.analyseReply({
+          contact_id: contactId,
+          reply_text: replyText,
+          prior_thread: priorThread,
+          strip_signature: stripSig,
+          desired_outcome: desiredOutcome
+        });
+
+        // Update UI with analysis
+        const badgeIntent = document.getElementById('badge-detected-intent');
+        if (badgeIntent) badgeIntent.textContent = `Intent: ${analysis.detected_intent}`;
+        const urgencyEl = document.getElementById('reply-intent-urgency');
+        if (urgencyEl) urgencyEl.textContent = `Urgency: ${analysis.urgency || 'medium'}`;
+        const nextActorEl = document.getElementById('reply-next-actor');
+        if (nextActorEl) nextActorEl.textContent = `Next Actor: ${analysis.next_actor || 'candidate'}`;
+        const evidenceEl = document.getElementById('reply-evidence-text');
+        if (evidenceEl) evidenceEl.textContent = analysis.exact_evidence_span || '(No specific passage extracted)';
+        const commitsEl = document.getElementById('reply-commitments-list');
+        if (commitsEl) {
+          const commits = [
+            ...(analysis.candidate_commitments || []).map(c => `• Candidate: ${c}`),
+            ...(analysis.recipient_commitments || []).map(c => `• Recipient: ${c}`)
+          ];
+          commitsEl.innerHTML = commits.length > 0 ? commits.map(c => `<div>${esc(c)}</div>`).join('') : '<span class="text-muted">None detected</span>';
+        }
+
+        // Generate grounded reply draft
+        showToast('Synthesizing grounded reply draft...');
+        const draftRes = await ApiClient.draftReply({
+          contact_id: contactId,
+          incoming_reply_text: replyText,
+          prior_thread: priorThread,
+          detected_intent: analysis.detected_intent,
+          desired_outcome: desiredOutcome,
+          confirmed_attachment: confirmLinks
+        });
+
+        const draftTa = document.getElementById('textarea-generated-reply-draft');
+        if (draftTa) {
+          draftTa.value = draftRes.draft_text;
+          const wordCountEl = document.getElementById('reply-draft-word-count');
+          if (wordCountEl) wordCountEl.textContent = `${draftRes.word_count} words`;
+        }
+
+        currentReplyContactId = contactId;
+        const resSection = document.getElementById('reply-results-section');
+        if (resSection) resSection.classList.remove('hidden');
+
+        showToast(`Classified intent as "${analysis.detected_intent}". Draft ready for review.`);
+      } catch (err) {
+        showToast(`Reply Copilot error: ${err.message}`);
+      }
+    };
+  }
+
+  // Live draft word count
+  const draftReplyTextarea = document.getElementById('textarea-generated-reply-draft');
+  if (draftReplyTextarea) {
+    draftReplyTextarea.oninput = () => {
+      const words = draftReplyTextarea.value.trim().split(/\s+/).filter(Boolean).length;
+      const countEl = document.getElementById('reply-draft-word-count');
+      if (countEl) countEl.textContent = `${words} words`;
+    };
+  }
+
+  // 5. Approve & Copy / Advance
+  const approveCopyReplyBtn = document.getElementById('btn-approve-copy-reply');
+  if (approveCopyReplyBtn) {
+    approveCopyReplyBtn.onclick = async () => {
+      const text = document.getElementById('textarea-generated-reply-draft')?.value;
+      if (!text) {
+        showToast('No reply draft available to copy.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {}
+      showToast('Copied approved reply to clipboard! Note: Copy does NOT automatically send; send externally.');
+    };
+  }
+
+  const approveMarkRepliedBtn = document.getElementById('btn-approve-mark-replied');
+  if (approveMarkRepliedBtn) {
+    approveMarkRepliedBtn.onclick = async () => {
+      const contactId = currentReplyContactId || document.getElementById('select-reply-contact')?.value;
+      if (!contactId) {
+        showToast('No contact selected to mark replied.');
+        return;
+      }
+      try {
+        await ApiClient.markContactReplied(contactId);
+        await ClientStateRepository.updateContactStage(contactId, 'Replied');
+        await renderNetworkView();
+        showToast('Contact marked as Replied (replied_user_confirmed).');
+      } catch (err) {
+        showToast(`Failed: ${err.message}`);
+      }
+    };
+  }
+
+  // 6. Reminder Dialog from Reply Modal
+  const openReminderFromReplyBtn = document.getElementById('btn-open-reminder-from-reply');
+  if (openReminderFromReplyBtn) {
+    openReminderFromReplyBtn.onclick = async () => {
+      const contactId = currentReplyContactId || document.getElementById('select-reply-contact')?.value;
+      const remModal = document.getElementById('contact-reminder-modal');
+      if (!remModal) return;
+
+      if (contactId) {
+        const contact = await ClientStateRepository.getContact(contactId);
+        if (contact && contact.do_not_contact) {
+          showToast('Cannot set reminder: Contact is marked Do Not Contact (DNC).');
+          return;
+        }
+        const contactIdInput = document.getElementById('input-reminder-contact-id');
+        if (contactIdInput) contactIdInput.value = contactId;
+        const titleInput = document.getElementById('input-reminder-title');
+        if (titleInput && contact) titleInput.value = `Follow up with ${contact.name}`;
+        const modalTitle = document.getElementById('reminder-modal-title');
+        if (modalTitle && contact) modalTitle.textContent = `Set Follow-Up Reminder: ${contact.name}`;
+      }
+      const defaultDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+      const dateInput = document.getElementById('input-reminder-date');
+      if (dateInput) {
+        dateInput.value = defaultDate.toISOString().slice(0, 16);
+      }
+      remModal.classList.remove('hidden');
+    };
+  }
+
+  // 7. Reminder Modal Controls
+  const closeReminderModalBtn = document.getElementById('btn-close-reminder-modal');
+  if (closeReminderModalBtn) {
+    closeReminderModalBtn.onclick = () => {
+      const modal = document.getElementById('contact-reminder-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+  }
+
+  const cancelContactReminderBtn = document.getElementById('btn-cancel-contact-reminder');
+  if (cancelContactReminderBtn) {
+    cancelContactReminderBtn.onclick = () => {
+      const modal = document.getElementById('contact-reminder-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+  }
+
+  const saveContactReminderBtn = document.getElementById('btn-save-contact-reminder');
+  if (saveContactReminderBtn) {
+    saveContactReminderBtn.onclick = async () => {
+      const contactId = document.getElementById('input-reminder-contact-id')?.value || null;
+      const title = document.getElementById('input-reminder-title')?.value.trim();
+      const dateStr = document.getElementById('input-reminder-date')?.value;
+      const tz = document.getElementById('select-reminder-timezone')?.value || 'Australia/Sydney';
+      const desc = document.getElementById('textarea-reminder-desc')?.value.trim() || null;
+
+      if (!title) {
+        showToast('Please enter a reminder title / next action.');
+        return;
+      }
+      if (!dateStr) {
+        showToast('Please select a reminder date and time.');
+        return;
+      }
+
+      if (contactId) {
+        const contact = await ClientStateRepository.getContact(contactId);
+        if (contact && contact.do_not_contact) {
+          showToast('Cannot set reminder: Contact is marked Do Not Contact (DNC).');
+          return;
+        }
+      }
+
+      try {
+        const dueDateIso = new Date(dateStr).toISOString();
+        const rem = await ApiClient.createReminder({
+          title: title,
+          description: desc,
+          due_date: dueDateIso,
+          contact_id: contactId,
+          timezone: tz,
+          channel: 'chrome_alarm'
+        });
+
+        await ClientStateRepository.saveReminder(rem);
+
+        if (typeof chrome !== 'undefined' && chrome.alarms) {
+          try {
+            chrome.alarms.create(`rem_${rem.id}`, { when: new Date(dateStr).getTime() });
+          } catch (_) {}
+        }
+
+        const modal = document.getElementById('contact-reminder-modal');
+        if (modal) modal.classList.add('hidden');
+        await renderNetworkView();
+        showToast(`Follow-up reminder saved for ${new Date(dateStr).toLocaleDateString()} (${tz}).`);
+      } catch (err) {
+        showToast(`Failed to save reminder: ${err.message}`);
+      }
+    };
+  }
 
   // ==================== JOB INTELLIGENCE & CAPTURE WIRING ====================
   const captureFromTabBtn = document.getElementById('btn-capture-from-tab');

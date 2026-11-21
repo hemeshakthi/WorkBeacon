@@ -518,6 +518,48 @@ const ClientStateRepository = (() => {
     return jobs;
   }
 
+  // Phase 9: Durable Reminders (survive restart, reconcile with chrome.alarms)
+  async function getReminders() {
+    const data = await storageGet([STORAGE_KEYS.REMINDERS]);
+    return data[STORAGE_KEYS.REMINDERS] || [];
+  }
+
+  async function saveReminder(reminder) {
+    const reminders = await getReminders();
+    const existingIdx = reminders.findIndex(r => r.id === reminder.id);
+    if (existingIdx >= 0) {
+      reminders[existingIdx] = { ...reminders[existingIdx], ...reminder, updatedAt: new Date().toISOString() };
+    } else {
+      reminders.unshift({
+        id: reminder.id || `rem-${Date.now()}`,
+        status: reminder.status || 'active',
+        timezone: reminder.timezone || 'Australia/Sydney',
+        createdAt: new Date().toISOString(),
+        ...reminder
+      });
+    }
+    await storageSet({ [STORAGE_KEYS.REMINDERS]: reminders });
+    return reminders;
+  }
+
+  async function updateReminder(reminderId, updates) {
+    const reminders = await getReminders();
+    const idx = reminders.findIndex(r => r.id === reminderId);
+    if (idx >= 0) {
+      reminders[idx] = { ...reminders[idx], ...updates, updatedAt: new Date().toISOString() };
+      await storageSet({ [STORAGE_KEYS.REMINDERS]: reminders });
+      return reminders[idx];
+    }
+    return null;
+  }
+
+  async function deleteReminder(reminderId) {
+    let reminders = await getReminders();
+    reminders = reminders.filter(r => r.id !== reminderId);
+    await storageSet({ [STORAGE_KEYS.REMINDERS]: reminders });
+    return reminders;
+  }
+
   return {
     STORAGE_KEYS,
     init,
@@ -547,7 +589,11 @@ const ClientStateRepository = (() => {
     getJobs,
     saveJob,
     updateJobStatus,
-    deleteJob
+    deleteJob,
+    getReminders,
+    saveReminder,
+    updateReminder,
+    deleteReminder
   };
 })();
 

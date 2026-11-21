@@ -100,12 +100,61 @@ class OutreachDraftOut(BaseModel):
     previous_draft_text: Optional[str] = None
     status: str = "drafted"
 
+# 11 Canonical Reply Intents (Ark Outreach Methodology)
+REPLY_INTENTS = [
+    "positive interest",
+    "asks background",
+    "requests resume/portfolio",
+    "suggests applying",
+    "possible referral offer",
+    "introduces another person",
+    "no current opportunity",
+    "decline",
+    "do-not-contact",
+    "auto-reply",
+    "ambiguous"
+]
+
 class ReplyAnalysisIn(BaseModel):
     reply_text: str
+    prior_thread: Optional[str] = None
     contact_id: Optional[str] = None
+    outreach_record_id: Optional[str] = None
+    desired_outcome: Optional[str] = "answer_question"
+    strip_signature: bool = False
+    preview_exact_sent: bool = True
 
 class ReplyAnalysisOut(BaseModel):
     detected_intent: str
+    confidence: float = 0.95
+    exact_evidence_span: str
     recommended_action: str
     suggested_reply: str
     next_actor: str = "candidate"
+    urgency: str = "medium"
+    requested_info: List[str] = []
+    candidate_commitments: List[str] = []
+    recipient_commitments: List[str] = []
+    topics_extracted: List[str] = []
+    prior_context_used: bool = False
+    preview_payload: Optional[Dict[str, Any]] = None
+
+class ReplyDraftIn(BaseModel):
+    reply_text: str
+    detected_intent: Optional[str] = None
+    contact_id: Optional[str] = None
+    outreach_record_id: Optional[str] = None
+    desired_outcome: str = "answer_question"
+    custom_instructions: Optional[str] = None
+    confirmed_attachment: bool = False
+
+class ReplyDraftOut(BaseModel):
+    draft_text: str
+    word_count: int
+    detected_intent: str
+    desired_outcome: str
+    claims_confirmed: bool = True
+    evidence_used: List[str] = []
+    next_action: str
+    next_actor: str = "candidate"
+    relationship_stage_advanced: str
