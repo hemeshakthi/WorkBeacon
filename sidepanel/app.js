@@ -699,6 +699,7 @@ function wireActionButtons() {
   document.getElementById('btn-today-open-visa').onclick = () => switchView('visa');
   document.getElementById('btn-today-open-job').onclick = () => switchView('jobs');
   document.getElementById('btn-quick-draft').onclick = () => switchView('messages');
+  document.getElementById('btn-quick-add-contact').onclick = () => switchView('network');
 
   document.getElementById('btn-show-add-contact').onclick = () => {
     document.getElementById('add-contact-panel').classList.remove('hidden');
@@ -888,7 +889,41 @@ function wireActionButtons() {
     };
   }
 
-  // 6. Confirm Identity Facts & All Preview
+  // 6a. Edit Candidate Summary (inline editor)
+  const editSummaryBtn = document.getElementById('btn-edit-candidate-summary');
+  if (editSummaryBtn) {
+    editSummaryBtn.onclick = () => {
+      const summaryEl = document.getElementById('prof-summary');
+      if (!summaryEl) return;
+
+      const isEditing = summaryEl.contentEditable === 'true';
+      if (isEditing) {
+        // Save mode: persist the edited text
+        summaryEl.contentEditable = 'false';
+        summaryEl.style.border = '';
+        summaryEl.style.padding = '';
+        editSummaryBtn.textContent = 'Edit Summary';
+
+        const newSummary = summaryEl.textContent.trim();
+        ClientStateRepository.getProfile().then(profile => {
+          profile.summary = newSummary;
+          ClientStateRepository.saveProfile(profile).then(() => {
+            ApiClient.updateProfile({ summary: newSummary }).catch(() => {});
+            showToast('Summary saved to profile.');
+          });
+        });
+      } else {
+        // Enter edit mode
+        summaryEl.contentEditable = 'true';
+        summaryEl.style.border = '1px solid var(--color-primary, #2563eb)';
+        summaryEl.style.padding = '4px 6px';
+        summaryEl.focus();
+        editSummaryBtn.textContent = 'Save Summary';
+      }
+    };
+  }
+
+  // 6b. Confirm Identity Facts & All Preview
   const confirmIdentityBtn = document.getElementById('btn-confirm-candidate-summary');
   if (confirmIdentityBtn) {
     confirmIdentityBtn.onclick = async () => {
