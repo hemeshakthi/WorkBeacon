@@ -1,0 +1,18 @@
+{
+  "name": "Takeshi Yamada (山田 武)",
+  "headline": "クラウドアーキテクト / 分散システム開発エンジニア",
+  "currentTitle": "シニアソフトウェアエンジニア",
+  "currentCompany": "Rakuten / 楽天グループ",
+  "location": "Tokyo, Japan / Remote APAC",
+  "about": "大規模ECプラットフォームの可用性向上とマイクロサービス移行を担当しています。KubernetesとGoを用いた決済システムの開発。",
+  "recentPosts": [
+    "分散トランザクションにおけるSagaパターンの実践と耐障害性についての発表スライドを公開しました。"
+  ],
+  "experienceEntries": [
+    { "title": "シニアソフトウェアエンジニア", "company": "楽天グループ", "duration": "4年", "isCurrent": true }
+  ],
+  "pastCompanies": [],
+  "educationEntries": ["東京大学 — 情報理工学系研究科"],
+  "skills": ["Go言語", "分散システム", "Kubernetes", "AWS", "マイクロサービス"],
+  "profileUrl": "https://www.linkedin.com/in/takeshi-yamada-cloud"
+}

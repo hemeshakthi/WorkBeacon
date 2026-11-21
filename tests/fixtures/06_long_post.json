@@ -1,0 +1,18 @@
+{
+  "name": "Elena Rostova",
+  "headline": "Head of Engineering at CloudScale Sydney",
+  "currentTitle": "Head of Engineering",
+  "currentCompany": "CloudScale",
+  "location": "Sydney, NSW, Australia",
+  "about": "Passionate technologist driving engineering excellence.",
+  "recentPosts": [
+    "Over the past six months, our engineering organization embarked on an ambitious journey to re-architect our data ingestion engine. Dealing with petabyte-scale streaming datasets generated across dozens of IoT sensors taught our team invaluable lessons regarding backpressure mitigation, distributed fencing tokens, and database deadlock resolution under heavy write amplification. We documented our entire benchmarking methodology, comparing Apache Kafka, Redpanda, and AWS Kinesis, highlighting how zero-copy networking significantly slashed our p99 tail latencies by over 45 percent while cutting EC2 infrastructure expenditure."
+  ],
+  "experienceEntries": [
+    { "title": "Head of Engineering", "company": "CloudScale", "duration": "2 yrs", "isCurrent": true }
+  ],
+  "pastCompanies": [],
+  "educationEntries": ["UNSW — Computer Science"],
+  "skills": ["Distributed Systems", "Cloud Architecture", "Kafka"],
+  "profileUrl": "https://www.linkedin.com/in/elena-rostova-cloudscale"
+}

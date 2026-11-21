@@ -1,0 +1,18 @@
+{
+  "name": "Alex Patterson",
+  "headline": "Data Platform Engineer at Telstra",
+  "currentTitle": "Data Platform Engineer",
+  "currentCompany": "Telstra",
+  "location": "Melbourne, Australia",
+  "about": "Building high-throughput telemetry pipelines with Kafka and Spark.",
+  "recentPosts": [
+    "We cut month-end reporting latency by migrating our aggregation pipelines to streaming architecture."
+  ],
+  "experienceEntries": [
+    { "title": "Data Platform Engineer", "company": "Telstra", "duration": "1 yr", "isCurrent": true }
+  ],
+  "pastCompanies": [],
+  "educationEntries": ["RMIT University — Computer Science"],
+  "skills": ["Apache Kafka", "Apache Spark", "Python", "SQL"],
+  "profileUrl": "https://www.linkedin.com/in/alexpatterson-test"
+}

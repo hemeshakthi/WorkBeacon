@@ -1,0 +1,25 @@
+{
+  "name": "Marcus Vance",
+  "headline": "Staff Distributed Systems Architect at Atlassian | Ex-Google | Cloud Native",
+  "currentTitle": "Staff Distributed Systems Architect",
+  "currentCompany": "Atlassian",
+  "location": "Sydney, New South Wales, Australia",
+  "about": "Over 12 years designing and operating high-concurrency microservices, consensus engines, and multi-region resilient databases. Dedicated to fostering high-leverage engineering teams and zero-downtime migrations.",
+  "recentPosts": [
+    "Published our post-mortem on zero-loss replication during AWS Sydney az1 transient partitions: architecture details linked in comments.",
+    "Reflections on building transactional outbox patterns with Kafka and Postgres at scale.",
+    "Proud to welcome our winter 2026 systems engineering interns!"
+  ],
+  "experienceEntries": [
+    { "title": "Staff Distributed Systems Architect", "company": "Atlassian", "duration": "3 yrs", "isCurrent": true },
+    { "title": "Senior Infrastructure Engineer", "company": "Google", "duration": "4 yrs", "isCurrent": false },
+    { "title": "Software Engineer", "company": "Macquarie Group", "duration": "2 yrs", "isCurrent": false }
+  ],
+  "pastCompanies": ["Google", "Macquarie Group"],
+  "educationEntries": [
+    "University of New South Wales — M.S. Distributed Computing",
+    "University of Melbourne — B.S. Software Engineering"
+  ],
+  "skills": ["Distributed Systems", "Kubernetes", "Kafka", "Go", "PostgreSQL", "AWS", "gRPC", "Observability", "Chaos Engineering", "Python"],
+  "profileUrl": "https://www.linkedin.com/in/marcusvance-staff-sys"
+}

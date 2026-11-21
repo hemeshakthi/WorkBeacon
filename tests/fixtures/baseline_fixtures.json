@@ -1,0 +1,51 @@
+{
+  "profile1_engineering_lead": {
+    "name": "Sarah Chen",
+    "headline": "Engineering Lead | Cloud & Distributed Systems at Atlassian",
+    "currentTitle": "Engineering Lead",
+    "currentCompany": "Atlassian",
+    "location": "Sydney, NSW, Australia",
+    "about": "Passionate about scaling cloud platforms and mentoring backend engineers.",
+    "recentPosts": ["We just open-sourced our distributed consensus coordinator for Kubernetes!"],
+    "skills": ["Distributed Systems", "Go", "AWS", "Kubernetes"],
+    "experienceEntries": [
+      { "title": "Engineering Lead", "company": "Atlassian", "duration": "2 yrs", "isCurrent": true },
+      { "title": "Senior Backend Engineer", "company": "Canva", "duration": "3 yrs", "isCurrent": false }
+    ],
+    "pastCompanies": ["Canva"],
+    "educationEntries": ["University of Sydney — B.S. Computer Science"],
+    "profileUrl": "https://www.linkedin.com/in/sarahchen-test"
+  },
+  "profile2_technical_recruiter": {
+    "name": "David Miller",
+    "headline": "Senior Technical Recruiter @ Canva | Hiring Platform & Data Engineers",
+    "currentTitle": "Senior Technical Recruiter",
+    "currentCompany": "Canva",
+    "location": "Melbourne, VIC, Australia",
+    "about": "Connecting extraordinary engineers with teams building next-generation creative tools.",
+    "recentPosts": ["We are scaling our Sydney and Melbourne platform teams. Looking for engineers who care about resilience!"],
+    "skills": ["Technical Recruiting", "Talent Acquisition", "Engineering Sourcing"],
+    "experienceEntries": [
+      { "title": "Senior Technical Recruiter", "company": "Canva", "duration": "1 yr 6 mos", "isCurrent": true }
+    ],
+    "pastCompanies": [],
+    "educationEntries": ["Monash University — Bachelor of Business"],
+    "profileUrl": "https://www.linkedin.com/in/davidmiller-test"
+  },
+  "profile3_mid_engineer_post_truncation": {
+    "name": "Alex Patterson",
+    "headline": "Data Platform Engineer at Telstra",
+    "currentTitle": "Data Platform Engineer",
+    "currentCompany": "Telstra",
+    "location": "Melbourne, Australia",
+    "about": "Building high-throughput telemetry pipelines with Kafka and Spark.",
+    "recentPosts": ["We cut month-end reporting latency by migrating our aggregation pipelines to streaming architecture."],
+    "skills": ["Apache Kafka", "Apache Spark", "Python", "SQL"],
+    "experienceEntries": [
+      { "title": "Data Platform Engineer", "company": "Telstra", "duration": "1 yr", "isCurrent": true }
+    ],
+    "pastCompanies": [],
+    "educationEntries": ["RMIT University — Computer Science"],
+    "profileUrl": "https://www.linkedin.com/in/alexpatterson-test"
+  }
+}

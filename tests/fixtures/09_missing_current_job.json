@@ -1,0 +1,19 @@
+{
+  "name": "Daniel Kim",
+  "headline": "Former Backend Engineer @ Canva | Exploring New Opportunities in Distributed Systems",
+  "currentTitle": "",
+  "currentCompany": "",
+  "location": "Sydney, NSW, Australia",
+  "about": "Backend engineer with 4 years of experience building scalable microservices. Currently taking a sabbatical and exploring next roles.",
+  "recentPosts": [
+    "Working on a side project implementing Raft consensus in Rust. Fascinating insights into leader election edge cases."
+  ],
+  "experienceEntries": [
+    { "title": "Software Engineer", "company": "Canva", "duration": "3 yrs", "isCurrent": false },
+    { "title": "Associate Engineer", "company": "Optus", "duration": "1 yr", "isCurrent": false }
+  ],
+  "pastCompanies": ["Canva", "Optus"],
+  "educationEntries": ["University of Technology Sydney — B.Sc Computing"],
+  "skills": ["Rust", "Go", "Docker", "Microservices"],
+  "profileUrl": "https://www.linkedin.com/in/danielkim-eng"
+}

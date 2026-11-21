@@ -1,0 +1,16 @@
+{
+  "name": "Kavitha Ramanathan",
+  "headline": "Senior Database Administrator @ Atlassian",
+  "currentTitle": "Senior Database Administrator",
+  "currentCompany": "Atlassian",
+  "location": "Sydney, Australia",
+  "about": "PostgreSQL internal performance tuning, connection pooling, and automated failover orchestration.",
+  "recentPosts": [],
+  "experienceEntries": [
+    { "title": "Senior Database Administrator", "company": "Atlassian", "duration": "3 yrs", "isCurrent": true }
+  ],
+  "pastCompanies": [],
+  "educationEntries": ["Anna University — Information Technology"],
+  "skills": ["PostgreSQL", "Database Tuning", "Linux", "High Availability"],
+  "profileUrl": "https://www.linkedin.com/in/kavitha-db"
+}

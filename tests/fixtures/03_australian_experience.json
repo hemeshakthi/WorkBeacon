@@ -1,0 +1,19 @@
+{
+  "name": "Liam O'Connor",
+  "headline": "Lead Platform Engineer | Banking Modernisation at National Australia Bank (NAB)",
+  "currentTitle": "Lead Platform Engineer",
+  "currentCompany": "National Australia Bank",
+  "location": "Melbourne, Victoria, Australia",
+  "about": "Modernising legacy banking backends with event-driven architectures and strict Australian regulatory compliance.",
+  "recentPosts": [
+    "Great session at AWS Summit Sydney discussing PCI-DSS compliant serverless workflows."
+  ],
+  "experienceEntries": [
+    { "title": "Lead Platform Engineer", "company": "National Australia Bank", "duration": "2 yrs", "isCurrent": true },
+    { "title": "Senior Cloud Engineer", "company": "ANZ", "duration": "3 yrs", "isCurrent": false }
+  ],
+  "pastCompanies": ["ANZ"],
+  "educationEntries": ["Monash University — Bachelor of Engineering (Honours)"],
+  "skills": ["Event-Driven Architecture", "Kafka", "AWS", "Terraform", "Java", "Spring Boot"],
+  "profileUrl": "https://www.linkedin.com/in/liamoconnor-nab"
+}

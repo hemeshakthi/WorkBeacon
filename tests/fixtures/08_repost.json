@@ -1,0 +1,18 @@
+{
+  "name": "Ben Taylor",
+  "headline": "Junior Developer at TechHub Melbourne",
+  "currentTitle": "Junior Developer",
+  "currentCompany": "TechHub",
+  "location": "Melbourne, Australia",
+  "about": "Junior developer eager to learn full-stack and cloud technologies.",
+  "recentPosts": [
+    "Reposted: Excited to share that my mentor Dr. Alan Vance just published a seminal paper on Zero-Knowledge Proofs in Distributed Settlement! Check out his link below."
+  ],
+  "experienceEntries": [
+    { "title": "Junior Developer", "company": "TechHub", "duration": "6 mos", "isCurrent": true }
+  ],
+  "pastCompanies": [],
+  "educationEntries": ["RMIT University — B.IT"],
+  "skills": ["JavaScript", "React", "Node.js"],
+  "profileUrl": "https://www.linkedin.com/in/bentaylor-dev"
+}
