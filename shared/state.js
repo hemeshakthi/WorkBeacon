@@ -456,6 +456,24 @@ const ClientStateRepository = (() => {
     return contact;
   }
 
+  async function updateContact(contactId, updates) {
+    const contacts = await getContacts();
+    const idx = contacts.findIndex(c => c.id === contactId);
+    if (idx >= 0) {
+      contacts[idx] = { ...contacts[idx], ...updates, updatedAt: new Date().toISOString() };
+      await storageSet({ [STORAGE_KEYS.CONTACTS]: contacts });
+      return contacts[idx];
+    }
+    return null;
+  }
+
+  async function deleteContact(contactId) {
+    let contacts = await getContacts();
+    contacts = contacts.filter(c => c.id !== contactId);
+    await storageSet({ [STORAGE_KEYS.CONTACTS]: contacts });
+    return contacts;
+  }
+
   async function clearContacts() {
     await storageSet({ [STORAGE_KEYS.CONTACTS]: [] });
   }
@@ -522,7 +540,9 @@ const ClientStateRepository = (() => {
     clearDraft,
     getContacts,
     saveContact,
+    updateContact,
     updateContactStage,
+    deleteContact,
     clearContacts,
     getJobs,
     saveJob,

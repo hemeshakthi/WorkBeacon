@@ -266,6 +266,29 @@ const ApiClient = (() => {
     });
   }
 
+  async function startCompanyResearch(payload) {
+    return request('/companies/research/start', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function getCompanyResearchTask(taskId) {
+    return request(`/companies/research/tasks/${taskId}`);
+  }
+
+  async function listCompanies() {
+    return request('/companies');
+  }
+
+  async function getCompany(companyId) {
+    return request(`/companies/${companyId}`);
+  }
+
+  async function getCompanyByDomain(domain) {
+    return request(`/companies/by-domain/${encodeURIComponent(domain)}`);
+  }
+
   // Work Rights & Visa Intelligence (Phase 5)
   async function getWorkRights() {
     return request('/work-rights/profile');
@@ -383,9 +406,20 @@ const ApiClient = (() => {
     return request('/rag/ingest/private', { method: 'POST' });
   }
 
-  // Contacts & Outreach
-  async function listContacts() {
-    return request('/contacts');
+  // Contacts & Outreach CRM (Phase 7)
+  async function listContacts(params = {}) {
+    const qs = new URLSearchParams();
+    if (params.search) qs.append('search', params.search);
+    if (params.stage) qs.append('stage', params.stage);
+    if (params.company) qs.append('company', params.company);
+    if (params.include_archived !== undefined) qs.append('include_archived', params.include_archived);
+    if (params.include_dnc !== undefined) qs.append('include_dnc', params.include_dnc);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return request(`/contacts${query}`);
+  }
+
+  async function getContact(contactId) {
+    return request(`/contacts/${contactId}`);
   }
 
   async function createContact(contact) {
@@ -395,11 +429,95 @@ const ApiClient = (() => {
     });
   }
 
+  async function updateContact(contactId, data) {
+    return request(`/contacts/${contactId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data)
+    });
+  }
+
   async function updateContactStage(contactId, stage) {
     return request(`/contacts/${contactId}/stage`, {
       method: 'PATCH',
       body: JSON.stringify({ stage })
     });
+  }
+
+  async function researchContact(contactId) {
+    return request(`/contacts/${contactId}/research`, {
+      method: 'POST'
+    });
+  }
+
+  async function getWhyThisContact(contactId) {
+    return request(`/contacts/${contactId}/why`);
+  }
+
+  async function linkContactJob(contactId, jobId) {
+    return request(`/contacts/${contactId}/link-job`, {
+      method: 'POST',
+      body: JSON.stringify({ job_id: jobId })
+    });
+  }
+
+  async function linkContactProject(contactId, projectId) {
+    return request(`/contacts/${contactId}/link-project`, {
+      method: 'POST',
+      body: JSON.stringify({ project_id: projectId })
+    });
+  }
+
+  async function addContactNote(contactId, note) {
+    return request(`/contacts/${contactId}/notes`, {
+      method: 'POST',
+      body: JSON.stringify({ note })
+    });
+  }
+
+  async function markContactReplied(contactId) {
+    return request(`/contacts/${contactId}/mark-replied`, {
+      method: 'POST'
+    });
+  }
+
+  async function toggleContactDnc(contactId) {
+    return request(`/contacts/${contactId}/toggle-dnc`, {
+      method: 'POST'
+    });
+  }
+
+  async function archiveContact(contactId) {
+    return request(`/contacts/${contactId}/archive`, {
+      method: 'POST'
+    });
+  }
+
+  async function recordWarmIntro(contactId, introData) {
+    return request(`/contacts/${contactId}/warm-intro`, {
+      method: 'POST',
+      body: JSON.stringify(introData)
+    });
+  }
+
+  async function mergeDuplicateContacts(targetContactId, sourceContactId, confirmed = true) {
+    return request('/contacts/merge', {
+      method: 'POST',
+      body: JSON.stringify({
+        target_contact_id: targetContactId,
+        source_contact_id: sourceContactId,
+        confirmed
+      })
+    });
+  }
+
+  async function deleteContact(contactId) {
+    return request(`/contacts/${contactId}`, {
+      method: 'DELETE'
+    });
+  }
+
+  async function exportContacts() {
+    return request('/contacts/export/all');
   }
 
   async function draftOutreach(payload) {
@@ -473,9 +591,28 @@ const ApiClient = (() => {
     getRagBenchmark,
     ingestPublicCorpora,
     ingestPrivateEvidence,
+    startCompanyResearch,
+    getCompanyResearchTask,
+    listCompanies,
+    getCompany,
+    getCompanyByDomain,
     listContacts,
+    getContact,
     createContact,
+    updateContact,
     updateContactStage,
+    researchContact,
+    getWhyThisContact,
+    linkContactJob,
+    linkContactProject,
+    addContactNote,
+    markContactReplied,
+    toggleContactDnc,
+    archiveContact,
+    recordWarmIntro,
+    mergeDuplicateContacts,
+    deleteContact,
+    exportContacts,
     draftOutreach,
     analyseReply,
     getTodayActions

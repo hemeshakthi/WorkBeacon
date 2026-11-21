@@ -1414,64 +1414,398 @@ function switchJobAnalysisTab(tabName) {
   });
 }
 
+let currentNetworkStageFilter = 'All';
+
+function renderWhyThisContactModal(whyData) {
+  const modal = document.getElementById('contact-why-modal');
+  if (!modal) return;
+  document.getElementById('why-modal-contact-name').textContent = `Why ${whyData.contact_name}?`;
+  document.getElementById('why-modal-contact-company').textContent = `Associated with ${whyData.company_name || 'Employer'}`;
+  document.getElementById('why-modal-summary').textContent = whyData.overall_summary;
+
+  const container = document.getElementById('why-modal-dimensions-container');
+  container.innerHTML = '';
+
+  const dims = whyData.dimensions || {};
+  const dimLabels = {
+    target_company: '1. Target Company Alignment',
+    role_team_relevance: '2. Role & Team Relevance',
+    technical_topic_overlap: '3. Technical Topic Overlap',
+    current_association_evidence: '4. Evidence of Current Association',
+    candidate_project_overlap: '5. Candidate Project Overlap',
+    user_confirmed_relationship: '6. User-Confirmed Relationship'
+  };
+
+  Object.entries(dims).forEach(([key, val]) => {
+    const label = dimLabels[key] || key;
+    const isVerified = val.status === 'verified';
+    const isPartial = val.status === 'partial';
+    const badgeColor = isVerified ? '#15803d;background:#f0fdf4;' : (isPartial ? '#b45309;background:#fef3c7;' : '#64748b;background:#f1f5f9;');
+    const badgeText = isVerified ? 'Verified' : (isPartial ? 'Partial' : 'No Verified Reason Yet');
+
+    const card = document.createElement('div');
+    card.className = 'card p-2 border';
+    card.innerHTML = `
+      <div class="flex items-center justify-between mb-1">
+        <strong>${esc(label)}</strong>
+        <span class="badge" style="color:${badgeColor}">${badgeText}</span>
+      </div>
+      <div class="text-xs text-muted mb-1">${esc(val.reason)}</div>
+      ${val.evidence ? `<div class="text-xs font-mono p-1 bg-slate-50 rounded">Evidence: ${esc(val.evidence)}</div>` : ''}
+      ${val.source ? `<div class="text-xs text-muted mt-1">Source: ${esc(val.source)}</div>` : ''}
+    `;
+    container.appendChild(card);
+  });
+
+  modal.classList.remove('hidden');
+}
+
+function renderContactResearchModal(resData) {
+  const modal = document.getElementById('contact-research-modal');
+  if (!modal) return;
+  document.getElementById('contact-research-modal-name').textContent = resData.contact_name;
+  document.getElementById('contact-research-modal-role').textContent = `${resData.current_role} • Public Research`;
+
+  const container = document.getElementById('contact-research-modal-content');
+  container.innerHTML = `
+    <div><strong>Public Work &amp; Publications:</strong>
+      <ul style="padding-left:14px;margin-top:2px;">
+        ${(resData.public_work || []).map(pw => `<li><a href="${esc(pw.url)}" target="_blank" class="text-blue-600 hover:underline">${esc(pw.title)}</a> (${esc(pw.publisher || 'Public')}) - ${esc(pw.summary || '')}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="mt-2"><strong>Technical Expertise:</strong>
+      <div class="flex gap-1 flex-wrap mt-1">
+        ${(resData.expertise || []).map(exp => `<span class="badge badge-outline">${esc(exp)}</span>`).join('')}
+      </div>
+    </div>
+    <div class="mt-2"><strong>Conversation Topics:</strong>
+      <ul style="padding-left:14px;margin-top:2px;">
+        ${(resData.topics || []).map(t => `<li>${esc(t)}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="mt-2"><strong>Explicit Unknowns:</strong>
+      <ul style="padding-left:14px;margin-top:2px;color:#94a3b8;">
+        ${(resData.unknowns || []).map(u => `<li>${esc(u)}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+}
+
+function renderCompanyReportHTML(report) {
+  return `
+    <div class="space-y-3">
+      <div class="card-header-flex">
+        <div>
+          <h3 class="font-bold text-sm">${esc(report.company_name)} (${esc(report.domain)})</h3>
+          <p class="text-xs text-muted">${esc(report.industry || 'Technology')} • Operating in: ${esc((report.locations || []).join(', '))}</p>
+        </div>
+        <span class="badge" style="background:#e0f2fe;color:#0369a1;">Refreshed: ${esc(report.refresh_date)}</span>
+      </div>
+
+      <div class="alert alert-info text-xs">
+        ${esc(report.overview?.summary || '')}
+      </div>
+
+      <!-- Tripartite Sourced Facts vs Inferences vs Recommendations -->
+      <div class="grid grid-cols-1 gap-2">
+        <div class="card p-2 bg-emerald-50 border border-emerald-200">
+          <strong class="text-xs text-emerald-800">Sourced Facts (Official Documents &amp; Careers)</strong>
+          <ul style="padding-left:14px;margin-top:4px;" class="text-xs text-emerald-900 space-y-1">
+            ${(report.sourced_facts || []).map(f => `<li>${esc(f.fact)} <a href="${esc(f.source)}" target="_blank" class="text-blue-600 underline">[Source]</a> <span class="font-mono text-muted text-xs">SHA256:${esc((f.checksum || '').substring(0, 8))}...</span></li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="card p-2 bg-blue-50 border border-blue-200">
+          <strong class="text-xs text-blue-800">Inferences (Technical Overlap Analysis)</strong>
+          <ul style="padding-left:14px;margin-top:4px;" class="text-xs text-blue-900 space-y-1">
+            ${(report.inferences || []).map(inf => `<li>${esc(inf.inference)} <div class="text-muted text-xs">Basis: ${esc(inf.basis)} (Confidence: ${esc(inf.confidence || 'high')})</div></li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="card p-2 bg-purple-50 border border-purple-200">
+          <strong class="text-xs text-purple-800">Recommendations (Outreach Strategy)</strong>
+          <ul style="padding-left:14px;margin-top:4px;" class="text-xs text-purple-900 space-y-1">
+            ${(report.recommendations || []).map(r => `<li><strong>${esc(r.recommendation)}</strong> <span class="text-muted text-xs">- ${esc(r.rationale)}</span></li>`).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Public Engineering Signals -->
+      <div class="card p-2">
+        <strong class="text-xs">Public Engineering Signals:</strong>
+        <div class="space-y-2 mt-1">
+          ${(report.engineering_signals || []).map(sig => `
+            <div class="p-1 border rounded bg-slate-50 text-xs">
+              <div class="font-bold">${esc(sig.title)}</div>
+              <div class="text-muted italic my-1">"${esc(sig.exact_passage || '')}"</div>
+              <div class="flex gap-1 flex-wrap my-1">
+                ${(sig.tech_stack || []).map(t => `<span class="badge badge-outline text-xs">${esc(t)}</span>`).join('')}
+              </div>
+              <a href="${esc(sig.source_url)}" target="_blank" class="text-blue-600 underline text-xs">Verified Source ↗</a>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 3 Bespoke Conversation Topics -->
+      <div class="card p-2">
+        <strong class="text-xs">3 Sourced Conversation Topics:</strong>
+        <ol style="padding-left:18px;margin-top:4px;" class="text-xs space-y-1">
+          ${(report.conversation_topics || []).map(top => `<li>${esc(top)}</li>`).join('')}
+        </ol>
+      </div>
+
+      <!-- Explicit Unknowns -->
+      <div class="card p-2 bg-slate-50 border border-slate-200">
+        <strong class="text-xs text-slate-700">Explicit Unknowns (Not Inferred / Missing from Public Data):</strong>
+        <ul style="padding-left:14px;margin-top:4px;color:#64748b;" class="text-xs space-y-1">
+          ${(report.unknowns || []).map(u => `<li>${esc(u)}</li>`).join('')}
+        </ul>
+      </div>
+
+      <!-- Role Openings -->
+      ${(report.current_roles || []).length > 0 ? `
+        <div class="card p-2">
+          <strong class="text-xs">Current Role Openings:</strong>
+          <ul style="padding-left:14px;margin-top:4px;" class="text-xs space-y-1">
+            ${(report.current_roles || []).map(ro => `<li><a href="${esc(ro.url)}" target="_blank" class="text-blue-600 underline">${esc(ro.title)}</a> (${esc(ro.location || 'Australia')})</li>`).join('')}
+          </ul>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
 // ==================== NETWORK & CRM ====================
 async function renderNetworkView() {
-  const contacts = await ClientStateRepository.getContacts();
+  let contacts = [];
+  try {
+    const backendContacts = await ApiClient.listContacts({ include_archived: true, include_dnc: true });
+    if (backendContacts && backendContacts.length > 0) {
+      contacts = backendContacts;
+      for (const bc of backendContacts) {
+        await ClientStateRepository.saveContact(bc);
+      }
+    } else {
+      contacts = await ClientStateRepository.getContacts();
+    }
+  } catch (_) {
+    contacts = await ClientStateRepository.getContacts();
+  }
+
+  // Populate Linked Job and Linked Project dropdowns in Add Contact Panel
+  try {
+    const jobs = await ClientStateRepository.getJobs();
+    const jobSelect = document.getElementById('contact-linked-job');
+    if (jobSelect) {
+      jobSelect.innerHTML = '<option value="" selected>None / General Network</option>' +
+        jobs.map(j => `<option value="${esc(j.id)}">${esc(j.title)} (${esc(j.company_name || 'Employer')})</option>`).join('');
+    }
+    const profile = await ClientStateRepository.getProfile();
+    const projSelect = document.getElementById('contact-linked-project');
+    if (projSelect) {
+      const projs = profile.projects || [];
+      projSelect.innerHTML = '<option value="" selected>None / Select Verified Project</option>' +
+        projs.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.category)})</option>`).join('');
+    }
+  } catch (_) {}
+
+  // Apply filters
+  const searchInput = document.getElementById('network-search-input');
+  const searchQ = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+  let filtered = contacts;
+  if (currentNetworkStageFilter === 'DNC') {
+    filtered = filtered.filter(c => c.do_not_contact);
+  } else if (currentNetworkStageFilter === 'Archived') {
+    filtered = filtered.filter(c => c.is_archived);
+  } else if (currentNetworkStageFilter !== 'All') {
+    filtered = filtered.filter(c => (c.stage || 'Researched').toLowerCase() === currentNetworkStageFilter.toLowerCase() && !c.is_archived);
+  } else {
+    filtered = filtered.filter(c => !c.is_archived);
+  }
+
+  if (searchQ) {
+    filtered = filtered.filter(c =>
+      (c.name || '').toLowerCase().includes(searchQ) ||
+      (c.role || '').toLowerCase().includes(searchQ) ||
+      (c.company || '').toLowerCase().includes(searchQ) ||
+      (c.notes || '').toLowerCase().includes(searchQ)
+    );
+  }
+
   const listEl = document.getElementById('contacts-list');
   listEl.innerHTML = '';
 
-  if (contacts.length === 0) {
+  if (filtered.length === 0) {
     listEl.innerHTML = `
       <div class="card" style="text-align:center;color:var(--text-muted);padding:24px 12px;">
-        <p>No contacts recorded yet.</p>
-        <p class="text-xs mt-2">Add contacts manually or draft outreach to populate your pipeline.</p>
+        <p>No contacts matching current filter.</p>
+        <p class="text-xs mt-2">Adjust search/stage filter or click '+ Add Contact Manually'.</p>
       </div>`;
     return;
   }
 
-  contacts.forEach(c => {
+  filtered.forEach(c => {
     const row = document.createElement('div');
     row.className = 'contact-row-card';
     const stageClass = c.stage || 'Researched';
+    const isDnc = c.do_not_contact;
+    const isArchived = c.is_archived;
+
     row.innerHTML = `
-      <div class="contact-row-header">
-        <strong style="color:var(--text-main);font-size:12px;">${esc(c.name)}</strong>
-        <span class="stage-badge ${stageClass}">${esc(c.stage)}</span>
+      <div class="contact-row-header flex items-center justify-between">
+        <div>
+          <strong style="color:var(--text-main);font-size:12px;">${esc(c.name)}</strong>
+          ${isDnc ? '<span class="badge badge-error ml-1" style="background:#fee2e2;color:#b91c1c;">DNC</span>' : ''}
+          ${isArchived ? '<span class="badge ml-1" style="background:#f1f5f9;color:#64748b;">Archived</span>' : ''}
+          ${c.provenance ? `<span class="badge ml-1 text-xs" style="font-size:9px;">${esc(c.provenance)}</span>` : ''}
+        </div>
+        <span class="stage-badge ${stageClass}">${esc(c.stage || 'Researched')}</span>
       </div>
-      <div class="text-xs" style="color:var(--text-muted);">${esc(c.headline || c.company || '')}</div>
-      ${c.lastMessage ? `<div class="text-xs mt-2" style="color:#475569;font-style:italic;">"${esc(truncateStr(c.lastMessage, 90))}"</div>` : ''}
-      <div class="action-row mt-2">
-        <button class="btn-xs btn-outline btn-contact-draft" data-id="${c.id}" data-name="${esc(c.name)}" data-company="${esc(c.company || '')}">Draft Outreach</button>
+      <div class="text-xs" style="color:var(--text-muted);">${esc(c.role || c.headline || 'Professional Contact')} @ <strong>${esc(c.company || 'Target Employer')}</strong>${c.location ? ` • ${esc(c.location)}` : ''}</div>
+      ${c.context_excerpt ? `<div class="text-xs mt-1" style="color:#475569;font-style:italic;">"${esc(truncateStr(c.context_excerpt, 110))}"</div>` : ''}
+      <div class="flex items-center gap-1 mt-1 text-xs text-muted flex-wrap">
+        ${c.profile_url ? `<a href="${esc(c.profile_url)}" target="_blank" class="text-blue-600 hover:underline">LinkedIn ↗</a>` : ''}
+        ${c.public_work_url ? `<a href="${esc(c.public_work_url)}" target="_blank" class="text-emerald-600 hover:underline">Public Work ↗</a>` : ''}
+        ${c.linked_job_id ? '<span class="badge" style="background:#e0f2fe;color:#0369a1;">Opportunity Linked</span>' : ''}
+        ${c.candidate_project_id ? '<span class="badge" style="background:#f0fdf4;color:#15803d;">Project Evidence Linked</span>' : ''}
+      </div>
+      <div class="action-row mt-2 flex flex-wrap gap-1">
+        <button class="btn-xs btn-primary btn-contact-draft" data-id="${c.id}" data-name="${esc(c.name)}" data-company="${esc(c.company || '')}" ${isDnc ? 'disabled title="DNC suppresses outreach suggestions"' : ''}>Draft Outreach</button>
+        <button class="btn-xs btn-outline btn-contact-why" data-id="${c.id}">Why Contact?</button>
+        <button class="btn-xs btn-outline btn-contact-research" data-id="${c.id}">Research</button>
+        <button class="btn-xs btn-ghost btn-contact-warm" data-id="${c.id}" data-name="${esc(c.name)}">+ Warm Intro</button>
+        <button class="btn-xs btn-ghost btn-contact-dnc" data-id="${c.id}">${isDnc ? 'Unmark DNC' : 'Mark DNC'}</button>
+        <button class="btn-xs btn-ghost btn-contact-reply" data-id="${c.id}">Mark Replied</button>
+        <button class="btn-xs btn-ghost btn-contact-archive" data-id="${c.id}">${isArchived ? 'Unarchive' : 'Archive'}</button>
         <button class="btn-xs btn-ghost btn-contact-advance" data-id="${c.id}">Advance Stage</button>
+        <button class="btn-xs btn-ghost text-red-600 btn-contact-del" data-id="${c.id}">Delete</button>
       </div>
     `;
     listEl.appendChild(row);
   });
 
-  // Wire buttons in contact rows
-  document.querySelectorAll('.btn-contact-draft').forEach(b => {
-    b.addEventListener('click', (e) => {
+  // Attach card event listeners
+  listEl.querySelectorAll('.btn-contact-draft').forEach(b => {
+    b.onclick = (e) => {
       const name = e.target.dataset.name;
       const co = e.target.dataset.company;
       document.getElementById('outreach-recipient').value = name;
       document.getElementById('outreach-company').value = co;
       switchView('messages');
       generateDraftText();
-    });
+    };
   });
 
-  document.querySelectorAll('.btn-contact-advance').forEach(b => {
-    b.addEventListener('click', async (e) => {
+  listEl.querySelectorAll('.btn-contact-why').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      showToast('Evaluating 6-dimension contact rationale...');
+      try {
+        const whyData = await ApiClient.getWhyThisContact(id);
+        renderWhyThisContactModal(whyData);
+      } catch (err) {
+        showToast(`Failed to evaluate rationale: ${err.message}`);
+      }
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-research').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      showToast('Conducting permitted public contact research...');
+      try {
+        const resData = await ApiClient.researchContact(id);
+        renderContactResearchModal(resData);
+      } catch (err) {
+        showToast(`Contact research failed: ${err.message}`);
+      }
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-warm').forEach(b => {
+    b.onclick = (e) => {
+      const id = e.target.dataset.id;
+      const name = e.target.dataset.name;
+      document.getElementById('input-warm-intro-contact-id').value = id;
+      document.getElementById('warm-intro-modal-title').textContent = `Record Warm Introduction: ${name}`;
+      document.getElementById('contact-warm-intro-modal').classList.remove('hidden');
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-dnc').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      try {
+        const updated = await ApiClient.toggleContactDnc(id);
+        await ClientStateRepository.updateContact(id, { do_not_contact: updated.do_not_contact });
+        await renderNetworkView();
+        showToast(updated.do_not_contact ? 'Contact marked as Do Not Contact (DNC).' : 'DNC status cleared.');
+      } catch (err) {
+        showToast(`Failed: ${err.message}`);
+      }
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-reply').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      try {
+        await ApiClient.markContactReplied(id);
+        await ClientStateRepository.updateContactStage(id, 'Replied');
+        await renderNetworkView();
+        showToast('Contact marked as Replied.');
+      } catch (err) {
+        showToast(`Failed: ${err.message}`);
+      }
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-archive').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      try {
+        const updated = await ApiClient.archiveContact(id);
+        await ClientStateRepository.updateContact(id, { is_archived: updated.is_archived });
+        await renderNetworkView();
+        showToast(updated.is_archived ? 'Contact archived.' : 'Contact restored from archive.');
+      } catch (err) {
+        showToast(`Failed: ${err.message}`);
+      }
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-advance').forEach(b => {
+    b.onclick = async (e) => {
       const id = e.target.dataset.id;
       const stages = Schemas.RelationshipStages;
       const c = contacts.find(item => item.id === id);
       if (c) {
-        const nextIdx = (stages.indexOf(c.stage) + 1) % stages.length;
-        await ClientStateRepository.updateContactStage(id, stages[nextIdx]);
+        const nextIdx = (stages.indexOf(c.stage || 'Researched') + 1) % stages.length;
+        const nextStage = stages[nextIdx];
+        try {
+          await ApiClient.updateContactStage(id, nextStage);
+        } catch (_) {}
+        await ClientStateRepository.updateContactStage(id, nextStage);
         await renderNetworkView();
-        showToast(`Contact stage updated to ${stages[nextIdx]}.`);
+        showToast(`Stage updated to ${nextStage}.`);
       }
-    });
+    };
+  });
+
+  listEl.querySelectorAll('.btn-contact-del').forEach(b => {
+    b.onclick = async (e) => {
+      const id = e.target.dataset.id;
+      if (!confirm('Are you sure you want to delete this contact record?')) return;
+      try {
+        await ApiClient.deleteContact(id);
+      } catch (_) {}
+      await ClientStateRepository.deleteContact(id);
+      await renderNetworkView();
+      showToast('Contact deleted.');
+    };
   });
 }
 
@@ -1975,6 +2309,287 @@ function wireActionButtons() {
       document.getElementById('contact-research-box').classList.add('hidden');
     };
   }
+
+  // ==================== PHASE 7: COMPANY RESEARCH & NETWORK CONTROLS ====================
+
+  // 1. Research Company from Job Intelligence Tab
+  const jobResearchCompanyBtn = document.getElementById('btn-job-research-company');
+  if (jobResearchCompanyBtn) {
+    jobResearchCompanyBtn.onclick = async () => {
+      const titleEl = document.getElementById('job-company-signal-title');
+      const domainEl = document.getElementById('job-company-signal-domain');
+      const roleInput = document.getElementById('job-research-role-input');
+      const locInput = document.getElementById('job-research-loc-input');
+
+      const companyName = titleEl ? titleEl.textContent.trim() : 'Atlassian';
+      const domain = domainEl ? domainEl.textContent.replace('Domain:', '').trim() : 'atlassian.com';
+      const targetRole = roleInput ? roleInput.value.trim() : 'Software Engineer';
+      const location = locInput ? locInput.value.trim() : 'Sydney, NSW';
+
+      const progressCard = document.getElementById('job-company-progress-card');
+      const progressBar = document.getElementById('job-company-progress-bar');
+      const progressStep = document.getElementById('job-company-progress-step');
+      const progressPct = document.getElementById('job-company-progress-pct');
+      const timeline = document.getElementById('job-company-events-timeline');
+      const content = document.getElementById('job-company-signals-content');
+
+      if (progressCard) progressCard.classList.remove('hidden');
+      if (progressBar) progressBar.style.width = '20%';
+      if (progressStep) progressStep.textContent = 'Resolving authoritative public sources...';
+      if (progressPct) progressPct.textContent = '20%';
+      if (timeline) timeline.innerHTML = '<div>[Task Init] Initiating official public crawl...</div>';
+
+      showToast(`Initiating background employer research for ${companyName}...`);
+
+      try {
+        const task = await ApiClient.startCompanyResearch({
+          company_name: companyName,
+          domain,
+          target_role: targetRole,
+          location
+        });
+
+        if (progressBar) progressBar.style.width = '100%';
+        if (progressStep) progressStep.textContent = 'Employer research completed and verified against official sources.';
+        if (progressPct) progressPct.textContent = '100%';
+
+        if (timeline && task.events) {
+          timeline.innerHTML = task.events.map(e => `<div>[${e.step}] ${esc(e.message)} (${e.progress_pct}%)</div>`).join('');
+        }
+
+        if (content && task.result) {
+          content.innerHTML = renderCompanyReportHTML(task.result);
+        }
+        showToast(`Employer research for ${companyName} completed.`);
+      } catch (err) {
+        if (progressStep) progressStep.textContent = `Research error: ${err.message}`;
+        showToast(`Research failed: ${err.message}`);
+      }
+    };
+  }
+
+  // 2. Network -> Research Company Modal Open & Close
+  const netResearchCompanyBtn = document.getElementById('btn-network-research-company');
+  const netCompanyModal = document.getElementById('network-company-research-modal');
+  if (netResearchCompanyBtn && netCompanyModal) {
+    netResearchCompanyBtn.onclick = () => {
+      netCompanyModal.classList.remove('hidden');
+    };
+  }
+
+  const closeCompanyResearchModalBtn = document.getElementById('btn-close-company-research-modal');
+  if (closeCompanyResearchModalBtn && netCompanyModal) {
+    closeCompanyResearchModalBtn.onclick = () => {
+      netCompanyModal.classList.add('hidden');
+    };
+  }
+
+  // 3. Standalone Company Research Task Execution
+  const startCompanyResearchTaskBtn = document.getElementById('btn-start-company-research-task');
+  if (startCompanyResearchTaskBtn) {
+    startCompanyResearchTaskBtn.onclick = async () => {
+      const compInput = document.getElementById('net-research-company-input');
+      const roleInput = document.getElementById('net-research-role-input');
+      const locInput = document.getElementById('net-research-loc-input');
+
+      const companyName = compInput ? compInput.value.trim() : 'Atlassian';
+      const targetRole = roleInput ? roleInput.value.trim() : 'Software Engineer';
+      const location = locInput ? locInput.value.trim() : 'Sydney, NSW';
+
+      if (!companyName) {
+        showToast('Please enter an employer name or domain.');
+        return;
+      }
+
+      const progressBox = document.getElementById('net-research-progress-box');
+      const progressBar = document.getElementById('net-research-progress-bar');
+      const progressStep = document.getElementById('net-research-progress-step');
+      const progressPct = document.getElementById('net-research-progress-pct');
+      const timeline = document.getElementById('net-research-events-timeline');
+      const reportBox = document.getElementById('net-research-report-box');
+
+      if (progressBox) progressBox.classList.remove('hidden');
+      if (progressBar) progressBar.style.width = '20%';
+      if (progressStep) progressStep.textContent = 'Resolving authoritative public sources...';
+      if (progressPct) progressPct.textContent = '20%';
+      if (timeline) timeline.innerHTML = '<div>[Task Init] Initiating official public crawl...</div>';
+
+      try {
+        const task = await ApiClient.startCompanyResearch({
+          company_name: companyName,
+          domain: companyName.includes('.') ? companyName : `${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com.au`,
+          target_role: targetRole,
+          location
+        });
+
+        if (progressBar) progressBar.style.width = '100%';
+        if (progressStep) progressStep.textContent = 'Research completed successfully.';
+        if (progressPct) progressPct.textContent = '100%';
+
+        if (timeline && task.events) {
+          timeline.innerHTML = task.events.map(e => `<div>[${e.step}] ${esc(e.message)}</div>`).join('');
+        }
+
+        if (reportBox && task.result) {
+          reportBox.innerHTML = renderCompanyReportHTML(task.result);
+          reportBox.classList.remove('hidden');
+        }
+        showToast(`Research for ${companyName} completed.`);
+      } catch (err) {
+        if (progressStep) progressStep.textContent = `Research error: ${err.message}`;
+        showToast(`Error: ${err.message}`);
+      }
+    };
+  }
+
+  // 4. Merge Duplicate Contacts Dialog
+  const netMergeDialogBtn = document.getElementById('btn-network-merge-dialog');
+  const netMergeModal = document.getElementById('network-merge-modal');
+  if (netMergeDialogBtn && netMergeModal) {
+    netMergeDialogBtn.onclick = async () => {
+      const contacts = await ClientStateRepository.getContacts();
+      const targetSelect = document.getElementById('select-merge-target');
+      const sourceSelect = document.getElementById('select-merge-source');
+
+      if (targetSelect && sourceSelect) {
+        const optionsHtml = contacts.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.company || 'Employer')})</option>`).join('');
+        targetSelect.innerHTML = optionsHtml;
+        sourceSelect.innerHTML = optionsHtml;
+      }
+      netMergeModal.classList.remove('hidden');
+    };
+  }
+
+  const cancelMergeBtn = document.getElementById('btn-cancel-merge-contacts');
+  if (cancelMergeBtn && netMergeModal) {
+    cancelMergeBtn.onclick = () => {
+      netMergeModal.classList.add('hidden');
+    };
+  }
+
+  const confirmMergeBtn = document.getElementById('btn-confirm-merge-contacts');
+  if (confirmMergeBtn) {
+    confirmMergeBtn.onclick = async () => {
+      const targetId = document.getElementById('select-merge-target').value;
+      const sourceId = document.getElementById('select-merge-source').value;
+      const checkbox = document.getElementById('checkbox-merge-confirm');
+
+      if (targetId === sourceId) {
+        showToast('Please select two distinct contacts to merge.');
+        return;
+      }
+
+      if (!checkbox || !checkbox.checked) {
+        showToast('Please check the confirmation box to proceed with merging.');
+        return;
+      }
+
+      try {
+        const res = await ApiClient.mergeDuplicateContacts(targetId, sourceId, true);
+        await ClientStateRepository.deleteContact(sourceId);
+        if (netMergeModal) netMergeModal.classList.add('hidden');
+        await renderNetworkView();
+        showToast(res.message || 'Contacts successfully merged.');
+      } catch (err) {
+        showToast(`Merge failed: ${err.message}`);
+      }
+    };
+  }
+
+  // 5. Export Network Controls
+  const exportNetworkBtn = document.getElementById('btn-export-network');
+  if (exportNetworkBtn) {
+    exportNetworkBtn.onclick = async () => {
+      showToast('Exporting professional network...');
+      try {
+        const exportData = await ApiClient.exportContacts();
+        const jsonStr = JSON.stringify(exportData, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ark-abroad-network-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${exportData.total_contacts} contacts to JSON.`);
+      } catch (err) {
+        showToast(`Export failed: ${err.message}`);
+      }
+    };
+  }
+
+  // 6. Close Modals (Why, Research, Warm Intro)
+  const closeWhyModalBtn = document.getElementById('btn-close-why-modal');
+  if (closeWhyModalBtn) {
+    closeWhyModalBtn.onclick = () => {
+      const m = document.getElementById('contact-why-modal');
+      if (m) m.classList.add('hidden');
+    };
+  }
+
+  const closeContactResModalBtn = document.getElementById('btn-close-contact-research-modal');
+  if (closeContactResModalBtn) {
+    closeContactResModalBtn.onclick = () => {
+      const m = document.getElementById('contact-research-modal');
+      if (m) m.classList.add('hidden');
+    };
+  }
+
+  const cancelWarmIntroBtn = document.getElementById('btn-cancel-warm-intro');
+  if (cancelWarmIntroBtn) {
+    cancelWarmIntroBtn.onclick = () => {
+      const m = document.getElementById('contact-warm-intro-modal');
+      if (m) m.classList.add('hidden');
+    };
+  }
+
+  const saveWarmIntroBtn = document.getElementById('btn-save-warm-intro');
+  if (saveWarmIntroBtn) {
+    saveWarmIntroBtn.onclick = async () => {
+      const contactId = document.getElementById('input-warm-intro-contact-id').value;
+      const confirmedBy = document.getElementById('input-warm-intro-confirmed-by').value.trim();
+      const relType = document.getElementById('select-warm-intro-type').value;
+      const context = document.getElementById('textarea-warm-intro-context').value.trim();
+
+      if (!confirmedBy) {
+        showToast('Confirmed by field is required.');
+        return;
+      }
+
+      try {
+        await ApiClient.recordWarmIntro(contactId, {
+          confirmed_by: confirmedBy,
+          relationship_type: relType,
+          context: context || 'Mutual professional collaboration'
+        });
+        const m = document.getElementById('contact-warm-intro-modal');
+        if (m) m.classList.add('hidden');
+        await renderNetworkView();
+        showToast(`Recorded warm introduction link confirmed by ${confirmedBy}.`);
+      } catch (err) {
+        showToast(`Failed: ${err.message}`);
+      }
+    };
+  }
+
+  // 7. Network Filters & Search Input Listeners
+  const netSearchInput = document.getElementById('network-search-input');
+  if (netSearchInput) {
+    netSearchInput.oninput = () => {
+      renderNetworkView();
+    };
+  }
+
+  document.querySelectorAll('.pipeline-filters .filter-chip').forEach(chip => {
+    chip.onclick = (e) => {
+      document.querySelectorAll('.pipeline-filters .filter-chip').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+      currentNetworkStageFilter = e.target.dataset.stage || 'All';
+      renderNetworkView();
+    };
+  });
 
   // ==================== JOB INTELLIGENCE & CAPTURE WIRING ====================
   const captureFromTabBtn = document.getElementById('btn-capture-from-tab');

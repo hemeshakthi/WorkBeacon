@@ -33,6 +33,7 @@ class User(Base):
     jobs = relationship("Job", back_populates="user", cascade="all, delete-orphan")
     shifts = relationship("WorkShift", back_populates="user", cascade="all, delete-orphan")
     reminders = relationship("Reminder", back_populates="user", cascade="all, delete-orphan")
+    company_research_tasks = relationship("CompanyResearchTask", back_populates="user", cascade="all, delete-orphan")
 
 class CandidateProfile(Base):
     __tablename__ = "candidate_profiles"
@@ -253,13 +254,48 @@ class Company(Base):
     industry = Column(String(255), nullable=True)
     locations = Column(JSON, default=list)
     overview = Column(JSON, default=dict)
+    products = Column(JSON, default=list)
     engineering_signals = Column(JSON, default=list)
     hiring_signals = Column(JSON, default=list)
+    current_roles = Column(JSON, default=list)
+    hiring_sponsorship_language = Column(Text, nullable=True)
+    team_context = Column(JSON, default=list)
+    conversation_topics = Column(JSON, default=list)
+    unknowns = Column(JSON, default=list)
+    sources = Column(JSON, default=list)
+    sourced_facts = Column(JSON, default=list)
+    inferences = Column(JSON, default=list)
+    recommendations = Column(JSON, default=list)
+    research_status = Column(String(50), default="unresearched")
+    last_researched_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     jobs = relationship("Job", back_populates="company")
     contacts = relationship("Contact", back_populates="company_entity")
+    research_tasks = relationship("CompanyResearchTask", back_populates="company")
+
+class CompanyResearchTask(Base):
+    __tablename__ = "company_research_tasks"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    company_id = Column(String(36), ForeignKey("companies.id", ondelete="SET NULL"), nullable=True, index=True)
+    company_name = Column(String(255), nullable=False)
+    domain = Column(String(255), nullable=False)
+    job_id = Column(String(36), ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True)
+    target_role = Column(String(255), nullable=True)
+    location = Column(String(255), nullable=True)
+    status = Column(String(50), default="pending")  # pending, fetching_sources, extracting_signals, synthesizing_report, completed, failed
+    progress_pct = Column(Integer, default=0)
+    current_step = Column(String(255), default="Task initiated")
+    events = Column(JSON, default=list)
+    result = Column(JSON, nullable=True)
+    error = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    user = relationship("User", back_populates="company_research_tasks")
+    company = relationship("Company", back_populates="research_tasks")
 
 class Job(Base):
     __tablename__ = "jobs"
@@ -307,11 +343,26 @@ class Contact(Base):
     stage = Column(String(50), default="Researched")
     do_not_contact = Column(Boolean, default=False)
     notes = Column(Text, nullable=True)
+
+    # Phase 7 additions
+    linked_job_id = Column(String(36), ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True, index=True)
+    candidate_project_id = Column(String(36), ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True)
+    user_relationship = Column(String(100), default="none_direct")
+    is_archived = Column(Boolean, default=False)
+    research_data = Column(JSON, default=dict)
+    why_this_contact = Column(JSON, default=dict)
+    relationship_links = Column(JSON, default=list)
+    notes_history = Column(JSON, default=list)
+    replied_at = Column(DateTime(timezone=True), nullable=True)
+    last_contacted_at = Column(DateTime(timezone=True), nullable=True)
+
     created_at = Column(DateTime(timezone=True), default=utc_now)
     updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     user = relationship("User", back_populates="contacts")
     company_entity = relationship("Company", back_populates="contacts")
+    linked_job = relationship("Job", foreign_keys=[linked_job_id])
+    candidate_project = relationship("Project", foreign_keys=[candidate_project_id])
 
 class OutreachRecord(Base):
     __tablename__ = "outreach_records"

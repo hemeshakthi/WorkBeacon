@@ -375,13 +375,46 @@
             </div>
           </div>
 
-          <!-- Tab 4: Company Signals -->
+          <!-- Tab 4: Company Signals & Public Research (Phase 7) -->
           <div class="tab-panel hidden" id="tab-panel-company">
-            <div class="card p-2">
-              <h4 class="font-bold mb-1" id="job-company-signal-title">Target Employer</h4>
-              <p class="text-xs text-muted mb-2" id="job-company-signal-domain">Domain: company.com.au</p>
+            <div class="card p-2 mb-2">
+              <div class="card-header-flex mb-1">
+                <div>
+                  <h4 class="font-bold text-sm" id="job-company-signal-title">Target Employer</h4>
+                  <p class="text-xs text-muted" id="job-company-signal-domain">Domain: company.com.au</p>
+                </div>
+                <button class="btn btn-xs btn-primary" id="btn-job-research-company">Research Employer</button>
+              </div>
+
+              <!-- Research Trigger & Config -->
+              <div class="field-row mt-2 mb-2">
+                <div class="field-group flex-1">
+                  <label class="field-label" for="job-research-role-input">Target Role</label>
+                  <input type="text" id="job-research-role-input" class="field-input text-xs" placeholder="e.g. Backend Engineer" value="Software Engineer" />
+                </div>
+                <div class="field-group flex-1">
+                  <label class="field-label" for="job-research-loc-input">Location</label>
+                  <input type="text" id="job-research-loc-input" class="field-input text-xs" placeholder="e.g. Sydney, NSW" value="Sydney, NSW" />
+                </div>
+              </div>
+
+              <!-- Real Background Task Progress Indicator -->
+              <div class="card p-2 mb-2 hidden bg-slate-50 border border-blue-200" id="job-company-progress-card">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-blue-700" id="job-company-progress-step">Initiating Employer Research...</span>
+                  <span class="text-xs font-mono font-bold text-blue-600" id="job-company-progress-pct">0%</span>
+                </div>
+                <div class="progress-bar-bg mb-2" style="background:#e2e8f0;height:4px;border-radius:2px;overflow:hidden;">
+                  <div class="progress-bar-fill" id="job-company-progress-bar" style="background:#2563eb;height:100%;width:0%;transition:width 0.3s;"></div>
+                </div>
+                <div class="text-xs text-muted space-y-1 font-mono" id="job-company-events-timeline" style="max-height:80px;overflow-y:auto;">
+                  <!-- Live event milestones populated here -->
+                </div>
+              </div>
+
+              <!-- Comprehensive Research Report Container -->
               <div id="job-company-signals-content">
-                <!-- Populated dynamically -->
+                <p class="text-xs text-muted italic">Click 'Research Employer' to fetch official sources, engineering blog architecture posts, and sponsorship language.</p>
               </div>
             </div>
           </div>
@@ -785,17 +818,27 @@
           <p class="view-desc">Track professional contacts, relationship stages, and agreed next steps.</p>
         </div>
 
-        <div class="pipeline-filters">
+        <div class="pipeline-filters mb-2">
           <button class="filter-chip active" data-stage="All">All</button>
           <button class="filter-chip" data-stage="Researched">Researched</button>
           <button class="filter-chip" data-stage="Drafted">Drafted</button>
           <button class="filter-chip" data-stage="Contacted">Contacted</button>
+          <button class="filter-chip" data-stage="Replied">Replied</button>
           <button class="filter-chip" data-stage="Conversation">Conversation</button>
+          <button class="filter-chip" data-stage="DNC">DNC</button>
+          <button class="filter-chip" data-stage="Archived">Archived</button>
+        </div>
+
+        <div class="mb-2">
+          <input type="text" id="network-search-input" class="field-input text-xs" placeholder="Search contacts by name, role, company, or note..." />
         </div>
 
         <div class="action-row mb-3">
           <button class="btn btn-sm btn-outline" id="btn-show-add-contact">+ Add Contact Manually</button>
           <button class="btn btn-sm btn-outline" id="btn-capture-contact-tab">Use This Tab</button>
+          <button class="btn btn-sm btn-outline" id="btn-network-research-company">Research Company</button>
+          <button class="btn btn-sm btn-outline" id="btn-network-merge-dialog">Merge Duplicates</button>
+          <button class="btn btn-sm btn-outline" id="btn-export-network">Export Network</button>
         </div>
 
         <!-- Active Tab Reference Preview Banner -->
@@ -860,6 +903,32 @@
             </div>
           </div>
 
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-user-relationship">User-Confirmed Relationship</label>
+              <select id="contact-user-relationship" class="field-select">
+                <option value="none_direct" selected>Cold / No Prior Direct Link</option>
+                <option value="former_colleague">Former Colleague</option>
+                <option value="alumni">University Alumni</option>
+                <option value="meetup">Met at Tech Meetup / Conference</option>
+                <option value="mutual_collaborator">Mutual Open Source Collaborator</option>
+              </select>
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="contact-linked-job">Link to Saved Opportunity</label>
+              <select id="contact-linked-job" class="field-select">
+                <option value="" selected>None / General Network</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mb-2">
+            <label class="field-label" for="contact-linked-project">Link to Candidate Project Evidence</label>
+            <select id="contact-linked-project" class="field-select">
+              <option value="" selected>None / Select Verified Project</option>
+            </select>
+          </div>
+
           <div class="form-group mb-2">
             <label class="field-label" for="contact-why-contacting">Why Contacting (Purpose)</label>
             <input type="text" id="contact-why-contacting" class="field-input" placeholder="e.g. Mutual focus on distributed consensus & Kafka idempotency" />
@@ -904,6 +973,143 @@
 
         <div class="contacts-list" id="contacts-list">
           <!-- Populated from state repository -->
+        </div>
+
+        <!-- 1. 'Why This Contact?' 6-Dimension Evaluation Modal -->
+        <div class="card mb-3 hidden border-blue-300" id="contact-why-modal">
+          <div class="card-header-flex mb-2">
+            <div>
+              <div class="card-title" id="why-modal-contact-name">Why This Contact?</div>
+              <div class="text-xs text-muted" id="why-modal-contact-company">6-Dimension Grounded Fit Evaluation</div>
+            </div>
+            <button class="btn btn-xs btn-outline" id="btn-close-why-modal">Close</button>
+          </div>
+          <div class="alert alert-info text-xs mb-2" id="why-modal-summary">Evaluating rationale...</div>
+          <div class="space-y-2 text-xs" id="why-modal-dimensions-container">
+            <!-- 6 dimensions populated dynamically -->
+          </div>
+          <div class="text-xs text-muted mt-2 pt-2 border-t" id="why-modal-disclaimer">
+            Ark Abroad contact evaluations are based strictly on user-supplied context and verified public facts. No opaque network score is calculated.
+          </div>
+        </div>
+
+        <!-- 2. Contact Public Research Modal -->
+        <div class="card mb-3 hidden border-emerald-300" id="contact-research-modal">
+          <div class="card-header-flex mb-2">
+            <div>
+              <div class="card-title" id="contact-research-modal-name">Public Contact Research</div>
+              <div class="text-xs text-muted" id="contact-research-modal-role">Permitted Public Publications &amp; Contributions</div>
+            </div>
+            <button class="btn btn-xs btn-outline" id="btn-close-contact-research-modal">Close</button>
+          </div>
+          <div class="text-xs space-y-2" id="contact-research-modal-content">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="alert alert-legal text-xs mt-2" id="contact-research-modal-safety">
+            In accordance with Ark privacy policy, no hiring authority, private email/phone, visa status, or private relationship was inferred.
+          </div>
+        </div>
+
+        <!-- 3. Merge Duplicate Contacts Modal -->
+        <div class="card mb-3 hidden border-amber-300" id="network-merge-modal">
+          <div class="card-header-flex mb-2">
+            <div class="card-title">Merge Duplicate Contact Records</div>
+            <span class="badge badge-warning">Explicit Confirmation Required</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Select the primary contact to keep and the duplicate record to merge into it. Non-empty notes and links will be combined.
+          </p>
+          <div class="form-group mb-2">
+            <label class="field-label" for="select-merge-target">Primary Contact (To Keep)</label>
+            <select id="select-merge-target" class="field-select text-xs"></select>
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="select-merge-source">Duplicate Contact (To Merge &amp; Delete)</label>
+            <select id="select-merge-source" class="field-select text-xs"></select>
+          </div>
+          <div class="form-group mb-3">
+            <label class="flex items-center gap-2 text-xs">
+              <input type="checkbox" id="checkbox-merge-confirm" />
+              <span>I explicitly confirm merging these contacts. This action cannot be undone.</span>
+            </label>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-sm btn-primary" id="btn-confirm-merge-contacts">Merge Records</button>
+            <button class="btn btn-sm btn-ghost" id="btn-cancel-merge-contacts">Cancel</button>
+          </div>
+        </div>
+
+        <!-- 4. User-Confirmed Warm Introduction Modal -->
+        <div class="card mb-3 hidden border-indigo-300" id="contact-warm-intro-modal">
+          <div class="card-header-flex mb-2">
+            <div class="card-title" id="warm-intro-modal-title">Record Warm Introduction Link</div>
+            <span class="badge">Explicit User Confirmation Only</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Mutual connections are NEVER inferred from scraped data or algorithmic similarity. Record who verified this link.
+          </p>
+          <input type="hidden" id="input-warm-intro-contact-id" />
+          <div class="form-group mb-2">
+            <label class="field-label" for="input-warm-intro-confirmed-by">Confirmed By (Full Name / Identifier) *</label>
+            <input type="text" id="input-warm-intro-confirmed-by" class="field-input text-xs" placeholder="e.g. Alex Wong (Former Colleague)" />
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="select-warm-intro-type">Relationship Type</label>
+            <select id="select-warm-intro-type" class="field-select text-xs">
+              <option value="former_colleague" selected>Former Colleague</option>
+              <option value="alumni">University Alumni</option>
+              <option value="meetup">Met at Tech Meetup / Hackathon</option>
+              <option value="mutual_collaborator">Open Source Collaborator</option>
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label class="field-label" for="textarea-warm-intro-context">Introduction Context &amp; Shared Background</label>
+            <textarea id="textarea-warm-intro-context" class="field-textarea text-xs" rows="2" placeholder="e.g. Worked together on distributed pipeline at previous employer..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-sm btn-primary" id="btn-save-warm-intro">Save Warm Intro Link</button>
+            <button class="btn btn-sm btn-ghost" id="btn-cancel-warm-intro">Cancel</button>
+          </div>
+        </div>
+
+        <!-- 5. Standalone Company Research Modal (Network -> Research Company) -->
+        <div class="card mb-3 hidden border-purple-300" id="network-company-research-modal">
+          <div class="card-header-flex mb-2">
+            <div class="card-title">Source-Backed Australian Employer Research</div>
+            <button class="btn btn-xs btn-outline" id="btn-close-company-research-modal">Close</button>
+          </div>
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="net-research-company-input">Employer Name or Domain *</label>
+              <input type="text" id="net-research-company-input" class="field-input text-xs" placeholder="e.g. Atlassian or canva.com" value="Atlassian" />
+            </div>
+            <div class="field-group flex-1">
+              <label class="field-label" for="net-research-role-input">Target Role</label>
+              <input type="text" id="net-research-role-input" class="field-input text-xs" placeholder="e.g. Software Engineer" value="Backend Engineer" />
+            </div>
+          </div>
+          <div class="form-group mb-2">
+            <label class="field-label" for="net-research-loc-input">Location</label>
+            <input type="text" id="net-research-loc-input" class="field-input text-xs" placeholder="e.g. Sydney, NSW" value="Sydney, NSW" />
+          </div>
+          <div class="action-row mb-2">
+            <button class="btn btn-sm btn-primary" id="btn-start-company-research-task">Start Employer Research</button>
+          </div>
+
+          <!-- Progress Box -->
+          <div class="card p-2 mb-2 hidden bg-slate-50 border border-blue-200" id="net-research-progress-box">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-blue-700" id="net-research-progress-step">Initiating Employer Research...</span>
+              <span class="text-xs font-mono font-bold text-blue-600" id="net-research-progress-pct">0%</span>
+            </div>
+            <div class="progress-bar-bg mb-2" style="background:#e2e8f0;height:4px;border-radius:2px;overflow:hidden;">
+              <div class="progress-bar-fill" id="net-research-progress-bar" style="background:#2563eb;height:100%;width:0%;transition:width 0.3s;"></div>
+            </div>
+            <div class="text-xs text-muted space-y-1 font-mono" id="net-research-events-timeline" style="max-height:80px;overflow-y:auto;"></div>
+          </div>
+
+          <!-- Report Result Box -->
+          <div class="card p-2 hidden text-xs" id="net-research-report-box"></div>
         </div>
       </section>
 
