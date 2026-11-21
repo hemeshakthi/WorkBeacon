@@ -355,3 +355,59 @@ class AgentRun(Base):
     token_cost = Column(Float, default=0.0)
     latency_ms = Column(Integer, default=0)
     created_at = Column(DateTime(timezone=True), default=utc_now)
+
+class CorpusDocument(Base):
+    __tablename__ = "corpus_documents"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    collection = Column(String(100), nullable=False, index=True)
+    title = Column(String(255), nullable=False)
+    publisher = Column(String(255), nullable=False)
+    canonical_url = Column(Text, nullable=True)
+    document_type = Column(String(50), default="policy_document")
+    content_hash = Column(String(64), nullable=False)
+    version = Column(String(50), default="v2026.11.01")
+    raw_content = Column(Text, nullable=False)
+    effective_from = Column(Date, nullable=True)
+    effective_to = Column(Date, nullable=True)
+    is_current = Column(Boolean, default=True)
+    access_scope = Column(String(50), default="public", index=True) # public or private
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    chunks = relationship("DocumentChunk", back_populates="document", cascade="all, delete-orphan")
+
+class DocumentChunk(Base):
+    __tablename__ = "document_chunks"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    document_id = Column(String(36), ForeignKey("corpus_documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    collection = Column(String(100), nullable=False, index=True)
+    heading = Column(String(255), nullable=True)
+    section_path = Column(String(255), nullable=True)
+    chunk_index = Column(Integer, default=0)
+    chunk_text = Column(Text, nullable=False)
+    token_count = Column(Integer, default=0)
+    exact_identifiers = Column(JSON, default=list) # e.g. ["8105", "485", "261313"]
+    vector_id = Column(String(100), nullable=True)
+    parent_chunk_id = Column(String(36), nullable=True)
+    access_scope = Column(String(50), default="public", index=True)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    content_hash = Column(String(64), nullable=False)
+    metadata_payload = Column(JSON, default=dict)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    document = relationship("CorpusDocument", back_populates="chunks")
+
+class RetrievalBenchmarkRun(Base):
+    __tablename__ = "retrieval_benchmark_runs"
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    strategy = Column(String(100), nullable=False) # dense_only, bm25_only, rrf, dbsf, reranked_hybrid
+    corpus_version = Column(String(50), default="v2026.11.01")
+    recall_at_5 = Column(Float, default=0.0)
+    precision_at_5 = Column(Float, default=0.0)
+    mrr = Column(Float, default=0.0)
+    ndcg = Column(Float, default=0.0)
+    exact_code_recall = Column(Float, default=0.0)
+    latency_ms = Column(Integer, default=0)
+    report_payload = Column(JSON, default=dict)
+    created_at = Column(DateTime(timezone=True), default=utc_now)

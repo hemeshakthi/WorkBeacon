@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from backend.app.api.v1.endpoints import (
     profile, documents, jobs, work_rights, companies,
-    contacts, outreach, today, reminders, agent_runs, sources, user_data
+    contacts, outreach, today, reminders, agent_runs, sources, user_data, rag
 )
 
 api_router = APIRouter()
@@ -18,3 +18,4 @@ api_router.include_router(reminders.router, tags=["Reminders"])
 api_router.include_router(agent_runs.router, tags=["Agent Orchestration"])
 api_router.include_router(sources.router, tags=["Sources Registry"])
 api_router.include_router(user_data.router, tags=["Privacy & Data Deletion"])
+api_router.include_router(rag.router, tags=["Knowledge Ingestion & Hybrid RAG"])

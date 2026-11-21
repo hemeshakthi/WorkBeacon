@@ -997,7 +997,7 @@
       <section class="view-panel" id="view-insights" aria-labelledby="insights-heading">
         <div class="view-header">
           <h2 class="view-title" id="insights-heading">Career Insights &amp; Market Intelligence</h2>
-          <p class="view-desc">Weekly outreach velocity and Australian labour market shortage signals.</p>
+          <p class="view-desc">Weekly outreach velocity, Australian labour market shortage signals, and source-grounded hybrid retrieval.</p>
         </div>
 
         <div class="stats-grid mb-3">
@@ -1015,6 +1015,117 @@
           </div>
         </div>
 
+        <!-- ==================== PHASE 6: SOURCE-GROUNDED HYBRID RAG ==================== -->
+        <div class="card mb-3" id="rag-assistant-card">
+          <div class="card-header-flex mb-1">
+            <div class="card-title">Career Intelligence &amp; Hybrid RAG Assistant</div>
+            <span class="badge badge-info" id="rag-status-badge">Corpus: v2026.11.01</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Ask targeted career, visa, Fair Work, and Ark outreach questions answered strictly from verified knowledge corpora using Dense + Sparse BM25 Reciprocal Rank Fusion.
+          </p>
+
+          <!-- Corpus Filters -->
+          <div class="pipeline-filters mb-2" style="overflow-x:auto; display:flex; gap:4px;">
+            <button class="filter-chip active" id="btn-corpus-all" data-corpus="all">All Corpora</button>
+            <button class="filter-chip" id="btn-corpus-ark" data-corpus="ark_methodology">Ark Methodology</button>
+            <button class="filter-chip" id="btn-corpus-visa" data-corpus="australia_visa_official">Visa &amp; Work Rights</button>
+            <button class="filter-chip" id="btn-corpus-employment" data-corpus="australia_employment">Fair Work Act</button>
+            <button class="filter-chip" id="btn-corpus-market" data-corpus="australia_labour_market">Labour Market / JSA</button>
+            <button class="filter-chip" id="btn-corpus-company" data-corpus="company_public_research">Company Research</button>
+            <button class="filter-chip" id="btn-corpus-private" data-corpus="user_private_candidate">My Private Evidence</button>
+          </div>
+
+          <div class="field-group mb-2">
+            <textarea id="rag-search-query" class="field-textarea" rows="2" placeholder="Ask a question (e.g. 'What is the work limit under Condition 8105?' or 'Why does Ark forbid referral asks on first contact?')..."></textarea>
+          </div>
+
+          <div class="field-row mb-2">
+            <div class="field-group flex-1">
+              <label class="field-label" for="rag-strategy-select">Fusion &amp; Retrieval Strategy</label>
+              <select id="rag-strategy-select" class="field-select">
+                <option value="rrf" selected>Reciprocal Rank Fusion (RRF k=60 + Reranker)</option>
+                <option value="dbsf">Distribution-Based Score Fusion (DBSF)</option>
+                <option value="dense_only">Dense Semantic Search Only</option>
+                <option value="bm25_only">Sparse BM25 Search Only (Exact Identifiers)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-row mb-2">
+            <button class="btn btn-sm btn-primary" id="btn-rag-query">Ask Career Assistant (Source-Grounded)</button>
+            <button class="btn btn-sm btn-outline" id="btn-rag-search">Search Chunks (Hybrid RRF)</button>
+          </div>
+
+          <!-- RAG Grounded Answer Container -->
+          <div class="card mb-2 hidden" id="rag-answer-card" style="background:#f8fafc; border:1px solid #cbd5e1;">
+            <div class="flex justify-between items-center mb-1">
+              <strong id="rag-answer-topic">Source-Grounded Answer</strong>
+              <span class="badge badge-neutral text-xs" id="rag-intent-badge">Intent: Targeted RAG</span>
+            </div>
+            <div class="text-xs mb-3" id="rag-answer-text" style="line-height:1.6; white-space:pre-wrap;">
+              <!-- Answer populated via JS -->
+            </div>
+            <div class="text-xs font-bold mb-1">Verified Citations &amp; Passage Passages:</div>
+            <div class="text-xs mb-2" id="rag-citations-list">
+              <!-- Citations populated via JS -->
+            </div>
+            <div class="text-xs text-muted mb-1" id="rag-primary-source">
+              <!-- Primary Source -->
+            </div>
+            <div class="alert alert-legal text-xs" id="rag-answer-disclaimer">
+              Ark Abroad provides source-grounded workflow information and verified methodology, not migration legal advice or employment determinations. Always verify individual visa status via official VEVO.
+            </div>
+          </div>
+
+          <!-- Retrieved Chunks Explorer -->
+          <div class="card mb-2 hidden" id="rag-chunks-card" style="background:#f8fafc; border:1px solid #cbd5e1;">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-xs">Retrieved &amp; Fused Chunks</strong>
+              <span class="text-xs text-muted" id="rag-search-stats">Found 0 chunks in 0ms</span>
+            </div>
+            <div class="text-xs" id="rag-chunks-list">
+              <!-- Chunks list -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Corpora Status & Retrieval Benchmark Card -->
+        <div class="card mb-3" id="rag-health-card">
+          <div class="card-header-flex mb-1">
+            <div class="card-title">Corpus Ingestion Health &amp; Evaluation Benchmark</div>
+            <span class="badge badge-neutral" id="rag-corpus-version">v2026.11.01</span>
+          </div>
+          <p class="text-xs text-muted mb-2">
+            Multi-corpus partitions: Ark methodology, Home Affairs visa instruments, Fair Work workplace standards, and JSA labour market data.
+          </p>
+
+          <div class="text-xs p-2 bg-slate-50 rounded mb-2" style="background:#f1f5f9; border-radius:6px; line-height:1.5;">
+            <div>Indexed Knowledge Chunks: <strong id="rag-indexed-chunks">Loading...</strong></div>
+            <div>Knowledge Collections: <strong id="rag-collections-count">6 collections (Public + Private)</strong></div>
+            <div>Multi-Tenant Isolation: <span class="badge badge-success text-xs">Active (user_id scoped)</span></div>
+          </div>
+
+          <div class="flex flex-wrap gap-1 mb-2">
+            <button class="btn btn-xs btn-outline" id="btn-sync-private-evidence">Sync My Private Evidence</button>
+            <button class="btn btn-xs btn-outline" id="btn-view-rag-benchmark">Run Retrieval Benchmark (5 Strategies)</button>
+            <button class="btn btn-xs btn-outline" id="btn-reindex-public-corpora">Re-Index Public Corpora</button>
+          </div>
+
+          <!-- Benchmark Comparison Table Panel -->
+          <div class="card mb-2 hidden" id="rag-benchmark-panel" style="background:#ffffff; border:1px solid #cbd5e1;">
+            <div class="flex justify-between items-center mb-1">
+              <strong>Offline Retrieval Benchmark (Held-Out Queries)</strong>
+              <button class="btn btn-xs btn-outline" id="btn-close-rag-benchmark">Close</button>
+            </div>
+            <p class="text-xs text-muted mb-2" id="rag-benchmark-rationale">Evaluating strategies across exact codes, paraphrases, and policy questions.</p>
+            <div class="text-xs" id="rag-benchmark-table-wrap" style="overflow-x:auto;">
+              <!-- Table populated via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Australian Market Signal Context -->
         <div class="card">
           <div class="card-title mb-2">Australian Market Signal Context</div>
           <p class="card-body">

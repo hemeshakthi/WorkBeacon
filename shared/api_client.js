@@ -337,6 +337,52 @@ const ApiClient = (() => {
     return request(`/sources/${sourceId}`);
   }
 
+  // Knowledge Ingestion & Hybrid RAG (Phase 6)
+  async function searchRag(query, options = {}) {
+    return request('/rag/search', {
+      method: 'POST',
+      body: JSON.stringify({
+        query,
+        collection: options.collection || 'all',
+        top_k: options.top_k || 5,
+        strategy: options.strategy || 'rrf',
+        rerank: options.rerank !== false,
+        expand_parents: options.expand_parents !== false,
+        subclass_or_condition: options.subclass_or_condition || null
+      })
+    });
+  }
+
+  async function queryRag(query, options = {}) {
+    return request('/rag/query', {
+      method: 'POST',
+      body: JSON.stringify({
+        query,
+        collection: options.collection || 'all',
+        subclass_or_condition: options.subclass_or_condition || null,
+        user_context: options.user_context || null,
+        rerank: options.rerank !== false
+      })
+    });
+  }
+
+  async function listRagCollections() {
+    return request('/rag/collections');
+  }
+
+  async function getRagBenchmark() {
+    return request('/rag/benchmark');
+  }
+
+  async function ingestPublicCorpora(forceReload = false) {
+    const q = forceReload ? '?force_reload=true' : '';
+    return request(`/rag/ingest${q}`, { method: 'POST' });
+  }
+
+  async function ingestPrivateEvidence() {
+    return request('/rag/ingest/private', { method: 'POST' });
+  }
+
   // Contacts & Outreach
   async function listContacts() {
     return request('/contacts');
@@ -421,6 +467,12 @@ const ApiClient = (() => {
     queryVisaRules,
     listSources,
     getSource,
+    searchRag,
+    queryRag,
+    listRagCollections,
+    getRagBenchmark,
+    ingestPublicCorpora,
+    ingestPrivateEvidence,
     listContacts,
     createContact,
     updateContactStage,
