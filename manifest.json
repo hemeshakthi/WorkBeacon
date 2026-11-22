@@ -17,8 +17,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Ark Abroad Career Intelligence",
-    "default_popup": "popup.html"
+    "default_title": "Ark Abroad Career Intelligence"
   },
   "side_panel": {
     "default_path": "sidepanel/index.html"

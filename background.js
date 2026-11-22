@@ -6,8 +6,29 @@
 const BACKEND_BASE_URL = 'http://localhost:8000/v1';
 
 // ─── Side Panel & Extension Initialization ─────────────────────────────────────
+// Enable opening the side panel directly when the toolbar icon is clicked
+if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+}
+
+// Fallback action click handler across all Chrome MV3 releases
+if (chrome.action && chrome.action.onClicked) {
+  chrome.action.onClicked.addListener(async (tab) => {
+    if (chrome.sidePanel && chrome.sidePanel.open) {
+      try {
+        await chrome.sidePanel.open({ windowId: tab.windowId });
+      } catch (err) {
+        console.error('Error opening side panel on action click:', err);
+      }
+    }
+  });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   console.log('[Ark Abroad] Extension installed / updated to v4.0.0 (Production Release)');
+  if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
+    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  }
 });
 
 // ─── Message Router ────────────────────────────────────────────────────────────

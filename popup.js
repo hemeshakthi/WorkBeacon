@@ -90,8 +90,24 @@ function wireCurrentEvents() {
   const openSidepanelBtn = document.getElementById('btn-open-sidepanel');
   if (openSidepanelBtn) {
     openSidepanelBtn.addEventListener('click', () => {
-      chrome.runtime.sendMessage({ action: 'OPEN_SIDE_PANEL' });
-      window.close();
+      chrome.windows.getCurrent({ windowTypes: ['normal'] }, (win) => {
+        if (win && win.id && chrome.sidePanel && chrome.sidePanel.open) {
+          chrome.sidePanel.open({ windowId: win.id }, () => {
+            window.close();
+          });
+        } else {
+          chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+            if (tabs && tabs[0] && chrome.sidePanel && chrome.sidePanel.open) {
+              chrome.sidePanel.open({ tabId: tabs[0].id }, () => {
+                window.close();
+              });
+            } else {
+              chrome.runtime.sendMessage({ action: 'OPEN_SIDE_PANEL' });
+              window.close();
+            }
+          });
+        }
+      });
     });
   }
   const sBtn = document.getElementById('scrape-btn');
