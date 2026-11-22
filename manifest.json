@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ark Abroad Career Intelligence",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "description": "Australian Career, Work-Rights and Professional Networking Intelligence companion.",
   "permissions": [
     "sidePanel",

@@ -7,7 +7,7 @@ const BACKEND_BASE_URL = 'http://localhost:8000/v1';
 
 // ─── Side Panel & Extension Initialization ─────────────────────────────────────
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('[Ark Abroad] Extension installed / updated to v3.2.0 (Phase 1)');
+  console.log('[Ark Abroad] Extension installed / updated to v4.0.0 (Production Release)');
 });
 
 // ─── Message Router ────────────────────────────────────────────────────────────

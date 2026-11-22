@@ -215,6 +215,15 @@ const ClientStateRepository = (() => {
     return Promise.resolve();
   }
 
+  function storageRemove(keys) {
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      return new Promise((resolve) => chrome.storage.local.remove(keys, resolve));
+    }
+    const keyList = Array.isArray(keys) ? keys : [keys];
+    keyList.forEach(k => delete globalMemoryStore[k]);
+    return Promise.resolve();
+  }
+
   const globalMemoryStore = {};
 
   // --- Repository Methods ---
