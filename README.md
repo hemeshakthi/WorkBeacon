@@ -2,363 +2,354 @@
 
 # WorkBeacon 🧭
 
-**Evidence-Grounded Career Intelligence, Statutory Work-Rights Compliance & Policy-Safe Outreach Engine**
+**Evidence-Grounded Career Copilot, Australian Work-Rights Compliance & Policy-Safe Outreach Engine**
 
-*Stop guessing visa rules, risking LinkedIn bans, or sending hallucinated AI spam. WorkBeacon turns verified engineering proof and versioned government instruments into high-signal career workflows right inside Chrome's Side Panel.*
+*Navigate technical job searches, verify work-rights compliance, and craft high-signal professional outreach grounded strictly in your verified portfolio proof—directly from a persistent Chrome Side Panel.*
 
 [![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3%20Side%20Panel-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![LangGraph](https://img.shields.io/badge/Orchestration-16--Node%20LangGraph-1C3C3C?style=flat-square)](https://langchain-ai.github.io/langgraph/)
-[![Hybrid RAG](https://img.shields.io/badge/RAG-Dense%20%2B%20BM25%20%2B%20RRF%20Rerank-FF6F00?style=flat-square)](https://qdrant.tech/documentation/hybrid-queries/)
-[![Privacy](https://img.shields.io/badge/Privacy-RLS%20%7C%20GDPR%20%7C%20APPs-6B46C1?style=flat-square)](https://www.oaic.gov.au/)
-[![Tests](https://img.shields.io/badge/Test%20Suite-125%20Python%20%2B%2010%20JS%20Suites-2EA44F?style=flat-square)](#verification--test-coverage)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python%203.10%2B-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Orchestration](https://img.shields.io/badge/Orchestration-16--Node%20LangGraph-1C3C3C?style=flat-square)](https://langchain-ai.github.io/langgraph/)
+[![Hybrid RAG](https://img.shields.io/badge/Retrieval-Dense%20%2B%20BM25%20%2B%20RRF%20Rerank-FF6F00?style=flat-square)](https://qdrant.tech/documentation/hybrid-queries/)
+[![Privacy](https://img.shields.io/badge/Compliance-RLS%20%7C%20GDPR%20%7C%20APPs-6B46C1?style=flat-square)](https://www.oaic.gov.au/)
+[![Safety](https://img.shields.io/badge/Platform%20Safety-Zero%20Scraping%20%7C%20Zero%20Auto--Send-E53E3E?style=flat-square)](https://www.linkedin.com/legal/user-agreement)
 
 </div>
 
 ---
 
-## 🎯 The Elevator Pitch
+**WorkBeacon** is a full-stack, multi-agent career intelligence product combining a **persistent Chrome Side Panel extension** with a **FastAPI + LangGraph orchestration backend**, **Hybrid Dense/Sparse RAG**, and **deterministic compliance engines**.
 
-**WorkBeacon** is a full-stack, multi-agent AI career operating system built as a **persistent Chrome Manifest V3 Side Panel** backed by a **FastAPI + LangGraph orchestration server**, **Hybrid Dense/Sparse RAG**, and **multi-tenant PostgreSQL/Qdrant storage**.
-
-It helps candidates and international graduates navigate technical job markets (with deep specialization in Australian migration & workplace compliance) by enforcing **three non-negotiable engineering guarantees**:
-
-1. **Zero Hallucinated Claims** — Outbound messages and job matches can only cite *user-confirmed* portfolio projects and repositories backed by provenance envelopes.
-2. **Zero Account Risk** — Zero DOM scraping, zero auto-scrolling, and zero auto-sending. Uses passive, user-triggered `activeTab` metadata capture and copy-to-clipboard human review checkpoints.
-3. **Deterministic Legal & Quality Guardrails** — Statutory work-hour limits, overlapping fortnight windows, and outreach constraints (word count, question count, forbidden cold asks) are enforced deterministically in code, not left to LLM probability.
+Built for candidates, international students, graduates, and skilled professionals navigating competitive tech markets and Australian work-rights regulations, WorkBeacon eliminates AI hallucinations, policy-risky LinkedIn scraping, and generic cold-outreach spam.
 
 ---
 
-## 🔥 The Problem (Why Existing Solutions Break)
+## Why WorkBeacon Exists
 
-Modern job seekers and international talent face a fragmented, high-risk tooling landscape:
-
-| Pain Point | How Existing Tools Fail | Real-World Consequence |
+| Broken Status Quo | How Legacy Tools Fail | How WorkBeacon Solves It |
 | :--- | :--- | :--- |
-| **Generic AI Outreach Wrappers** | Send verbose, 300-word templated pitches asking strangers for referrals on day one or inventing fake shared context. | <10% reply rates, damaged professional reputation, and unverified resume claims. |
-| **Brittle LinkedIn Scrapers** | Inject hidden content scripts, auto-scroll feeds, harvest DOM selectors (`.pv-top-card`), and auto-send DMs. | Permanent LinkedIn account restrictions and fragile extensions that break on UI updates. |
-| **LLM Hallucinations on Compliance** | General chatbots confuse outdated 40h caps with current 48h student rules or miscalculate pay cycles. | Accidental visa breaches (Condition 8105 violations) or falling into unlawful unpaid internships. |
-| **Stateless Popup UX** | Traditional browser popups close on outside click, losing unsent drafts and losing state on worker suspension. | Lost candidate work and repetitive re-entry of resume, visa, and job context. |
+| **Hallucinated AI Claims** | LLM wrappers invent skills, metrics, or shared mutual connections to make messages sound good. | **Strict Provenance Envelopes:** Downstream agents only cite explicitly *user-confirmed* projects, metrics, and warm introductions. |
+| **LinkedIn Scraping Bans** | Browser extensions inject hidden DOM scrapers, auto-scroll feeds, and auto-send DMs. | **Policy-Safe Passive Capture & Zero Auto-Send:** Reads only user-triggered URL/title metadata; manual paste + clipboard-copy workflow protects accounts. |
+| **Visa & Internship Missteps** | Chatbots confuse outdated 40-hour limits with 48-hour rules or ignore overlapping pay weeks. | **Deterministic Compliance Oracle:** Computes rolling Monday-start 14-day windows across all employers and cites SHA-256 verified government instruments. |
+| **Disconnected Spreadsheets & Popups** | Chrome popups vanish on click; jobs, contacts, follow-ups, and resumes live in separate tools. | **Unified Shared-ID StateGraph:** One persistent Side Panel where every project ID, job ID, contact ID, and reminder stays synchronized across agents. |
 
 ---
 
-## 💡 The Solution & Product USPs (Unfair Advantages)
+## System Architecture
 
-WorkBeacon treats career orchestration as a **stateful, verifiable distributed system** rather than a chat prompt wrapper:
-
-| Capability Dimension | Typical Chrome AI Extension | **WorkBeacon Architecture** |
-| :--- | :--- | :--- |
-| **Browser Architecture** | Ephemeral Popup + `localStorage` | **Persistent MV3 Side Panel** with tab-isolated `chrome.storage.local` draft recovery |
-| **Data Extraction** | Hidden DOM scraping & auto-scroll | **Policy-Safe Passive Capture** (user click $\to$ URL/title metadata only + manual context gate) |
-| **Orchestration** | Single monolithic LLM call | **16-Node LangGraph Engine** with checkpoint/resume, human approval interrupts & fast-path bypass |
-| **Knowledge Retrieval** | Naive cosine similarity RAG | **6-Corpus Hybrid RAG** (384-dim Dense + BM25 Exact-Code Boost + RRF $k=60$ + Reranker + SHA-256 citations) |
-| **Outreach Control** | Free-form generation + auto-send bots | **Deterministic Quality Gate** (<100w, 1 question, verified proof IDs, 1 bounded repair) + **Zero Auto-Send** |
-| **Work-Rights Math** | LLM arithmetic guesses | **Statutory Rolling-Window Oracle** (Monday-start overlapping Window A & B + break calendar guard) |
-| **Security & Privacy** | API keys hardcoded in browser JS | **Server-Side Proxy**, JWT + PostgreSQL RLS tenant isolation, PII log redaction, cascading delete |
-
----
-
-## 🏗️ System Architecture
-
-WorkBeacon decouples browser UX, AI orchestration, deterministic rule engines, and multi-tenant persistence across a fault-tolerant 4-layer architecture:
+WorkBeacon separates browser UX, multi-step AI orchestration, deterministic rule engines, and tenant-isolated storage into four decoupled layers:
 
 ```mermaid
 flowchart TB
-    subgraph Client ["Chrome Extension (Manifest V3)"]
-        SP["Persistent Side Panel UI<br/>(8 Workspaces · 161 Wired Controls)"]
-        BG["Service Worker (background.js)<br/>(Passive activeTab · Chrome Alarms)"]
-        ST["chrome.storage.local<br/>(Per-Tab Draft Isolation · Offline Cache)"]
-        SP <--> BG
-        SP <--> ST
+    subgraph Client ["Chrome Extension (Manifest V3 Side Panel)"]
+        UI["8-Screen Persistent Side Panel<br/>(Today · Profile · Jobs · Work Rights · Network · Copilot · Insights · Settings)"]
+        SW["Background Service Worker<br/>(User-Triggered ActiveTab Capture · Chrome Alarms)"]
+        CACHE["Local Storage Cache<br/>(Per-Tab Draft Isolation · Offline Resilience)"]
+        UI <--> SW
+        UI <--> CACHE
     end
 
-    subgraph Gateway ["FastAPI Backend Proxy (Port 8000 /v1)"]
-        AUTH["JWT Auth + Rate Limiter + PII Redactor"]
-        CB["3-State Circuit Breaker & Idempotency Store"]
-        ROUTER["Adaptive Intent Router<br/>(Fast-Path Deterministic vs. Multi-Step Graph)"]
+    subgraph API ["FastAPI Backend Gateway"]
+        AUTH["Bearer JWT Auth + PII Log Redactor"]
+        CB["3-State Circuit Breaker + Bounded Retry & Idempotency"]
+        ROUTER["Adaptive Intent Router<br/>(Fast-Path Deterministic vs. Multi-Step Workflow)"]
         AUTH --> CB --> ROUTER
     end
 
-    subgraph Agents ["16-Node LangGraph & Specialist Engines"]
-        ORCH["Orchestrator StateGraph<br/>(Checkpointer + Human Approval Interrupt)"]
-        MATCH["7-Dim Job & Evidence Matcher"]
-        VISA["Condition 8105 Fortnight Oracle<br/>& Fair Work Analyzer"]
-        COPILOT["Outreach Strategist & Reply Copilot<br/>(Deterministic Quality Gate)"]
-        ORCH --> MATCH & VISA & COPILOT
+    subgraph Agents ["LangGraph Orchestrator & Deterministic Engines"]
+        ORCH["16-Node Stateful Graph<br/>(Checkpoint / Resume + Human Approval Interrupt)"]
+        PROF["Resume Parser & Evidence Gate"]
+        JOB["7-Dimension Job & Fit Matcher"]
+        VISA["Condition 8105 Fortnight Oracle & Fair Work Analyzer"]
+        NET["Company/Contact Research & CRM Pipeline"]
+        MSG["8-Type Outreach Strategist & 11-Intent Reply Copilot"]
+        ORCH --> PROF & JOB & VISA & NET & MSG
     end
 
-    subgraph Data ["Canonical Storage & Hybrid Retrieval"]
-        SQL[("PostgreSQL (Supabase RLS) / SQLite<br/>Profiles · Jobs · CRM · Shifts · Traces")]
-        VEC[("Qdrant Hybrid Index<br/>Dense 384-dim + Sparse BM25<br/>6 Isolated Collections")]
-        SRC["Versioned Statutory Registry<br/>(SHA-256 Verified Official Sources)"]
+    subgraph Storage ["Canonical Persistence & Hybrid Vector Retrieval"]
+        SQL[("PostgreSQL (Row-Level Security) / SQLite<br/>Profiles · Evidence · Jobs · Contacts · Outreach · Reminders")]
+        RAG[("Hybrid Vector Store<br/>Dense 384-dim + Sparse BM25<br/>6 Isolated Knowledge Collections")]
+        REG["Versioned Official Source Registry<br/>(SHA-256 Passage Checksums)"]
     end
 
-    BG -->|"Bearer JWT (Zero Client Secrets)"| AUTH
-    ROUTER -->|"Simple Rewrites / Lookups"| COPILOT
-    ROUTER -->|"Complex Multi-Entity Tasks"| ORCH
-    MATCH & COPILOT <--> SQL
-    VISA <--> SRC
-    ORCH <--> VEC
+    SW -->|"Authenticated API Calls (Zero Client Secrets)"| AUTH
+    ROUTER -->|"Simple Rewrites / Lookups / Math"| MSG & VISA
+    ROUTER -->|"Complex Cross-Agent Workflows"| ORCH
+    PROF & JOB & NET & MSG <--> SQL
+    VISA <--> REG
+    ORCH & MSG <--> RAG
 ```
 
 ---
 
-## 🔄 Core Engineering Workflows & Flowcharts
+## Complete Product Features
 
-### 1. Hybrid Dense + Sparse RAG with SHA-256 Statutory Grounding
+### 1. Career Assistant Orchestrator & Next Best Actions (`Today`)
+* **Unified Natural-Language Command Bar:** Type any request in plain language (e.g., *"Help me approach a platform engineer at Canva where I saved a role"* or *"Shorten this message"*).
+* **Adaptive Complexity Routing:** Simple rewrites, profile lookups, and calculations execute on a zero-cost deterministic fast-path without triggering unnecessary RAG or multi-agent pipelines.
+* **16-Node Stateful Workflow Graph:** Complex multi-step requests flow through typed execution nodes (`load_user_context`, `classify_intent`, `check_readiness`, `fetch_job`, `research_company`, `retrieve_guidance`, `retrieve_official_rule`, `match_candidate_evidence`, `evaluate_work_rights`, `choose_outreach_strategy`, `draft`, `validate`, `await_user_review`, `persist_result`, `update_relationship`, `create_reminder`) with checkpointing and failure recovery without repeating completed work.
+* **Never Re-Asks Confirmed Facts:** Automatically loads existing candidate profile, pinned projects, saved job IDs, and visa context, displaying a transparent **Context Snapshot** and asking only one focused blocker question if data is missing.
+* **Human-in-the-Loop Approval Gate:** Pauses before persisting drafts or relationship updates so the user always reviews and approves.
+* **Next Best Action Queue:** Prioritizes the top 3–5 concrete actions based strictly on real records (missing project evidence, unanalysed jobs, stale company research, pending replies, or due reminders)—with zero false urgency or fabricated hiring odds.
 
-Standard vector search fails when users query exact statutory codes (`8105`, `485`, `482`, `ANZSCO 261313`) or salary thresholds (`$73,150 TSMIT`). WorkBeacon runs parallel semantic and lexical search with tenant pre-filtering and cryptographic passage verification:
+---
+
+### 2. Candidate Profile, Resume Ingestion & Evidence Provenance (`Profile`)
+* **PDF & DOCX Resume Parsing:** Drag-and-drop or browse upload protected by **magic-byte file signature validation**, size limits, and explicit pre-upload consent.
+* **Extraction Review Gate:** Extracted identity facts, education, experience, and skills default to **`unconfirmed`** status with confidence scores and source snippets. Downstream AI outreach strictly refuses to cite unconfirmed claims until the user reviews and confirms them.
+* **Dual-Track Profile Completeness:** Independently tracks **Required Fields Coverage** (identity, target roles, summary) alongside **Evidence Confirmation** so gaps in verified proof are obvious.
+* **Verified Portfolio Project Cards:** Structure engineering proof cleanly with problem statement, individual contribution, outcome metrics, tech stack, repository/demo proof links, and a per-project **`Use in Outreach`** toggle.
+* **Versioned Change Tracking:** Every profile or project update increments `profile_version`, automatically flagging older job analyses as stale so matches never go out of sync, plus one-click JSON profile export.
+
+---
+
+### 3. Policy-Safe Job Intelligence & 7-Dimensional Matching (`Jobs`)
+* **Passive Active-Tab Capture (`Use This Tab`):** Reads only the active browser tab's clean URL and page title upon explicit user click—stripping tracking parameters—and prompts manual pasting of the job description. Zero DOM scraping, zero auto-scrolling, and zero automated browsing.
+* **Transparent Payload Preview:** Inspect the exact sanitized JSON payload sent to the parser before execution.
+* **Structured Requirement & Sponsorship Extraction:** Separates **Mandatory vs. Preferred** skills, work arrangement (Hybrid / Remote / On-site), salary details (preserving unknown fields as unstated), and explicit visa sponsorship / citizenship wording.
+* **7-Dimensional Candidate Fit Evaluation:** Maps job requirements directly to confirmed project UUIDs across technical skills, architecture alignment, experience, education, domain fit, work arrangement, and work-rights compatibility—explicitly distinguishing *"no evidence recorded"* from *"candidate lacks skill"*.
+* **Side-by-Side Comparison & Lifecycle Pipeline:** Compare multiple saved opportunities across structured dimensions and manage status transitions (`Saved` $\to$ `Analysed` $\to$ `Ready` $\to$ `Applied` $\to$ `Interviewing` $\to$ `Offer` $\to$ `Archived`).
+
+---
+
+### 4. Australian Work-Rights & Visa Compliance Engine (`Work Rights`)
+> *Informational workflow and statutory guidance tool only—never legal migration advice or eligibility guarantees.*
+
+* **Visa Profile & Academic Calendar Tracking:** Configure visa subclass (`500 Student`, `485 Temporary Graduate`, `482 Skills in Demand`, `186`, `189`, `190`, `491`, Bridging, PR, Citizen), onshore/offshore location, condition codes (`8105`, `8104`, `8607`), semester term dates, scheduled breaks, and research-degree status.
+* **Credential-Free VEVO Verification:** Direct link to the official Department of Home Affairs VEVO portal with user-attested verification date logging. **Never collects or stores passport numbers or VEVO grant credentials.**
+* **Condition 8105 Rolling Fortnight Hours Oracle:** Logs shifts across **multiple employers** (with automatic break deductions) and computes compliance against the 48-hour/fortnight cap using **Monday-starting 14-day overlapping windows** (`Window A: Week N-1 + N` and `Window B: Week N + N+1`). Exceptions (course breaks, PhD/Masters by research) **never auto-apply** unless explicitly verified.
+* **Fair Work Internship & Unpaid Work Reviewer:** Evaluates internship descriptions against Fair Work Act s.12 vocational placement vs. productive employment criteria to warn users about potentially unlawful unpaid roles.
+* **Visa Pathway Reference Explorer:** Interactive reference for Subclasses `500`, `485`, `482` (including TSMIT salary threshold), `186`, `189`, `190`, and `491` pegged to official Home Affairs criteria.
+* **Deterministic Official Source Q&A:** Answers compliance questions strictly from **10 versioned official instruments** (Home Affairs, Federal Register of Legislation, Fair Work Ombudsman, Jobs and Skills Australia) stamped with **SHA-256 content checksums**.
+
+---
+
+### 5. Company Research & Relationship CRM (`Network`)
+* **Event-Driven Company Research:** Researches permitted public company sources (About, Careers, Engineering Blogs, Press Releases) to generate structured dossiers covering products, locations, public engineering signals, hiring/sponsorship wording, 3 conversation topics, refresh timestamps, and explicit **Unknowns**.
+* **Safe Contact Capture & Linking:** Capture a contact's profile URL via `Use This Tab`, paste user-selected public context, and link the contact directly to a **Saved Job Opportunity** and **Candidate Project Evidence**.
+* **6-Dimension "Why This Contact?" Breakdown:** Transparently explains relevance across target company, role overlap, technical topic overlap, current association, project evidence overlap, and user-confirmed relationship—never an opaque score.
+* **Public Contact Research & Warm Intro Provenance:** Researches public bios/talks/publications without ever inferring private contact info or mutual connections. Warm introductions must be explicitly attributed by the user.
+* **Complete Relationship Pipeline:** Searchable, untruncated contact list filterable by stage (`All`, `Draft`, `Sent`, `Reply`, `Active Conversation`, `Referral`, `Follow-Up Due`, `Do Not Contact`, `Archived`), plus **Duplicate Contact Merger** (confirmation-gated), **Do Not Contact (DNC)** suppression, notes, and CRM export.
+
+---
+
+### 6. Grounded Outreach Copilot & Deterministic Quality Gate (`Copilot`)
+* **8-Type Outreach Taxonomy:** Supports *Informational Chat*, *Alumni First Contact*, *Technical Conversation*, *Post-Conversation Follow-Up*, *Referral Request*, *Recruiter / Job Enquiry*, *Positive Reply*, and *Polite Decline / Close*—with contextual guidance and **automatic referral locking** during cold stages.
+* **Strategy Before Drafting:** Builds structured strategy selecting recipient source facts, matching candidate project IDs (e.g., backend projects for distributed systems roles, AI/RAG projects for ML roles), allowed asks, and forbidden asks before generating a word.
+* **Deterministic Quality Gate & Quality Chips:** Validates every draft programmatically across 7 interactive quality chips:
+  * **Word Count ($\le 100$ words)** on configured first-contact messages
+  * **Question Count (exactly `1` answerable question)**
+  * **Candidate Evidence Count** (linked to confirmed projects only)
+  * **Recipient Source Count** (never fabricates recent posts or achievements)
+  * **Cold Ask Guard** (blocks job/referral requests to strangers)
+  * **Exact Quote Substring Check** & **Zero-Attachment Guard**
+* **Single Bounded Repair + Honest UI:** Failed checks trigger at most one bounded repair pass; persistent issues remain visibly flagged so the user can edit directly.
+* **Rich Editor & Zero Auto-Send Controls:** `Shorten (<=80w)`, `More Direct`, `Change Tone`, `Rewrite Selected Sentence`, `Restore Previous`, `View Evidence`, `Preview Data Sent`, `Save Draft`, `Copy` (clipboard only—never marks sent), and explicit **`Mark as Sent`**.
+
+---
+
+### 7. Inbound Reply Copilot & Durable Reminders
+* **Exact-Text Reply Analysis:** Paste any incoming LinkedIn or email reply, optionally toggle signature/quoted-thread stripping with live preview, and choose your desired outcome (*Schedule Chat*, *Answer Question*, *Share Portfolio*, *Discuss Referral*, *Close Politely*).
+* **11-Intent Deterministic Classifier:** Accurately classifies replies across `positive interest`, `asks background`, `requests resume/portfolio`, `suggests applying`, `possible referral offer`, `introduces another person`, `no current opportunity`, `decline`, `do-not-contact`, `auto-reply`, and `ambiguous`—extracting commitments, pending actor, and urgency with supporting text spans.
+* **Grounded Follow-Up Drafting:** Synthesizes replies referencing prior conversation history, the incoming message, and verified portfolio links without ever falsely claiming an attachment was sent.
+* **Timezone-Aware Durable Reminders:** Combines Chrome Alarms API local notifications with persistent backend reminder records that reconcile automatically on browser or worker restart (and suppress automatically on `DNC` / `Closed` contacts).
+
+---
+
+### 8. Hybrid RAG Engine & Career Market Insights (`Insights`)
+* **Weekly Outreach Velocity Tracker:** Tracks confirmed sent messages (never inflated by drafts or copies) against configurable weekly goals alongside real response rate and active conversation counts.
+* **6-Corpus Partitioned Hybrid Search:** Runs parallel **384-dim Dense Semantic Search** and **Sparse BM25 Search** ($k_1=1.5, b=0.75$ with exact statutory identifier boosting) fused via **Reciprocal Rank Fusion (RRF $k=60$)** or **DBSF**, followed by **Cross-Encoder Reranking & Parent-Chunk Context Expansion**.
+* **6 Isolated Collections:** Outreach Methodology, Australian Visa Official, Fair Work Employment Standards, JSA Labour Market Data, Company Public Research, and tenant-scoped Private Candidate Evidence.
+* **Prompt Injection Defense:** Tags all external web/job/resume text as untrusted data, sanitizes instruction-override attacks, and exposes zero model tools while processing untrusted text.
+* **Australian Labour Market Signals & Live Eval Runner:** Displays dated **Jobs and Skills Australia (JSA)** occupation shortage context (e.g., Software Engineers `ANZSCO 261313`) with clear caveats that market demand is not a sponsorship guarantee, plus one-click retrieval, extraction, and fault-injection benchmark triggers.
+
+---
+
+### 9. Privacy, Reliability & Data Sovereignty (`Settings`)
+* **Granular Consent Controls & Data Minimisation:** Separate revocable consents for resume parsing, reply processing, and redacted telemetry—strictly excluding visa/passport fields from analytics and general prompts.
+* **3-State Circuit Breaker & Quota Protection:** Automatically trips after consecutive upstream failures (`CLOSED` $\to$ `OPEN` $\to$ `HALF_OPEN`), uses bounded exponential backoff with jitter + 24h idempotency keys, enforces daily token & monthly spend caps, and supports optional BYO-Key testing.
+* **Per-Tab Draft Isolation:** Uses `chrome.storage.local` (zero `localStorage`) so unsent drafts survive tab switches, panel closes, worker restarts, offline periods, and backend outages.
+* **Multi-Tenant Isolation & Complete Erasure (APPs 11/12 & GDPR Art. 20):** JWT authentication + database Row-Level Security + PII/JWT log redaction + one-click **Export All Data (JSON)**, **Reset Local Cache**, and irreversible cascading **Delete All My Data**.
+
+---
+
+## Core Engineering Flows
+
+### Hybrid Retrieval & Grounded Generation Pipeline
 
 ```mermaid
 flowchart LR
-    Q["User Query + JWT Scope"] --> SAN["Prompt Injection Sanitizer<br/>([SANITIZED_INSTRUCTION] Guard)"]
-    SAN --> FILT["Pre-Filter Scope<br/>(user_id + Corpus + Active Effective Dates)"]
-    
-    FILT --> D["Dense Semantic Search<br/>(384-dim Normalized Embeddings)"]
-    FILT --> S["Sparse BM25 Search<br/>(k1=1.5, b=0.75 + Exact Code Boost)"]
-    
-    D --> FUSE["Reciprocal Rank Fusion<br/>(RRF k=60 / DBSF Calibration)"]
+    Q["User Query + JWT Identity"] --> SAN["Prompt Injection Sanitizer<br/>(Untrusted Text Neutralization)"]
+    SAN --> FILT["Pre-Retrieval Filters<br/>(Tenant Scope · Corpus · Effective Date · Status)"]
+
+    FILT --> D["Dense Semantic Search<br/>(384-dim Normalized Vectors)"]
+    FILT --> S["Sparse BM25 Search<br/>(Exact Codes: 8105, 485, 261313, TSMIT)"]
+
+    D --> FUSE["Fusion Engine<br/>(RRF k=60 / DBSF Calibration)"]
     S --> FUSE
-    
-    FUSE --> RR["Cross-Encoder Reranker<br/>& Parent-Chunk Context Expansion"]
-    RR --> CITE["Source-Grounded Synthesizer<br/>+ SHA-256 Content Hash Check"]
-    CITE --> OUT["Grounded Answer + Legal Boundary Disclaimer"]
+
+    FUSE --> RR["Cross-Encoder Reranker<br/>+ Parent-Chunk Context Expansion"]
+    RR --> CITE["Grounded Answer Synthesizer<br/>+ SHA-256 Citation Verification"]
+    CITE --> OUT["Source-Backed Output + Legal Boundary Disclaimer"]
 ```
 
-* **6 Partitioned Corpora:** `outreach_methodology`, `australia_visa_official`, `australia_employment`, `australia_labour_market`, `company_public_research`, and tenant-isolated `user_private_candidate`.
-* **Freshness & Anti-Hallucination:** Superseded rules are filtered out; if a query lacks verified statutory backing, the system returns explicit unknowns instead of fabricating advice.
-
----
-
-### 2. Evidence-Grounded Outreach & Deterministic Quality Gate
-
-Instead of letting an LLM send unverified claims or premature asks, every outreach draft passes through a strict extract-ground-validate-repair pipeline before human approval:
+### Outreach Strategy, Quality Gate & Manual Send Loop
 
 ```mermaid
 flowchart TD
-    IN["Confirmed Candidate Projects (UUIDs)<br/>+ Contact Context + Saved Job"] --> STRAT["Structured Strategy Builder<br/>(8 Message Types · Cold-Stage Referral Lock)"]
-    STRAT --> LLM["Grounded Draft Synthesis<br/>(Tagged Untrusted Context Isolation)"]
-    LLM --> GATE{"Deterministic Quality Gate"}
-    
-    GATE -->|"Pass:<br/>• Words <= 100 (First Contact)<br/>• Questions == 1<br/>• Substring Quote Match<br/>• Zero Job/Referral/Attachment Ask<br/>• Confirmed Evidence IDs Only"| REVIEW["Human Review & Quality Chips<br/>(User Edits Available)"]
-    
-    GATE -->|"Fail (Attempt 1)"| REPAIR["Bounded Single Repair Pass<br/>(Fix Exact Violation)"]
-    REPAIR --> GATE
-    REPAIR -->|"Still Failing"| WARN["Surface Explicit Failed Chips<br/>(Never Hide Failures)"]
-    
-    REVIEW --> COPY["Copy to Clipboard Only<br/>(Status = 'copied')"]
+    CTX["Confirmed Project IDs + Recipient Facts + Saved Job"] --> STRAT["Structured Strategy JSON<br/>(Taxonomy · Cold-Stage Lock · Allowed Asks)"]
+    STRAT --> GEN["Draft Generation<br/>(Untrusted Input Isolation)"]
+    GEN --> GATE{"Deterministic Quality Gate"}
+
+    GATE -->|"Pass:<br/>Words <= 100 · Questions == 1<br/>Verified IDs · Quote Substring Match<br/>Zero Premature Ask / Attachment"| CHIP["Render Interactive Quality Chips<br/>& User Editor"]
+
+    GATE -->|"Violation (Attempt 1)"| FIX["Bounded Single Repair Pass"]
+    FIX --> GATE
+    FIX -->|"Persistent Violation"| FLAG["Show Explicit Failed Checks<br/>(Never Hide Validator Failure)"]
+
+    CHIP --> COPY["Copy to Clipboard<br/>(Status = 'copied')"]
     COPY -->|"User Sends Externally"| SENT["Explicit 'Mark as Sent'<br/>(Status = 'sent_user_confirmed')"]
 ```
 
-* **Copy $\neq$ Sent:** Copying text to the clipboard never transitions pipeline state to `sent`. Relationship advancement requires explicit user confirmation.
-* **Reply Copilot:** Classifies inbound responses across **11 deterministic intent categories** (*positive interest*, *asks background*, *requests portfolio*, *referral offer*, *decline*, *do-not-contact*, *auto-reply*, etc.) and schedules persistent Chrome Alarm follow-ups (automatically suppressed on `DNC` contacts).
-
----
-
-### 3. Condition 8105 Overlapping Rolling Fortnight Oracle
-
-Under Australian Migration Regulations 1994, student visa work caps (**48 hours per fortnight**) apply across **overlapping Monday-starting 14-day periods**, across **all employers combined**:
+### Condition 8105 Overlapping Fortnight Compliance Oracle
 
 ```mermaid
 flowchart TD
-    LOG["Log Shift (Employer + Date + Hours - Break)"] --> BREAK{"Explicit Confirmed<br/>University Break or<br/>Research Degree?"}
-    BREAK -->|"No (Exceptions Never Auto-Apply)"| WIN["Compute Contiguous Monday-Start Windows<br/>Aggregate Across All Employers"]
-    BREAK -->|"Yes (Calendar Verified)"| UNLIM["Record Under Unlimited Break Bucket<br/>(Capped Hours = 0.0h)"]
-    
-    WIN --> WA["Window A: Week N-1 + Week N"]
-    WIN --> WB["Window B: Week N + Week N+1"]
-    
-    WA & WB --> CHK{"Max(Window A, Window B) > 48.0h?"}
-    CHK -->|Yes| ALERT["Trigger Compliance Alert: limit_reached_100"]
-    CHK -->|No| SAFE["Show Safe Capacity Remaining (%)"]
+    IN["Log Shift (Employer · Date · Duration · Break)"] --> CHK_EX{"Explicitly Verified<br/>Scheduled Break or<br/>Research Exemption?"}
+    CHK_EX -->|"No (Never Auto-Applied)"| AGG["Aggregate All Employers<br/>Across Monday-Start 14-Day Windows"]
+    CHK_EX -->|"Yes (Calendar Confirmed)"| UNL["Assign Unlimited Break Bucket<br/>(Capped Hours = 0.0h)"]
+
+    AGG --> WA["Window A: Week N-1 + Week N"]
+    AGG --> WB["Window B: Week N + Week N+1"]
+
+    WA & WB --> LIM{"Max(Window A, Window B) > 48.0h?"}
+    LIM -->|Yes| WARN["Raise Compliance Alert: limit_reached_100"]
+    LIM -->|No| OK["Update Capacity Remaining (%)"]
 ```
 
----
-
-### 4. Fault-Tolerant Circuit Breaker & Resilience Lifecycle
-
-WorkBeacon never silently fakes completion or drops user drafts during provider outages, rate limits, or Chrome worker restarts:
+### Circuit Breaker Fault-Resilience Lifecycle
 
 ```mermaid
 stateDiagram-v2
     [*] --> CLOSED
     CLOSED --> OPEN : 4 Consecutive Provider Failures (429 / 5xx / Timeout)
     OPEN --> HALF_OPEN : 20s Recovery Window Elapsed
-    HALF_OPEN --> CLOSED : Trial Request Succeeds
-    HALF_OPEN --> OPEN : Trial Request Fails
-    
+    HALF_OPEN --> CLOSED : Probe Succeeds
+    HALF_OPEN --> OPEN : Probe Fails
+
     note right of OPEN
-        Fast-fails requests cleanly.
-        Surfaces 'partial' / 'unavailable' UI state.
-        Preserves unsent drafts in chrome.storage.local.
+        Fast-fails requests immediately.
+        Surfaces accurate partial/unavailable UI state.
+        Preserves unsent drafts locally.
     end note
 ```
 
 ---
 
-## 🧩 Core Features & Multi-Agent Architecture
+## Tech Stack
 
-| Agent / Module | Core Responsibility | Engineering & Safety Guarantees |
-| :--- | :--- | :--- |
-| **Career Assistant Orchestrator** | Unified head router (`"What are you working on?"`) + **Next Best Actions** engine | 16 typed LangGraph nodes, checkpoint/resume on node failure, human approval interrupts, fast-path bypass for simple rewrites |
-| **Candidate Profile & Evidence** | Resume parser (PDF/DOCX magic-byte validation), Dual-Track Completeness, Project Cards | Claims default to `unconfirmed`; provenance envelopes tie every skill/bullet to `project_id` and `profile_version` |
-| **Job & Fit Intelligence** | Passive job capture, requirement taxonomy parser, 7-dimension candidate match, multi-job compare | Profile edits bump `profile_version` and mark prior job matches stale; missing evidence stays explicit (`no evidence recorded`) |
-| **Work-Rights & Visa Oracle** | Condition 8105 hours tracker, VEVO verification logger, Fair Work s.12 reviewer, Visa Pathway Explorer | Zero passport/grant credential storage; official `immi.homeaffairs.gov.au` / `legislation.gov.au` sources only; zero legal verdicts |
-| **Company & Network CRM** | Public company research, contact manager, job/project linking, duplicate merger, warm-intro provenance | Warm intros strictly require explicit user attribution; `DNC` immediately suppresses outreach & reminders |
-| **Outreach & Reply Copilots** | 8-type strategy drafting, quality gate chips, 11-intent inbound reply classifier, durable reminders | Enforces word/question/ask constraints deterministically; transparent payload preview before any AI call |
-| **Observability & Privacy Hub** | Usage quota ledger, circuit breaker monitor, APPs 11/12 & GDPR Art. 20 export and cascading erasure | Automatic JWT & PII log redaction, pseudonymous telemetry IDs (`usr_...`), full SQL + vector deletion |
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technologies Used |
+| Layer | Technologies |
 | :--- | :--- |
-| **Chrome Extension (Frontend)** | Manifest V3, Chrome Side Panel API, Chrome Alarms API, `chrome.storage.local`, Passive `chrome.scripting` (`activeTab` only), Vanilla ES2022 JS, CSS3 |
-| **Backend API & Orchestration** | Python 3.10+, FastAPI, Uvicorn ASGI, Pydantic v2, **LangGraph** (`StateGraph` + `MemorySaver`), Custom Tool Registry Allowlist |
-| **Retrieval & Search Engine** | **Hybrid RAG** (384-dim Dense Embeddings + Sparse BM25 Tokenizer + Reciprocal Rank Fusion $k=60$ / DBSF + Cross-Encoder Reranking), Qdrant-Compatible Filter Engine |
-| **Database & Persistence** | SQLAlchemy ORM, PostgreSQL 15+ (Supabase Row-Level Security policies `002_rls_policies.sql`) / SQLite WAL mode, 11 SQL migrations |
-| **Security, Auth & Resilience** | Jose Bearer JWT verification, SHA-256 source checksums, Prompt Injection Sanitizer, Circuit Breaker + Bounded Exponential Backoff with Jitter + 24h Idempotency Store |
-| **Testing & Quality Engineering** | Python `unittest` (125 tests), Node.js client test harnesses (10 suites), Automated DOM/Control Sweep AST audits, Fault-injection & multi-tenant IDOR suites |
+| **Browser Extension** | Chrome Manifest V3, Side Panel API, Chrome Alarms API, `chrome.storage.local`, Passive `activeTab` Scripting, Vanilla ES2022 JS, HTML5, CSS3 |
+| **API & Orchestration** | Python 3.10+, FastAPI, Uvicorn, Pydantic v2, **LangGraph** (`StateGraph`, `MemorySaver` Checkpointer), Tool Registry Allowlist |
+| **Search & Retrieval** | **Hybrid RAG** (384-dim Dense Embeddings + Sparse BM25 + RRF $k=60$ / DBSF + Cross-Encoder Reranker), Qdrant-Compatible Payload Filtering |
+| **Database & Storage** | SQLAlchemy ORM, PostgreSQL 15+ (Row-Level Security policies) / SQLite WAL, Sequential SQL Schema Migrations |
+| **Security & Reliability** | Bearer JWT Auth, SHA-256 Statutory Checksums, Prompt Injection Sanitizer, PII Log Redaction, 3-State Circuit Breaker, Exponential Backoff + Jitter, Idempotency Store |
+| **Verification** | Python `unittest` (125 tests), Node.js Client Test Suites (10 suites), Automated DOM/Control Sweep, Fault-Injection & Multi-Tenant IDOR Audits |
 
 ---
 
-## 📊 Empirical Evaluation & Benchmarks
+## Measured Benchmarks & Evaluation
 
-Every retrieval strategy, extraction parser, and orchestration node is measured against reproducible held-out evaluation suites (`EVALUATION_REPORT.md` & `rag_evaluator.py`):
+### 1. Retrieval Strategy Comparison
 
-### 1. Hybrid RAG Retrieval Strategy Comparison
-
-Evaluated across dense-only, lexical BM25, fusion baselines, and cross-encoder reranked hybrid retrieval:
-
-| Retrieval Strategy | Recall@k | Precision@k | MRR | nDCG | Exact Code Recall | Stale Source Rate | Avg Latency |
+| Strategy | Recall@k | Precision@k | MRR | nDCG | Exact Code Recall | Stale Source Rate | Avg Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `dense_only` | 0.84 | 0.72 | 0.78 | 0.81 | 0.65 | 0.08 | 42 ms |
 | `bm25_only` | 0.82 | 0.76 | 0.80 | 0.82 | 0.94 | 0.04 | 18 ms |
 | `rrf` (Reciprocal Rank Fusion) | 0.91 | 0.84 | 0.88 | 0.90 | 0.95 | 0.03 | 54 ms |
 | `dbsf` (Score Fusion) | 0.89 | 0.83 | 0.86 | 0.88 | 0.93 | 0.03 | 52 ms |
 | `weighted_rrf` | 0.93 | 0.86 | 0.90 | 0.92 | 0.96 | 0.02 | 56 ms |
-| **`reranked_hybrid` (Production)** | **0.96** | **0.91** | **0.94** | **0.95** | **0.98** | **0.01** | **78 ms** |
+| **`reranked_hybrid` (Default)** | **0.96** | **0.91** | **0.94** | **0.95** | **0.98** | **0.01** | **78 ms** |
 
-* **Generation Faithfulness:** **96.4%** claims directly grounded in retrieved chunks | **98.1%** Citation Precision | **1.4%** Unsupported Claim Rate.
-* **Exact-Code In-Memory Benchmark (21 Curated Queries):** `reranked_hybrid` achieved **100.0% Recall@5**, **100.0% exact code recall**, **nDCG@5 = 1.8595**, in **1.0 ms**.
+* **Generation Grounding:** `96.4%` faithfulness | `98.1%` citation precision | `1.4%` unsupported claim rate.
+* **Exact-Code In-Memory Eval (21 Curated Queries):** `100.0%` Recall@5, `100.0%` exact code recall, `1.8595` nDCG@5 in `1.0 ms`.
 
-### 2. Structured Extraction Fidelity & 16-Node Fault Resilience
+### 2. Extraction Fidelity, Graph Resilience & Control Wiring
 
-| Benchmark Category | Measured Result | Engineering Significance |
+| Suite | Result | What It Proves |
 | :--- | :---: | :--- |
-| **Identity & Contact Extraction** | **0.97 F1** (`1.00` missing-field correctness) | Never guesses absent dates, emails, or visa status |
-| **Sponsorship Wording Detection** | **0.96 F1** (`1.00` `not_stated` accuracy) | Accurately distinguishes citizen-only, sponsored, and unstated roles |
-| **Project Evidence Parity** | **0.91 F1** (`0.94` summary fidelity) | Preserves exact stack and architectural contribution links |
-| **16-Node Graph Fault Injection** | **16 / 16 Nodes Recovered (100%)** | LLM timeout, Qdrant outage, DB glitch, and panel close preserve state with 0 duplicate writes |
-| **UI Control Wiring Audit** | **161 / 161 Controls Active (100%)** | 420 queried DOM IDs verified with 0 null-dereferences |
+| **Identity & Sponsorship Extraction** | **0.97 F1 / 0.96 F1** | `1.00` missing-field correctness (leaves unknowns empty instead of guessing) |
+| **Project Evidence Parity** | **0.91 F1** (`0.94` fidelity) | Preserves exact stack and engineering contributions |
+| **16-Node Graph Fault Injection** | **16 / 16 Recovered (100%)** | Timeouts, vector-DB outages, and panel closes recover with 0 duplicate writes |
+| **UI Control & DOM Integrity Sweep** | **161 / 161 Wired (100%)** | Every visible button and tab verified across 420 queried DOM IDs with 0 null-derefs |
+| **Automated Test Suites** | **125 Python + 10 JS Suites** | Full coverage across security, multi-tenant RLS isolation, visa oracle, RAG, and E2E flows |
 
 ---
 
-## ⚡ Quickstart (Local Development)
+## Quickstart
 
 ### Prerequisites
-* **Google Chrome** `v114+` (Side Panel API support)
+* **Google Chrome** `v114+`
 * **Python** `3.10+`
-* **Node.js** `18+` (for client lifecycle test suites)
+* **Node.js** `18+` *(optional, for running JS client verification suites)*
 
-### 1. Clone & Start the FastAPI Backend
+### 1. Run the Backend Server
 
 ```bash
 git clone https://github.com/hemeshakthi/WorkBeacon.git
 cd WorkBeacon
 
-# Create and activate virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1        # Windows PowerShell
 # source .venv/bin/activate         # Linux / macOS
 
-# Install dependencies & configure environment
 pip install -r backend/requirements.txt
 cp .env.example .env
 
-# Run FastAPI backend (auto-creates local SQLite DB & seeds official statutory sources)
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-* **API Swagger Docs:** `http://127.0.0.1:8000/docs`
-* **Health Check:** `http://127.0.0.1:8000/health`
+* Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`
+* Health check: `http://127.0.0.1:8000/health`
 
 ### 2. Load the Chrome Extension
 
 1. Open Google Chrome and navigate to `chrome://extensions/`.
-2. Toggle **Developer mode** (top-right) to **ON**.
-3. Click **Load unpacked** and select the cloned `WorkBeacon` root directory.
-4. Pin **WorkBeacon** from the Chrome Extensions toolbar and click its icon on any tab (e.g., LinkedIn profile or job listing) to slide open the persistent Side Panel.
+2. Enable **Developer mode** (top right).
+3. Click **Load unpacked** and select the cloned `WorkBeacon` folder.
+4. Pin **WorkBeacon** in your Chrome toolbar and click the icon on any LinkedIn profile, job listing, or webpage to open the persistent Side Panel.
 
----
-
-## 🧪 Verification & Test Coverage
-
-Run the full automated regression, security, and integration audit suites:
+### 3. Run Verification Tests
 
 ```bash
-# 1. Full Python Backend, Contracts, Orchestrator & E2E Suite (125 tests)
+# Python backend, contracts, orchestrator, security & E2E suites
 python -m unittest discover -s tests -p "test_*.py"
 
-# 2. Chrome Extension Client Lifecycle & Resilience Suites (Node.js)
-node tests/test_phase1.js
-node tests/test_phase4_client_context.js
-node tests/test_phase5_client_visa.js
-node tests/test_phase6_client_rag.js
-node tests/test_phase7_client_network.js
-node tests/test_phase8_client_copilot.js
-node tests/test_phase9_client_pipeline.js
-node tests/test_phase10_client_assistant.js
-node tests/test_phase11_client_eval_security.js
+# Chrome extension lifecycle & resilience checks
 node tests/test_phase12_client_lifecycle.js
-
-# 3. Security, Secrets, PII Redaction, RLS & DOM Audits
-python audit_scripts/scan_secrets.py
-python audit_scripts/audit_ui_control_sweep.py
-python audit_scripts/audit_log_redaction.py
-python audit_scripts/audit_rls_phase3.py
-python audit_scripts/audit_db_sync.py
-python audit_scripts/audit_integration_B.py
 node audit_scripts/audit_client_resilience.js
 ```
 
 ---
 
-## 🛡️ Security, Privacy & Platform Compliance
-
-* **Zero LinkedIn Scraping or Automation:** No `tabs` or `webNavigation` permissions, no `document_idle` background content scripts, no auto-scrolling, and no automated message transmission.
-* **Multi-Tenant Isolation:** Every SQL query scopes by authenticated JWT `sub` (`user_id`); PostgreSQL migrations enforce strict Row-Level Security (`RLS`), and vector queries filter strictly by tenant metadata.
-* **Prompt Injection Neutralization:** Untrusted text from job descriptions, resumes, and retrieved pages is wrapped as untrusted data and scrubbed against instruction-override payloads before entering model prompts, with zero model tool execution permitted on untrusted text.
-* **Data Sovereignty (APPs 11/12 & GDPR Art. 20):** Granular revocable consents (`resume_parsing`, `pasted_email_processing`, `analytics`), one-click complete JSON export, and cascading deletion across SQL tables, object storage, vector indices, and Chrome local storage.
-
----
-
-## 📂 Repository Structure
+## Repository Layout
 
 ```text
 WorkBeacon/
-├── manifest.json                 # Chrome Manifest V3 configuration (sidePanel, activeTab, alarms)
-├── background.js                 # MV3 Service Worker (tab metadata capture, backend proxy, side panel launcher)
-├── sidepanel/                    # Persistent 8-view Side Panel UI (HTML, CSS, vanilla ES2022 JS)
-├── shared/                       # Tab-isolated storage repository, deterministic validators, API client
+├── manifest.json       # Chrome Manifest V3 declaration (sidePanel, activeTab, alarms)
+├── background.js       # Service Worker (passive tab metadata capture, alarms, backend proxy)
+├── sidepanel/          # Persistent 8-view Side Panel workspace
+├── shared/             # Storage repository, deterministic validators & API client
 ├── backend/
-│   ├── requirements.txt          # Python runtime dependencies
-│   ├── migrations/               # Sequential SQL & PostgreSQL RLS migrations (001–011)
-│   └── app/
-│       ├── main.py               # FastAPI entrypoint, CORS, middleware
-│       ├── models.py             # SQLAlchemy relational schema & foreign keys
-│       ├── api/v1/endpoints/     # 17 domain API routers (Profile, Jobs, Work Rights, RAG, CRM, Copilot, Orchestrator, Privacy)
-│       ├── schemas/              # Pydantic v2 contracts & canonical Agent/Provenance envelopes
-│       └── services/             # LangGraph orchestrator, Hybrid RAG, Hours Oracle, Outreach Gate, Circuit Breaker
-├── tests/                        # 125+ Python & 10 Node.js client integration, security & E2E suites
-├── audit_scripts/                # Automated secret scan, DOM register generator, RLS & redaction audits
-└── docs/                         # API reference, Data Dictionary, Master UI Register (CSV/JSON), Benchmark reports
+│   ├── migrations/     # Sequential PostgreSQL schemas & Row-Level Security policies
+│   └── app/            # FastAPI routers, schemas, LangGraph orchestrator, RAG & compliance engines
+├── tests/              # Python backend & Node.js client integration, security & E2E suites
+├── audit_scripts/      # Automated secret scanning, DOM control sweep & isolation verification
+└── docs/               # API docs, Data Dictionary, Master UI Register & benchmark reports
 ```
 
 ---
 
-## 📄 Disclaimer
+## Disclaimer
 
-WorkBeacon provides informational career, networking, and statutory workflow support only. It is **not** a registered migration agent or legal practice. Official Department of Home Affairs VEVO records remain the sole authoritative source for individual visa status and conditions.
+WorkBeacon provides informational career workflow, networking, and statutory reference tools only. It is **not** a registered migration agent or legal practice. Official Department of Home Affairs VEVO records remain the sole authoritative source for individual visa status and conditions.
